@@ -13,13 +13,12 @@ import { SettingsTab } from './profile/SettingsTab';
 import { CdkeyTab } from './profile/CdkeyTab';
 import { NameFreezeModal } from './profile/NameFreezeModal';
 import { useNameChange } from './profile/useNameChange';
-import { useRankBoard } from './profile/useRankBoard';
 import { useCdkey } from './profile/useCdkey';
 import { useTranslation } from 'react-i18next';
 import type { useCloudSave } from '../lib/cloudSave';
 
-// 个人中心：名片资料、帝国排行榜与赛季排行、成就与致谢名单、系统设置、礼包兑换、关于我们。
-// 各标签页的界面在 profile/ 目录下；需要跨标签页保留的状态由这里持有（改名、排行榜、礼包兑换的状态逻辑见 profile/use*.ts）。
+// 个人中心：名片资料、赛季排行、成就与致谢名单、系统设置、礼包兑换、关于我们。
+// 各标签页的界面在 profile/ 目录下；需要跨标签页保留的状态由这里持有（改名、礼包兑换的状态逻辑见 profile/use*.ts）。
 
 export interface ProfileModalProps {
   onClose: () => void;
@@ -44,7 +43,7 @@ export interface ProfileModalProps {
   setIsAvatarModalOpen: (open: boolean) => void;
   renderAvatarContent: () => React.ReactNode;
   ownedClothes: string[];
-  /** 推演积分（推演榜上报） */
+  /** 推演积分 */
   simScore: number;
   reputation: number;
   playerTraits: string[];
@@ -58,12 +57,10 @@ export interface ProfileModalProps {
   /** 简洁模式（第 49 题） */
   simpleMode: boolean;
   onToggleSimpleMode: () => void;
-  /** 这一世用过简洁模式：排行榜上标「偷懒」 */
-  lazy?: boolean;
   /** 测试兑换码，返回提示文字 */
   onRedeemTestCode?: () => string | Promise<string>;
   /** 本赛季成绩（第 55 题） */
-  seasonMine?: { score: number; completedMs: number | null; lazy: boolean; achieved: number; total: number };
+  seasonMine?: { score: number; completedMs: number | null; lazy: boolean; achieved: number; total: number; cheat?: boolean };
   canRankSeason?: boolean;
 }
 
@@ -71,7 +68,6 @@ export const ProfileModal = ({
   onClose,
   playerName,
   setPlayerName,
-  coins,
   setCoins,
   equippedClothing,
   onOpenAuth,
@@ -98,7 +94,6 @@ export const ProfileModal = ({
   onPlayCredits,
   simpleMode,
   onToggleSimpleMode,
-  lazy = false,
   seasonMine,
   canRankSeason = false,
   onRedeemTestCode,
@@ -147,7 +142,6 @@ export const ProfileModal = ({
     showToast,
     onAccountStateChanged: onSaveProgress,
   });
-  const rank = useRankBoard({ subTab, coins, playerName, simScore, showToast });
   const cdkey = useCdkey({ setCoins, showToast, onRedeemTestCode });
 
   // Real UID calculation logic: Firebase UID or persistent local/bilibili UID
@@ -309,16 +303,9 @@ export const ProfileModal = ({
           />
         )}
 
-        {/* Tab 2: 帝国排行榜 (Rank List with Toy SDK) */}
+        {/* Tab 2: 赛季排行榜 */}
         {subTab === 'rank' && (
           <RankTab
-            rank={rank}
-            handleSyncBilibiliProfile={nameChange.handleSyncBilibiliProfile}
-            playerName={playerName}
-            lazy={lazy}
-            coins={coins}
-            simScore={simScore}
-            bilibiliAvatar={bilibiliAvatar}
             seasonMine={seasonMine}
             canRankSeason={canRankSeason}
           />

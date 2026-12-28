@@ -197,56 +197,9 @@
     "deleteAccountFailed": "Failed to delete account"
   },
   "rank": {
-    "title": "Global Imperial Hall of Fame",
-    "sdkConnected": "Toy SDK Connected",
-    "syncing": "Syncing...",
-    "refresh": "Refresh",
     "syncBilibili": "Sync Bilibili",
-    "submit": "Submit Score",
-    "wealthBoard": "Wealth",
-    "simBoard": "Events",
     "currentSeason": "This Season",
-    "pastSeasons": "Past Seasons",
-    "period": "Period:",
-    "periods": {
-      "week": "Week",
-      "month": "Month",
-      "all": "All-Time",
-      "day": "Today"
-    },
-    "myRank": "#{{rank}}",
-    "unranked": "Unranked",
-    "lazyHint": "Used Simple Mode in this life",
-    "lazy": "Casual",
-    "me": "Me",
-    "currentScore": "Current Score: ",
-    "refreshRank": "Refresh Rank",
-    "you": "You",
-    "cashAssets": "Cash Assets",
-    "simPoints": "Event Score",
-    "hall": "👑 Hall of Fame",
-    "valid": "Verified",
-    "submitted": "⚡ Score submitted & synced! High score: {{score}} {{mock}}",
-    "mockMode": "(Mock Mode)",
-    "submittedPlain": "⚡ Score submitted! Latest score: {{score}}",
-    "sdkFooter": "* Leaderboard synced live via Bilibili Toy SDK · Cross-device",
-    "youSuffix": " (You)",
-    "fallback": {
-      "wealth": {
-        "n1": "Alexander Valentin",
-        "n2": "Master Artisan Viktor",
-        "n3": "Senior Bilibili Treasurer",
-        "n4": "Captain Roland",
-        "n5": "Countess of Caronia",
-        "n6": "Steam Machinist Eric"
-      },
-      "sim": {
-        "n1": "Undefeated Arena Sovereign",
-        "n2": "Gearwork Tactician",
-        "n3": "Caronian Stormtrooper",
-        "n4": "Rookie Machinist"
-      }
-    }
+    "pastSeasons": "Past Seasons"
   },
   "freeze": {
     "frozenTitle": "Rename Restriction Active",

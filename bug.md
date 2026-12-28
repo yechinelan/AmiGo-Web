@@ -2,7 +2,7 @@
 
 > 来源：2026-11-14 通读代码时发现。按严重程度排序。未完成功能（TODO）见 [README.md](README.md) 第五节。
 >
-> **修复进度**：共 31 条，已修复 29 条。部分修复：#23（赛季成绩仍可在限速内伪造）。未解决：#27（B 站排行榜无法在服务器端核验）。#27 需要产品决定。
+> **修复进度**：共 31 条，已修复或处理 30 条。部分修复：#23（赛季成绩仍可在限速内伪造）。#27 已通过下线 B 站排行榜关闭。
 > 已修复项通过 `npm run lint` 与 `npm run build` 验证；#23–#26 另有自动化测试（`npm test`）覆盖，其余条目暂无。**尚未在浏览器中逐条手动回归测试**。
 > 下方的行号是发现时的位置，修复后可能已偏移。
 
@@ -198,8 +198,8 @@
 - **复现**：两人全成就用时相同，较晚达成的一方在列表中排第 2，底部却显示「第 1 名」。
 
 ### 27. B 站排行榜成绩由客户端直接提交
-- **状态**：⏸ 未修复，待决定：成绩经 B 站 Toy SDK 写入 B 站平台，本项目服务器不经手，无法在服务器端核验。
-- **位置**：[src/lib/bilibiliToy.ts](src/lib/bilibiliToy.ts)（`submitBilibiliScore`）
+- **状态**：✅ 已处理（下线 B 站排行榜）：已移除 `src/lib/bilibiliToy.ts` 中的 B 站排行榜拉取与上报接口（`getBilibiliRankList`、`getBilibiliMyRank`、`submitBilibiliScore`），删除 `src/components/profile/useRankBoard.ts`，个人中心「排行榜」标签页改为仅展示自建赛季榜（「本赛季」「以往赛季」），不再向 B 站 Toy SDK 提交分数（B 站登录与资料同步入口保留并移至名片顶部）。
+- **位置**：[src/lib/bilibiliToy.ts](src/lib/bilibiliToy.ts)、[src/components/profile/RankTab.tsx](src/components/profile/RankTab.tsx)
 - **影响**：与 #23 相同，改本地数据或直接调用 `window.toy.submitScore` 即可提交任意分数。
 
 ### 28. 传承界面看不到孙辈继承人，传位也只能传给子女

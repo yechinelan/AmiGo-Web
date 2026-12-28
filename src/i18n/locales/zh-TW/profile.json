@@ -197,56 +197,9 @@
     "deleteAccountFailed": "註銷帳號失敗，請稍後重試"
   },
   "rank": {
-    "title": "全服帝國榮耀榜",
-    "sdkConnected": "Toy SDK 連通",
-    "syncing": "同步中...",
-    "refresh": "重新整理榜單",
     "syncBilibili": "同步B站資料",
-    "submit": "上報我的成績",
-    "wealthBoard": "帝國財富榜",
-    "simBoard": "推演戰績榜",
     "currentSeason": "本賽季",
-    "pastSeasons": "以往賽季",
-    "period": "統計週期:",
-    "periods": {
-      "week": "本週",
-      "month": "本月",
-      "all": "總榜",
-      "day": "今日"
-    },
-    "myRank": "第{{rank}}名",
-    "unranked": "未上榜",
-    "lazyHint": "這一世用過簡潔模式",
-    "lazy": "偷懶",
-    "me": "我",
-    "currentScore": "目前積分: ",
-    "refreshRank": "重新整理名次",
-    "you": "你",
-    "cashAssets": "現金資產",
-    "simPoints": "推演勝分",
-    "hall": "👑 殿堂級",
-    "valid": "排名有效",
-    "submitted": "⚡ 成績已成功上報並同步! 最高分: {{score}} {{mock}}",
-    "mockMode": "(Mock 模式)",
-    "submittedPlain": "⚡ 分數提交成功！獲得最新戰報分: {{score}}",
-    "sdkFooter": "* 排行榜資料透過 B站 Toy SDK 即時接入 · 跨終端同步",
-    "youSuffix": " (你)",
-    "fallback": {
-      "wealth": {
-        "n1": "亞歷山大·瓦倫丁",
-        "n2": "維克多·工匠大師",
-        "n3": "嗶哩嗶哩高級硬幣官",
-        "n4": "羅蘭船長",
-        "n5": "卡羅尼亞女伯爵",
-        "n6": "蒸汽機械師艾瑞克"
-      },
-      "sim": {
-        "n1": "皇家競技場常勝皇",
-        "n2": "齒輪戰術家",
-        "n3": "卡羅尼亞突擊兵",
-        "n4": "萌新機械師"
-      }
-    }
+    "pastSeasons": "以往賽季"
   },
   "freeze": {
     "frozenTitle": "角色改名凍結管制",

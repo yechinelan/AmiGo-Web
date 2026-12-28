@@ -25,7 +25,6 @@ export const SystemOverlay: React.FC<{ id: SystemOverlayId }> = ({ id }) => {
     cloud,
     seasonMine,
     avatar,
-    simple,
     simpleMode,
     setSimpleMode,
     setActiveTab,
@@ -146,7 +145,6 @@ export const SystemOverlay: React.FC<{ id: SystemOverlayId }> = ({ id }) => {
             setSimpleMode((v) => !v);
             close('profile');
           }}
-          lazy={simple.usedSimpleMode}
           seasonMine={seasonMine}
           canRankSeason={cloud.enabled && !seasonMine.cheat}
           onRedeemTestCode={actions.activateGodMode}

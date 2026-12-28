@@ -2,7 +2,7 @@
 
 当前版本：**dev-beta-2209**（定义在 `src/version.ts`，显示在个人中心「关于我们」与致谢名单末尾）
 
-> 以阿米诺斯维基世界观（19 世纪架空工业国家卡罗尼亚帝国）为背景的人生模拟 Web 游戏。前端使用 **React 19 + TypeScript + Vite + Tailwind CSS v4**；后端使用 **Cloudflare Workers + D1** 自建账号与云存档，面向中国大陆玩家，不依赖 Firebase / Google 服务；支持 **Bilibili Toy SDK** 登录与排行榜。
+> 以阿米诺斯维基世界观（19 世纪架空工业国家卡罗尼亚帝国）为背景的人生模拟 Web 游戏。前端使用 **React 19 + TypeScript + Vite + Tailwind CSS v4**；后端使用 **Cloudflare Workers + D1** 自建账号、云存档与赛季排行榜，面向中国大陆玩家，不依赖 Firebase / Google 服务；支持 **Bilibili Toy SDK** 登录与资料同步。
 
 相关文档：
 
@@ -24,7 +24,7 @@
 - **亲属称谓**：`relationship.js`（[mumuy/relationship](https://github.com/mumuy/relationship)，MIT），按关系链计算称谓
 - **字体**：`@fontsource` 自托管（Google Fonts 在中国大陆无法访问）
 - **后端**：Cloudflare Workers（`worker/`，Hono 路由）+ D1 数据库；邮箱密码登录、验证邮件与找回密码（Resend 发信）、云存档、全成就名次
-- **平台扩展**：Bilibili Toy SDK（`//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js`），不在 B 站环境时使用本地兜底
+- **平台扩展**：Bilibili Toy SDK（`//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js`），仅用于 B 站环境登录与获取用户资料
 
 ```bash
 npm install
@@ -209,8 +209,8 @@ npm test                         # 单元测试：前端规则库（happy-dom）
         ├── TopBar.tsx / BottomNav.tsx      # 顶部栏、底部导航
         ├── ShopModal.tsx                   # 商城：抽卡、服饰、理发店
         ├── ProfileModal.tsx                # 个人中心（标签页切换与跨标签页状态）
-        ├── profile/                        # 个人中心各部分：名片头部、名片资料、排行榜、成就、系统设置、存档管理（CloudSavePanel）、礼包兑换、改名冻结弹窗；
-        │                                   #   useNameChange（改名与敏感词冻结）、useRankBoard（B 站排行榜）、useCdkey（礼包码）
+        ├── profile/                        # 个人中心各部分：名片头部、名片资料、赛季排行榜、成就、系统设置、存档管理（CloudSavePanel）、礼包兑换、改名冻结弹窗；
+        │                                   #   useNameChange（改名与敏感词冻结）、useCdkey（礼包码）
         ├── BankModal.tsx / bank/           # 银行（多银行存取借贷与 bank/GoldVaultPanel.tsx 实物黄金储藏柜台）
         └── DevToolsPanel.tsx               # 开发测试工具（仅开发模式）
 ```
@@ -275,7 +275,7 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 | `cloudSave.ts` / `saveSchema.ts` | 已验证邮箱账号的云存档同步、离线恢复重连对齐、冲突差异对比、历史快照回退、JSON 备份导出与导入恢复；前后端共用存档结构校验与大小限制（见 `worker/SAVE_DESIGN.md`）。 |
 | `socialPost.ts` / `feedClient.ts` / `devMockFeed.ts` | 社交动态墙与好友系统的数据校验、客户端接口调用及本地开发免登录时的模拟数据存储。 |
 | `worker/src/index.ts` / `saveRoutes.ts` / `socialRoutes.ts` | 后端接口：注册、登录、退出、验证邮件、重置密码、限流、赛季排行与举报审核、云存档乐观锁读写与最近 5 份历史快照、存档导出与注销账号、动态墙发布/筛选/表态/异步回复/好友关系与管理员审核。 |
-| `bilibiliToy.ts` | 检测 B 站 SDK、获取 B 站资料、榜单读取与上报，不可用时返回兜底数据。 |
+| `bilibiliToy.ts` | 检测 B 站 SDK 与获取 B 站登录用户资料（B 站排行榜已下线，统一使用自建赛季排行）。 |
 | `utils/sensitiveWords.ts` | 昵称长度与字符校验、分类敏感词匹配（英文词整词匹配）。 |
 
 ---
@@ -349,7 +349,6 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 **未关闭的缺陷**
 
 - [ ] **赛季成绩仍可在限速内伪造**（bug.md #23，部分修复）：成绩由客户端计算，只能限速与人工处理举报。
-- [ ] **B 站排行榜无法在服务器端核验**（bug.md #27）。
 
 **其他**
 

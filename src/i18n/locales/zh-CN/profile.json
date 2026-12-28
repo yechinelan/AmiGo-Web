@@ -197,56 +197,9 @@
     "deleteAccountFailed": "注销账号失败，请稍后重试"
   },
   "rank": {
-    "title": "全服帝国荣耀榜",
-    "sdkConnected": "Toy SDK 连通",
-    "syncing": "同步中...",
-    "refresh": "刷新榜单",
     "syncBilibili": "同步B站资料",
-    "submit": "上报我的成绩",
-    "wealthBoard": "帝国财富榜",
-    "simBoard": "推演战绩榜",
     "currentSeason": "本赛季",
-    "pastSeasons": "以往赛季",
-    "period": "统计周期:",
-    "periods": {
-      "week": "本周",
-      "month": "本月",
-      "all": "总榜",
-      "day": "今日"
-    },
-    "myRank": "第{{rank}}名",
-    "unranked": "未上榜",
-    "lazyHint": "这一世用过简洁模式",
-    "lazy": "偷懒",
-    "me": "我",
-    "currentScore": "当前积分: ",
-    "refreshRank": "刷新名次",
-    "you": "你",
-    "cashAssets": "现金资产",
-    "simPoints": "推演胜分",
-    "hall": "👑 殿堂级",
-    "valid": "排名有效",
-    "submitted": "⚡ 成绩已成功上报并同步! 最高分: {{score}} {{mock}}",
-    "mockMode": "(Mock 模式)",
-    "submittedPlain": "⚡ 分数提交成功！获得最新战报分: {{score}}",
-    "sdkFooter": "* 排行榜数据通过 B站 Toy SDK 实时接入 · 跨终端同步",
-    "youSuffix": " (你)",
-    "fallback": {
-      "wealth": {
-        "n1": "亚历山大·瓦伦丁",
-        "n2": "维克多·工匠大师",
-        "n3": "哔哩哔哩高级硬币官",
-        "n4": "罗兰船长",
-        "n5": "卡罗尼亚女伯爵",
-        "n6": "蒸汽机械师埃里克"
-      },
-      "sim": {
-        "n1": "皇家竞技场常胜皇",
-        "n2": "齿轮战术家",
-        "n3": "卡罗尼亚突击兵",
-        "n4": "萌新机械师"
-      }
-    }
+    "pastSeasons": "以往赛季"
   },
   "freeze": {
     "frozenTitle": "角色改名冻结管制",
