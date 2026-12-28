@@ -1,6 +1,6 @@
-# 阿米诺斯联邦共和国时期经济与制度设计文档（S3，1991.05 起）
+# 阿米诺斯联邦共和国时期经济与制度设计文档（S3，1991.06 起）
 
-本文档定义 AmiGO Lite 第三赛季（阿米诺斯联邦共和国时期，1991 年 5 月 30 日《独立宪章》签署起至现代）的经济体系、现代税制与社会保障、`6+3+3` 教育体系、多党国会竞选机制及三赛季跨时代衔接架构。当前代码仓库已在 [seasons.ts](src/data/seasons.ts) 与 [eraProfile.ts](src/lib/eraProfile.ts) 中预留 S2 与 S3 的赛季元数据及策略配置接口骨架，第三赛季的运行时结算逻辑待后续赛季开放时实装。本方案依据阿米诺斯官方维基历史设定与中亚后苏联转型史构建，与 [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md)、[FARM_DESIGN.md](FARM_DESIGN.md) 及 [SOVIET_ECONOMY_DESIGN.md](SOVIET_ECONOMY_DESIGN.md) 保持跨时代数据与规则衔接。
+本文档定义 AmiGO Lite 第三赛季（阿米诺斯联邦共和国时期，1991 年 5 月 30 日签署《独立宪章》，运行时按 [seasons.ts](src/data/seasons.ts) 从 `1991.06` 切入至现代）的经济体系、现代税制与社会保障、`6+3+3` 教育体系、多党国会竞选机制及三赛季跨时代衔接架构。当前代码仓库已在 [seasons.ts](src/data/seasons.ts) 与 [eraProfile.ts](src/lib/eraProfile.ts) 中预留 S2 与 S3 的赛季元数据及策略配置接口骨架，第三赛季的运行时结算逻辑按文末 Issue 拆分推进。本方案依据阿米诺斯官方维基历史设定与中亚后苏联转型史构建，与 [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md)、[FARM_DESIGN.md](FARM_DESIGN.md) 及 [SOVIET_ECONOMY_DESIGN.md](SOVIET_ECONOMY_DESIGN.md) 保持跨时代数据与规则衔接。
 
 ## 一、核心矛盾切换与机制定位
 
@@ -22,7 +22,7 @@
 ### 1. 币改与阶梯兑换规则
 
 - **法定货币配置**：直接启用 [currencies.ts](src/data/currencies.ts) 已登记的 `nob_pound`（诺镑，ISO 4217 代码 `ANP`，界面符号 `£ₙ`，辅币米希因，`1 诺镑 = 10 米希因`，由阿米诺斯联邦共和国国家银行发行）。
-- **恶性通胀与阶梯折算**：`1991.05–1992.05` 承接 S2 末期帕夫洛夫改革后的高通胀与货架空置窗口；`1992.06` 正式发行诺镑并按 [eraProfile.ts](src/lib/eraProfile.ts) 中 `ERA_TRANSITIONS` 定义的三档累进比例结转 S2 遗留卢布资产：
+- **恶性通胀与阶梯折算**：`1991.06–1992.05` 承接 S2 末期帕夫洛夫改革后的高通胀与货架空置窗口（仍以苏维埃卢布流通，与 [seasons.ts](src/data/seasons.ts) 的 `currencyForDate()` 一致）；`1992.06` 正式发行诺镑并按 [eraProfile.ts](src/lib/eraProfile.ts) 中 `ERA_TRANSITIONS` 定义的三档累进比例结转 S2 遗留卢布资产：
 
 | S2 遗留卢布区间 | 兑换比例（苏维埃卢布 : 诺镑） | 本档最高折算现金 | 制度意图 |
 | --- | --- | --- | --- |
@@ -158,7 +158,7 @@ $$T_{\text{inc}}(Y) = \sum_{k=1}^{4} \max\bigl(0,\ \min(Y, U_k) - L_k\bigr) \cdo
 
 ### 1. 三赛季核心机制与资产延续总览
 
-| 维度 | S1 卡罗尼亚帝国（`1870–1920.01`） | S2 阿米诺斯苏维埃（`1920.02–1991.05`） | S3 阿米诺斯联邦共和国（`1991.05–`） |
+| 维度 | S1 卡罗尼亚帝国（`1870–1920.01`） | S2 阿米诺斯苏维埃（`1920.02–1991.05`） | S3 阿米诺斯联邦共和国（`1991.06–`） |
 | --- | --- | --- | --- |
 | 法定货币 | 帝国卢布（`imperial_ruble`，`₽`） | 苏维埃卢布（`soviet_ruble`，`₽`） | 诺镑（`nob_pound`，`£ₙ` / `ANP`） |
 | 核心资源矛盾 | 物价通胀、阶层生活费与资本收益率 | 1–6 级工资表、月度票证、`blat` 与政治档案 | 休克转型、按揭与商品周期、现代税制社保与四年大选 |
@@ -174,7 +174,7 @@ $$T_{\text{inc}}(Y) = \sum_{k=1}^{4} \max\bigl(0,\ \min(Y, U_k) - L_k\bigr) \cdo
 
 1. **[seasons.ts](src/data/seasons.ts) 与 [CurrencyIcon.tsx](src/components/CurrencyIcon.tsx)**：登记 `EraId`、`SeasonId`、`SeasonStatus` 与 `PLANNED_SEASONS`（含 `S2` 与 `S3` 元数据及三语名称简介）；新增按存档游戏年月动态分派的 `eraForDate(year, month)` 与 `currencyForDate(year, month)`，并支持 `CurrencyIcon` 按显式 `currency` 属性渲染对应时代货币图标。
 2. **[eraProfile.ts](src/lib/eraProfile.ts)**：提供统一的 `EraProfile` 策略接口、`ERA_PROFILES` 三赛季配置表、`ERA_TRANSITIONS` 跨时代结转规则，以及 `eraProfileForDate()`、`eraProfileForSeason()`、`activeEraProfile()`、`isPrivateBusinessOpenAt()`、`isPrivatizationWindowAt()`、`convertTransitionCash()` 与包含黄金豁免的 `convertTransitionAssets()`。
-3. **[season.ts](src/lib/season.ts) 与 [achievements.ts](src/lib/achievements.ts)（方案 B 连续存档与榜单分期）**：换赛季时永久保留老玩家的成就墙、致谢播放记录与累计赠礼，仅重置当季推演积分、偷懒与测试码标记；通过 `seasonTrackedAchievements()` 将 `S2+` 赛季积分榜与速通榜限定为该赛季新增开放成就，避免旧成就时间戳阻断新赛季速通。
+3. **[season.ts](src/lib/season.ts) 与 [achievements.ts](src/lib/achievements.ts)（连续存档与榜单分期）**：换赛季时永久保留老玩家的成就墙、致谢播放记录与累计赠礼，仅重置当季推演积分、偷懒与测试码标记；通过 `seasonTrackedAchievements()` 将 `S2+` 赛季积分榜与速通榜限定为该赛季新增开放成就，避免旧成就时间戳阻断新赛季速通。
 4. **[gold.ts](src/lib/gold.ts) 与 [GoldVaultPanel.tsx](src/components/bank/GoldVaultPanel.tsx)**：实装完整的实物黄金储藏与跨时代避险体系，贯通 S1 帝国、S2 苏维埃（NEP 限时买卖 / 计划期仅许向国库变现）与 S3 联邦（全面恢复自由买卖）。
 
 ### 3. S3 专属存档规划
@@ -188,3 +188,16 @@ S3 正式开放后新增单一持久化存档键 `amigo_federal_economy`（已�
 - 《战国传》「献宝」剧情完成路线与荣誉称号标记。
 
 重置人生时清空该存档键；家族代际传承时保留按揭未结清房产合同、家族基金与股权、下放农地、执政届次环境与《战国传》献宝荣誉，重置个人社保缴费年限、公职与当届竞选状态。
+
+## 九、开发拆分与 Issue 追踪
+
+S3 实装工作拆分为以下五个核心 GitHub Issue（并联动社区地图二期 `#34`），按前置依赖顺序推进：
+
+| Issue | 模块与范围 | 核心实现文件 | 前置依赖 |
+| --- | --- | --- | --- |
+| `#57` | 休克转型、`1992.06` 诺镑（`ANP`）阶梯换币、实物黄金豁免与恢复交易、私有化券、1992 土地下放与 `amigo_federal_economy` 存档 | `src/lib/federalEconomy.ts`、`src/lib/eraProfile.ts`、`src/lib/farm.ts`、`src/lib/gold.ts` | S2 完成（`#56`） |
+| `#58` | 四大支柱产业重塑股市与企业、央行动态基准利率、首付按揭房贷与断供法拍征信、三类银行理财与指数基金 | `src/lib/federalEconomy.ts`、`src/lib/bank.ts`、`src/lib/stockMarket.ts`、`src/lib/company.ts` | `#57` |
+| `#59` | 现代四项税制、兑现 `welfare.ts` 现代社保（失业救济/养老金/医保/低保）、`6+3+3` 现代教育与职业薪酬体系、预留 6 省 3 自治州接口 | `src/lib/federalEconomy.ts`、`src/lib/welfare.ts`、`src/lib/education.ts`、`src/lib/taxes.ts` | `#57` |
+| `#21` | `INOGA` 两院制国会四年大选周期、三大执政路线预算案调控、玩家参选资格/献金/履职与预算表决 | `src/lib/federalEconomy.ts`、`src/lib/eraProfile.ts`、竞选交互弹窗 | `#57`、`#59` |
+| `#60` | S3 五大历史大事件线、《战国传》传家宝「献宝」三路线剧情、`SEASONS` 正式开放 `S3` 与专属成就榜、简繁英三语同步与压测 | `src/lib/historicalEvents.ts`、`src/lib/heirlooms.ts`、`src/data/seasons.ts`、`src/i18n/` | `#57`、`#58`、`#59`、`#21` |
+| `#34` | 社区地图二期扩展：接入 6 省 3 联邦自治州区域差异与迁居（延续一期北城地图） | 地图组件与区域配置模块 | `#59` |

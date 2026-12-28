@@ -61,6 +61,8 @@ npm test                         # 单元测试：前端规则库（happy-dom）
 详细进展统一在 **GitHub Issues** 跟踪（历史背景见 [archive/undefined.md](archive/undefined.md) 与 [archive/bug.md](archive/bug.md)，已实装清单见 [guides/FEATURES.md](guides/FEATURES.md)）：
 
 - **待确认默认值**：赛季积分公式评估（Issue `#9`）。
-- **功能中心待实现入口**：社区地图 `map_srv`（Issue `#34`）。
-- **玩法与小游戏扩展**：文娱休闲其余小游戏动画（Issue `#35`）、赛马第三期联机与排行（Issue `#45`）、小游戏次数与练习模式（Issue `#42`）、后续时代竞选系统（Issue `#21`，S3 方案已归档于 [FEDERAL_ECONOMY_DESIGN.md](FEDERAL_ECONOMY_DESIGN.md)）。
-- **平台、安全与运维**：线上正式部署（Issue `#19`，核对 [guides/DEPLOY.md](guides/DEPLOY.md)）、B 站账号自动云同步评估（Issue `#26`，已提供全账号 JSON 导入导出）、赛季成绩客户端防伪进一步加固（Issue `#39`）、虚构语言（conlang）后续扩展（Issue `#38`）。
+- **功能中心待实现入口**：社区地图 `map_srv`（一期北城地图与 S3 联邦地区扩展，Issue `#34`）。
+- **玩法与小游戏扩展**：文娱休闲其余五项小游戏与动画（Issue `#35`）、赛马第三期联机与排行（Issue `#45`）、小游戏次数与练习模式（Issue `#42`）。
+- **第二赛季（阿米诺斯苏维埃，S2）**：核心经济与配给体系（Issue `#53`）、金融整并/NEP/税制与三次币改（Issue `#54`）、住房分配/政治身份档案与集体化（Issue `#55`）、历史大事件与赛季开放（Issue `#56`），详见 [SOVIET_ECONOMY_DESIGN.md](SOVIET_ECONOMY_DESIGN.md)。
+- **第三赛季（阿米诺斯联邦共和国，S3）**：休克转型/诺镑换币与私有化（Issue `#57`）、四大支柱/央行调息/按揭与基金（Issue `#58`）、现代税制/社保与 `6+3+3` 教育（Issue `#59`）、`INOGA` 两院制国会竞选（Issue `#21`）、历史大事件/《战国传》献宝与赛季开放（Issue `#60`），详见 [FEDERAL_ECONOMY_DESIGN.md](FEDERAL_ECONOMY_DESIGN.md)。
+- **平台、安全与运维**：线上正式部署（Issue `#19`，核对 [guides/DEPLOY.md](guides/DEPLOY.md)）、B 站账号自动云同步评估（Issue `#26`，已提供全账号 JSON 导入导出）、赛季成绩客户端防伪进一步加固（Issue `#39`）、世界观虚构语言（conlang）后续扩展（Issue `#38`）。

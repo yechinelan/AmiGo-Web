@@ -1,6 +1,6 @@
 # 阿米诺斯苏维埃时期经济与制度设计文档（S2，1920.02–1991.05）
 
-本文档为 AmiGO Lite 第二赛季（阿米诺斯苏维埃时期，1920 年 2 月至 1991 年 5 月）的经济与社会体制设计预设（当前仅作方案归档，尚未写入 S2 业务代码）。方案依据阿米诺斯官方维基历史时间线与苏联真实计划经济史构建，与 [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md)、[FARM_DESIGN.md](FARM_DESIGN.md) 及已实装的「弃爵带兵投义」分支保持数据与规则衔接。
+本文档为 AmiGO Lite 第二赛季（阿米诺斯苏维埃时期，1920 年 2 月至 1991 年 5 月）的经济与社会体制设计方案。当前仓库已在 [seasons.ts](src/data/seasons.ts)、[eraProfile.ts](src/lib/eraProfile.ts)、[season.ts](src/lib/season.ts)、[achievements.ts](src/lib/achievements.ts) 与 [gold.ts](src/lib/gold.ts) 中完成 S2 赛季元数据预留、时代策略骨架、连续存档与榜单分期机制及实物黄金跨时代避险规则；S2 专属运行逻辑与界面按文末 Issue 拆分推进。方案依据阿米诺斯官方维基历史时间线与苏联真实计划经济史构建，与 [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md)、[FARM_DESIGN.md](FARM_DESIGN.md) 及已实装的「弃爵带兵投义」分支保持数据与规则衔接。
 
 ## 一、核心矛盾切换与机制定位
 
@@ -145,10 +145,10 @@ $$W_t = W_{\text{base}}(y) \cdot g_{\text{grade}} \cdot \alpha_{\text{sector}} \
 
 ## 九、代码架构衔接与 S1 迁移方案
 
-### 1. 连续存档、方案 B 榜单分期与模块复用
+### 1. 连续存档、榜单分期与模块复用
 
 - **连续存档与按年月动态分派**：开放 `S2` 赛季后不强制删档重开，老玩家既有存档、家族谱系与成就墙完整延续。时代策略与流通货币由 [seasons.ts](src/data/seasons.ts) 的 `eraForDate(year, month)`、`currencyForDate(year, month)` 以及 [eraProfile.ts](src/lib/eraProfile.ts) 的 `eraProfileForDate(year, month)` 按当前存档游戏年月动态分派，实现同一份存档跨越 `1920.02` 与 `1991.06` 的无缝衔接。
-- **方案 B 榜单分期（成就永久保留）**：已在 [season.ts](src/lib/season.ts) 与 [achievements.ts](src/lib/achievements.ts) 中实装。切换赛季时保留 `amigo_achievements`、`amigo_credits_seen` 与 `amigo_gifts_given`（同时为上一赛季留存归档快照），仅重置本赛季推演积分、偷懒标记与测试码标记；`S2` 及后续赛季排行榜仅统计该赛季新增开放的成就（`seasonTrackedAchievements()` 筛选 `minSeason === seasonId`），避免老玩家旧赛季成就时间戳阻断新赛季速通榜。
+- **榜单分期与成就永久保留**：已在 [season.ts](src/lib/season.ts) 与 [achievements.ts](src/lib/achievements.ts) 中实装。切换赛季时保留 `amigo_achievements`、`amigo_credits_seen` 与 `amigo_gifts_given`（同时为上一赛季留存归档快照），仅重置本赛季推演积分、偷懒标记与测试码标记；`S2` 及后续赛季排行榜仅统计该赛季新增开放的成就（`seasonTrackedAchievements()` 筛选 `minSeason === seasonId`），避免老玩家旧赛季成就时间戳阻断新赛季速通榜。
 - **直接复用现有模块**：继续复用 [monthTick.ts](src/lib/monthTick.ts) 月度结算管线、[education.ts](src/lib/education.ts) 学历成长、[prison.ts](src/lib/prison.ts) 与 [court.ts](src/lib/court.ts) 司法惩戒、[historicalEvents.ts](src/lib/historicalEvents.ts) 时间线归档，以及 [saveSchema.ts](src/lib/saveSchema.ts) 白名单云存档校验。
 - **规划新增模块**：
   - `src/lib/sovietEconomy.ts`：管理 1–6 级工资计算、月度票证池、`blat` 关系值、双轨物价、分房队列积分、政治成分档案与三次币改函数。
@@ -163,3 +163,14 @@ $$W_t = W_{\text{base}}(y) \cdot g_{\text{grade}} \cdot \alpha_{\text{sector}} \
 2. **实物黄金储备（规避纸币上限）**：已在 [gold.ts](src/lib/gold.ts) 中实装。玩家在 S1 帝国时期于银行黄金储藏柜台购入的实物足金（`amigo_gold_holdings`）免受单户 `50,000 ₽` 纸币上限约束，按原克重完整跨时代保留（1920.02 初期基准折算 `25 ₽/g`），并可规避 `1947 / 1961 / 1991` 三次纸币贬值清洗。在 S2 阶段，除 `1921.03–1928.12` 新经济政策窗口限时开放买卖外，其余计划经济年份禁止私人向银行购金，仅允许按国家回收价售予国库变现，或继续深藏跨代带入 S3 联邦时代。
 3. **房产与企业**：保留一套自住住宅，其余住宅与大型企业按 S1 `1920.02` 规则国有化并记录补偿，避免 S2 开局出现私房收租。
 4. **文化与家族延续**：家族族谱、在世后代、学历、传家宝藏品（标注为「家族文化收藏」）与 `renouncedTitle` 档案完整延续至 S2。
+
+## 十、开发拆分与 Issue 追踪
+
+S2 实装工作拆分为以下四个 GitHub Issue，按前置依赖顺序推进：
+
+| Issue | 模块与范围 | 核心实现文件 | 前置依赖 |
+| --- | --- | --- | --- |
+| `#53` | 核心经济与配给体系：1–6 级统一工资、4 类月度票证、双轨物价、`blat` 关系值、黑市查处与 `amigo_soviet_economy` 存档 | `src/lib/sovietEconomy.ts`、`src/components/RationMarketModal.tsx`、`src/lib/monthTick.ts` | 无（基于 `eraProfile.ts` 骨架） |
+| `#54` | 金融整并、NEP 窗口（`1921.03–1928.12`）、苏维埃税制、`1920.02` 跨时代结转与 `1947 / 1961 / 1991` 三次币改 | `src/lib/sovietEconomy.ts`、`src/lib/bank.ts`、`src/lib/gold.ts` | `#53` |
+| `#55` | 房产国有化与单位排队分房/合作社购房、S1 阶层与 `renouncedTitle` 政治身份档案重构、1929 集体化与农场衔接 | `src/lib/sovietEconomy.ts`、`src/lib/housing.ts`、`src/lib/farm.ts` | `#53` |
+| `#56` | S2 八大历史大事件线（`1920–1991`）、`SEASONS` 正式开放 `S2` 与专属成就榜、简繁英三语同步与数值压测 | `src/lib/historicalEvents.ts`、`src/data/seasons.ts`、`src/i18n/` | `#53`、`#54`、`#55` |
