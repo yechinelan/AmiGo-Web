@@ -10,6 +10,7 @@
   "spouseCost": "Spouse Household Share",
   "childrenCost": "Minor Children Upkeep ({{count}})",
   "serviceDiscount": "Domestic Slave/Servant Offset (-{{pct}}%)",
+  "farmGrainDiscount": "Own Farm Grain Ration Offset (-{{pct}}%)",
   "retainersTitle": "Household Staff, Troops & Sworn Guards",
   "retainersMonthly": "{{amount}} / mo total",
   "manageRetainers": "Manage Estate",

@@ -18,6 +18,14 @@ import { JAIL_REPUTATION, crimeLabel, savePrison, saveCriminalRecord, recordOnRe
 import { CHILD_JOB_KEY } from '../lib/lineage';
 import { consumeSwornGuard, loadRetainers, saveRetainers } from '../lib/retainers';
 import { loadOrg } from '../lib/org';
+import {
+  FARM_LOCUST_EVENT_ID,
+  FARM_REQUISITION_EVENT_ID,
+  applyLocustMitigation,
+  loadFarms,
+  resolveWartimeRequisition,
+  saveFarms,
+} from '../lib/farm';
 import { addLifeLog } from '../lib/lifeLog';
 import { CURRENT_JOB_KEY } from '../components/JobModal';
 import { CURRENCY } from '../data/seasons';
@@ -267,6 +275,19 @@ export const usePlayerActions = ({
       return null;
     }
     const result = resolveOption(option, Math.random, inst.year, inst.month);
+    let extraFarmCoins = 0;
+    let extraFarmRep = 0;
+    if (def.id === FARM_LOCUST_EVENT_ID && optionIndex === 0) {
+      saveFarms(applyLocustMitigation(loadFarms()));
+    } else if (def.id === FARM_REQUISITION_EVENT_ID) {
+      const reqMode = optionIndex === 0 ? 'comply' : result.succeeded ? 'smuggle_success' : 'smuggle_caught';
+      const settled = resolveWartimeRequisition(loadFarms(), reqMode, inst.year, inst.month);
+      saveFarms(settled.farms);
+      extraFarmCoins = settled.cashDelta;
+      if (optionIndex === 0) {
+        extraFarmRep = 1;
+      }
+    }
     let finalSimHealth = result.health;
     let finalSimJail = result.jail;
     const simSevere = Boolean(result.jail) || result.health <= -12 || (!godMode && health + result.health <= 0);
@@ -283,8 +304,12 @@ export const usePlayerActions = ({
       }
     }
     const newHealth = godMode ? 100 : Math.max(0, Math.min(100, health + finalSimHealth));
-    setCoins((prev) => Math.max(0, prev + result.coins));
+    const totalSimCoins = result.coins + extraFarmCoins;
+    setCoins((prev) => Math.max(0, prev + totalSimCoins));
     setHealth(newHealth);
+    if (extraFarmRep !== 0) {
+      changeReputation(extraFarmRep);
+    }
     setSimScore((n) => n + result.score);
     setSimEvents((prev) => prev.filter((e) => e.uid !== uid));
     addLifeLog('大事', def.headline, `${option.label}：${result.text}`, undefined, {
@@ -334,7 +359,13 @@ export const usePlayerActions = ({
       addLifeLog('大事', '辞世', `${playerName} 离开了人世，享年 ${currentAge} 岁。`, undefined, { key: 'died', params: { name: playerName, age: currentAge } });
       setShowSuccession(true);
     }
-    return { ...result, health: finalSimHealth, jail: finalSimJail };
+    return {
+      ...result,
+      coins: totalSimCoins,
+      health: finalSimHealth,
+      jail: finalSimJail,
+      ...(extraFarmRep !== 0 ? { reputation: extraFarmRep } : {}),
+    };
   };
 
   return { changeReputation, jailPlayer, handleDonate, handleSimResolve };

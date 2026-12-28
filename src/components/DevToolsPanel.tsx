@@ -26,6 +26,7 @@ import { loadTaxState } from '../lib/tax';
 import { loadSlaveStatus } from '../lib/slavery';
 import { loadEducation, type MajorId } from '../lib/education';
 import { loadCompanies } from '../lib/company';
+import { loadFarms } from '../lib/farm';
 import { loadOrg } from '../lib/org';
 import type { ClassId } from '../lib/lineage';
 import { CURRENCY } from '../data/seasons';
@@ -62,6 +63,10 @@ interface DevToolsPanelProps {
   onGrantDegree: (major: MajorId) => void;
   onAddKnowledge: (delta: number) => void;
   onGrantTradingHouse: () => void;
+  onGrantManorFarm: () => void;
+  onTriggerFarmEvent: (kind: 'locust' | 'requisition') => void;
+  onJumpToSpringSowing: () => void;
+  onClearFarms: () => void;
   onClearStage2State: () => void;
   onSetClassForTesting: (classId: ClassId) => void;
   /** 正在快进时剩余的月数（0 = 未在快进） */
@@ -142,6 +147,10 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   onGrantDegree,
   onAddKnowledge,
   onGrantTradingHouse,
+  onGrantManorFarm,
+  onTriggerFarmEvent,
+  onJumpToSpringSowing,
+  onClearFarms,
   onClearStage2State,
   onSetClassForTesting,
   fastForwardRemaining,
@@ -234,6 +243,7 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   const slaveStatus = loadSlaveStatus();
   const eduState = loadEducation();
   const ownedCompaniesCount = loadCompanies().length;
+  const ownedFarmsCount = loadFarms().length;
   const orgIdNow = loadOrg().orgId;
 
   return (
@@ -657,6 +667,56 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
                 className={`${btn} w-full`}
               >
                 清空学历、企业与社团
+              </button>
+            </div>
+
+            <div className={section}>
+              <div className="flex items-center justify-between text-[10px] font-bold text-gray-300">
+                <span>帝国农场调试</span>
+                <span className="font-mono text-emerald-300">农场 {ownedFarmsCount} / 2</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => {
+                    onGrantManorFarm();
+                    bumpRefresh();
+                  }}
+                  className={btn}
+                >
+                  赠满配田庄
+                </button>
+                <button
+                  disabled={!isRegistered}
+                  onClick={onJumpToSpringSowing}
+                  className={btn}
+                >
+                  跳至 4 月春播
+                </button>
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => onTriggerFarmEvent('locust')}
+                  className={btn}
+                >
+                  注入蝗灾卡
+                </button>
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => onTriggerFarmEvent('requisition')}
+                  className={btn}
+                >
+                  注入统购卡
+                </button>
+              </div>
+              <button
+                disabled={!isRegistered}
+                onClick={() => {
+                  onClearFarms();
+                  bumpRefresh();
+                }}
+                className={`${btn} w-full`}
+              >
+                清空全部农场与土改档案
               </button>
             </div>
           </>

@@ -34,6 +34,7 @@ export type OverlayId =
   | 'retainers'
   | 'education'
   | 'company'
+  | 'farm'
   | 'org';
 
 /** 打开弹窗：已打开的移到最上层 */

@@ -39,6 +39,14 @@ import { isInPrison, recordOnRelease, saveCriminalRecord } from '../lib/prison';
 import { CHILD_JOB_KEY } from '../lib/lineage';
 import { CURRENT_JOB_KEY } from '../components/JobModal';
 import { addCase, loadCases, saveCases, suitCase } from '../lib/court';
+import {
+  FARM_LOCUST_EVENT_ID,
+  FARM_REQUISITION_EVENT_ID,
+  applyLocustMitigation,
+  loadFarms,
+  resolveWartimeRequisition,
+  saveFarms,
+} from '../lib/farm';
 import { relationLabel } from '../lib/kinship';
 import i18n from '../i18n';
 
@@ -269,7 +277,19 @@ export const useSimpleAutoHandle = ({
       }
       const option = def.options[idx];
       const result = resolveOption(option, Math.random, inst.year, inst.month);
-      cash = Math.max(0, cash + result.coins);
+      let extraFarmCoins = 0;
+      if (def.id === FARM_LOCUST_EVENT_ID && idx === 0) {
+        saveFarms(applyLocustMitigation(loadFarms()));
+      } else if (def.id === FARM_REQUISITION_EVENT_ID) {
+        const reqMode = idx === 0 ? 'comply' : result.succeeded ? 'smuggle_success' : 'smuggle_caught';
+        const settled = resolveWartimeRequisition(loadFarms(), reqMode, inst.year, inst.month);
+        saveFarms(settled.farms);
+        extraFarmCoins = settled.cashDelta;
+        if (idx === 0) {
+          setReputation((r) => clampReputation(r + 1));
+        }
+      }
+      cash = Math.max(0, cash + result.coins + extraFarmCoins);
       hp = godMode ? 100 : Math.max(0, Math.min(100, hp + result.health));
       score += result.score;
       resolved.push(inst.uid);

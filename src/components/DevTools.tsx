@@ -40,6 +40,16 @@ import { loadTaxState, saveTaxState, type TaxState } from '../lib/tax';
 import { cpiIndex } from '../lib/cpi';
 import { EMPTY_EDUCATION_STATE, loadEducation, saveEducation, type MajorId } from '../lib/education';
 import { foundCompany, loadCompanies, saveCompanies } from '../lib/company';
+import {
+  EMPTY_FARM_META,
+  FARM_LOCUST_EVENT_ID,
+  FARM_REQUISITION_EVENT_ID,
+  buildFacility,
+  buyFarm,
+  loadFarms,
+  saveFarmMeta,
+  saveFarms,
+} from '../lib/farm';
 import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
 
 const SCRIPTURE_HEIRLOOM_GRANTS: ReadonlyArray<{ id: string; eventId: string }> = [
@@ -190,6 +200,34 @@ export const DevTools: React.FC = () => {
         const res = foundCompany(loadCompanies(), 'trading_house', gameYear, gameMonth, derived.familyOrigin.surname);
         saveCompanies(res.companies);
         showToast(`🛠️ 已赠予 1 家「${res.created.name}」`);
+      }}
+      onGrantManorFarm={() => {
+        const cur = loadFarms();
+        if (cur.length >= 2) {
+          showToast('🛠️ 农场已达上限（2 处），请先清空农场再测试');
+          return;
+        }
+        let next = buyFarm(cur, 'manor_farm', gameYear, gameMonth, derived.familyOrigin.surname).farms;
+        const newest = next[next.length - 1];
+        next = buildFacility(next, newest.uid, 'irrigation', gameYear, gameMonth).farms;
+        next = buildFacility(next, newest.uid, 'granary', gameYear, gameMonth).farms;
+        next = buildFacility(next, newest.uid, 'wineryDryer', gameYear, gameMonth).farms;
+        saveFarms(next);
+        showToast(`🛠️ 已赠予「${newest.name}」（配灌溉渠、粮仓与酒窖）`);
+      }}
+      onTriggerFarmEvent={(eventId) => {
+        const defId = eventId === 'locust' ? FARM_LOCUST_EVENT_ID : FARM_REQUISITION_EVENT_ID;
+        setSimEvents((prev) => [
+          ...prev.filter((e) => e.defId !== defId),
+          { uid: `dev_${defId}_${gameYear}_${gameMonth}`, defId, year: gameYear, month: gameMonth },
+        ]);
+        showToast(eventId === 'locust' ? '🛠️ 已注入「蝗群过境」推演卡' : '🛠️ 已注入「战时军粮统购」推演卡');
+      }}
+      onJumpToSpringSowing={() => jumpToMonth(gameYear, 4, '进入 4 月春播旺季（可播春小麦、棉花、苜蓿与甜菜）')}
+      onClearFarms={() => {
+        saveFarms([]);
+        saveFarmMeta(EMPTY_FARM_META);
+        showToast('🛠️ 已清空全部家族农场与土改档案');
       }}
       onClearStage2State={() => {
         saveEducation(EMPTY_EDUCATION_STATE);

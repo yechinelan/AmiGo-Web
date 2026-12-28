@@ -25,6 +25,7 @@
     "org": { "label": "Societies", "sub": "Parties & Clubs" },
     "movement": { "label": "Movements", "sub": "Historical Events" },
     "map_srv": { "label": "City Map", "sub": "Public Facilities" },
+    "farm": { "label": "Imperial Farms", "sub": "Estates & Crops" },
     "entertainment": { "label": "Leisure", "sub": "Theater, Racing & Arena" }
   }
 }

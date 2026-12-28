@@ -25,6 +25,7 @@ import { CostModal } from '../CostModal';
 import { RetainersModal } from '../RetainersModal';
 import { EducationModal } from '../EducationModal';
 import { CompanyModal } from '../CompanyModal';
+import { FarmModal } from '../FarmModal';
 import { OrgModal } from '../OrgModal';
 
 export type EconomyOverlayId =
@@ -42,6 +43,7 @@ export type EconomyOverlayId =
   | 'retainers'
   | 'education'
   | 'company'
+  | 'farm'
   | 'org';
 
 /**
@@ -328,6 +330,23 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           changeReputation={actions.changeReputation}
           isRegistered={isRegistered}
           age={currentAge}
+          classId={familyClass.id}
+          surname={familyOrigin.surname}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
+          inMilitaryService={Boolean(militaryService)}
+          familyMembers={familyMembersView}
+        />
+      );
+    case 'farm':
+      return (
+        <FarmModal
+          onClose={() => close('farm')}
+          coins={coins}
+          setCoins={setCoins}
+          isRegistered={isRegistered}
+          age={currentAge}
+          health={health}
           classId={familyClass.id}
           surname={familyOrigin.surname}
           gameYear={gameYear}

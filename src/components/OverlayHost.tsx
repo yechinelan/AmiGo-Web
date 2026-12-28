@@ -29,6 +29,7 @@ const renderOverlay = (id: OverlayId): React.ReactNode => {
     case 'retainers':
     case 'education':
     case 'company':
+    case 'farm':
     case 'org':
       return <EconomyOverlay id={id} />;
     case 'court':

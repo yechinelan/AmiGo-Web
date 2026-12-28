@@ -22,6 +22,7 @@ import {
   Megaphone,
   Map as MapIcon,
   Gamepad2,
+  Sprout,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -58,7 +59,8 @@ const FUNC_BENTO = [
   // Block 6: 社区与文娱 (Cols 1-4, Rows 11-12)
   { id: 'movement', icon: Megaphone, color: '#a84c38', span: 'col-span-2' },
   { id: 'map_srv', icon: MapIcon, color: '#487a48', span: 'col-span-2' },
-  { id: 'entertainment', icon: Gamepad2, color: '#7a4285', span: 'col-span-4' },
+  { id: 'farm', icon: Sprout, color: '#4d7c3f', span: 'col-span-2' },
+  { id: 'entertainment', icon: Gamepad2, color: '#7a4285', span: 'col-span-2' },
 ] as const;
 
 const renderBentoContent = (item: any) => {
@@ -130,6 +132,8 @@ export interface FunctTabProps {
   onOpenCost?: () => void;
   /** 企业事务（作坊、商行与纺织工厂，第 67.3 题） */
   onOpenCompany?: () => void;
+  /** 帝国农场经营（三档农庄、四季轮作、粮仓与畜牧） */
+  onOpenFarm?: () => void;
   /** 教育学府（学堂、中学与高等学府，第 37–43 题） */
   onOpenEducation?: () => void;
   /** 社团政党（商会、学会、秘密结社与布尔什维克支部，第 67.8 题） */
@@ -162,6 +166,7 @@ export const FunctTab: React.FC<FunctTabProps> = ({
   onOpenTax,
   onOpenCost,
   onOpenCompany,
+  onOpenFarm,
   onOpenEducation,
   onOpenOrg,
   onOpenWelfare,
@@ -194,6 +199,7 @@ export const FunctTab: React.FC<FunctTabProps> = ({
     tax: onOpenTax,
     cost: onOpenCost,
     company: onOpenCompany,
+    farm: onOpenFarm,
     education: onOpenEducation,
     org: onOpenOrg,
     hospital: onOpenHospital,

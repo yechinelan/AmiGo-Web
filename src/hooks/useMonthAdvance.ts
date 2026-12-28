@@ -20,6 +20,7 @@ import { loadTaxState, saveTaxState } from '../lib/tax';
 import { loadSlaveStatus, saveSlaveStatus } from '../lib/slavery';
 import { loadEducation, saveEducation } from '../lib/education';
 import { loadCompanies, saveCompanies } from '../lib/company';
+import { loadFarmMeta, loadFarms, saveFarmMeta, saveFarms } from '../lib/farm';
 import { loadOrg, saveOrg } from '../lib/org';
 import { addCase, appealCase, loadCases, saveCases } from '../lib/court';
 import { loadPrison, savePrison, saveCriminalRecord, isInPrison } from '../lib/prison';
@@ -174,6 +175,8 @@ export const useMonthAdvance = ({
       slaveStatus: loadSlaveStatus(),
       education: loadEducation(),
       companies: loadCompanies(),
+      farms: loadFarms(),
+      farmMeta: loadFarmMeta(),
       orgState: loadOrg(),
     });
 
@@ -194,6 +197,12 @@ export const useMonthAdvance = ({
     }
     if (r.companies) {
       saveCompanies(r.companies);
+    }
+    if (r.farms) {
+      saveFarms(r.farms);
+    }
+    if (r.farmMeta) {
+      saveFarmMeta(r.farmMeta);
     }
     if (r.orgState) {
       saveOrg(r.orgState);

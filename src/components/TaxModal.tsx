@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CURRENCY } from '../data/seasons';
 import { addLifeLog } from '../lib/lifeLog';
 import { loadOwnedProperties } from '../lib/housing';
+import { loadFarms, ownedFarmLandPriceAt } from '../lib/farm';
 import {
   POLL_TAX_BY_CLASS,
   TaxState,
@@ -65,6 +66,10 @@ export const TaxModal: React.FC<TaxModalProps> = ({
 
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
   const properties = loadOwnedProperties();
+  const farmTaxProps = loadFarms().map((f) => ({
+    currentValue: ownedFarmLandPriceAt(f, gameYear + 1, 1),
+    isPrimaryResidence: false,
+  }));
   // 当年 1 月税单在步入 1 月时已完成计征，因此始终预览次年 1 月的下一期税单
   const preview = previewAnnualTax({
     classId,
@@ -72,7 +77,7 @@ export const TaxModal: React.FC<TaxModalProps> = ({
     year: gameYear + 1,
     month: 1,
     annualIncome: taxState.ytdIncome,
-    properties,
+    properties: [...properties, ...farmTaxProps],
     arrears: taxState.arrears,
   });
   const surtaxPct = Math.round(imperialSurtaxRate(gameYear + 1, 1) * 100);

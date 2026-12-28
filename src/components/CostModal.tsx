@@ -7,6 +7,7 @@ import { isSovietEra } from '../lib/historicalEvents';
 import { DEPENDENT_CHILD_MAX_AGE, calculateLivingCost } from '../lib/livingCost';
 import { ageAt, childLifespan, FamilyMemberView, FamilyState } from '../lib/family';
 import { loadRetainers, monthlyRetainerCosts } from '../lib/retainers';
+import { activeFarmLinkages, loadFarms } from '../lib/farm';
 import { CurrencyIcon } from './CurrencyIcon';
 
 /** 物价指数与月度生活账单弹窗属性 */
@@ -50,6 +51,7 @@ export const CostModal: React.FC<CostModalProps> = ({
 
   const retainers = loadRetainers();
   const retainerCost = monthlyRetainerCosts(retainers, gameYear, gameMonth);
+  const farmLinkages = activeFarmLinkages(loadFarms());
   const hasLivingParent = familyMembers.some((m) => m.kin === 'parent' && !m.isPlayer && m.status !== '已故');
   const spouseMember = familyMembers.find((m) => m.id === 'spouse' && m.status !== '已故');
   const minorChildrenCount = family.children.filter((c) => {
@@ -68,6 +70,7 @@ export const CostModal: React.FC<CostModalProps> = ({
     minorChildrenCount,
     domesticSlaves: retainers.domesticSlaves,
     hiredServants: retainers.hiredServants,
+    farmGrainDiscountRate: farmLinkages.grainLivingDiscountRate,
   });
 
   const width = 320;
@@ -182,6 +185,14 @@ export const CostModal: React.FC<CostModalProps> = ({
                       {t('serviceDiscount', { pct: Math.round(living.serviceDiscountRate * 100) })}
                     </span>
                     <span className="font-mono font-black">-{money(living.serviceDiscountAmount)}</span>
+                  </div>
+                )}
+                {living.farmGrainDiscountAmount > 0 && (
+                  <div className="flex justify-between text-lime-300">
+                    <span className="font-bold">
+                      {t('farmGrainDiscount', { pct: Math.round(living.farmGrainDiscountRate * 100) })}
+                    </span>
+                    <span className="font-mono font-black">-{money(living.farmGrainDiscountAmount)}</span>
                   </div>
                 )}
               </div>

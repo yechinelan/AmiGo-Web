@@ -177,6 +177,7 @@ export const GameWorkspace: React.FC = () => {
           onOpenTax={() => open('tax')}
           onOpenCost={() => open('cost')}
           onOpenCompany={() => open('company')}
+          onOpenFarm={() => open('farm')}
           onOpenEducation={() => open('education')}
           onOpenOrg={() => open('org')}
           onOpenWelfare={() => open('welfare')}

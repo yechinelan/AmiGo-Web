@@ -18,6 +18,7 @@ import { EMPTY_TAX_STATE, saveTaxState } from '../lib/tax';
 import { DEFAULT_SLAVE_STATUS, saveSlaveStatus } from '../lib/slavery';
 import { EMPTY_EDUCATION_STATE, saveEducation } from '../lib/education';
 import { saveCompanies } from '../lib/company';
+import { EMPTY_FARM_META, saveFarmMeta, saveFarms } from '../lib/farm';
 import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
 
 // 重置人生时保留的存档键（账号级数据，不属于某一段人生）
@@ -119,6 +120,8 @@ export const useLifeCycle = ({
     saveSlaveStatus(DEFAULT_SLAVE_STATUS);
     saveEducation(EMPTY_EDUCATION_STATE);
     saveCompanies([]);
+    saveFarms([]);
+    saveFarmMeta(EMPTY_FARM_META);
     saveOrg(EMPTY_ORG_STATE);
     setIsRegistered(true);
     setGender(generatedGender);

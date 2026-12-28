@@ -28,6 +28,7 @@ import { chronicleLocalized, guardianNameLabel, kinOccupationLabel, memberDescLo
 import { ANCESTRAL_CHRONICLES, INITIAL_FAMILY_STATE, VALENTINE_MEMBERS, adoptionBlocked } from '../lib/family';
 import { ORPHANAGE_NAME, monthlyGuardianship } from '../lib/guardianship';
 import { validatePlayerName, validationCategoryLabel } from '../utils/sensitiveWords';
+import { FARM_CROPS, FARM_FACILITIES, FARM_TIERS, farmCropText, farmFacilityText, farmSeasonStageText, farmTierText } from '../lib/farm';
 import { zhCN } from './locales/zh-CN';
 import { zhTW } from './locales/zh-TW';
 import { en } from './locales/en';
@@ -399,6 +400,22 @@ describe('语言切换与页面元数据同步', () => {
     expect(monthlyGuardianship({ guardianName: ORPHANAGE_NAME, held: 10000, phase: 'holding', supportPerMonth: 0, supportMonthsLeft: 0 }, 18, true, 0).note).not.toMatch(cjk);
     expect(validatePlayerName('a').reason).not.toMatch(cjk);
     expect(validationCategoryLabel('政治与合规敏感')).not.toMatch(cjk);
+    for (const tier of FARM_TIERS) {
+      expect(farmTierText(tier).name).not.toMatch(cjk);
+      expect(farmTierText(tier).desc).not.toMatch(cjk);
+    }
+    for (const crop of FARM_CROPS) {
+      expect(farmCropText(crop).name).not.toMatch(cjk);
+      expect(farmCropText(crop).desc).not.toMatch(cjk);
+    }
+    for (const fac of FARM_FACILITIES) {
+      expect(farmFacilityText(fac).name).not.toMatch(cjk);
+      expect(farmFacilityText(fac).desc).not.toMatch(cjk);
+    }
+    for (const st of ['spring', 'summer', 'autumn', 'winter'] as const) {
+      expect(farmSeasonStageText(st)).not.toMatch(cjk);
+    }
+    expect(crimeLabel('战时囤粮走私')).not.toMatch(cjk);
 
     await changeLanguage('zh-TW');
     expect(stockText(INITIAL_STOCKS[0]).name).toBe('卡羅尼亞重工');

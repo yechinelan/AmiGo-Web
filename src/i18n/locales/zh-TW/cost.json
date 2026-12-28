@@ -10,6 +10,7 @@
   "spouseCost": "配偶共同生活費",
   "childrenCost": "未成年子女撫養（{{count}} 人）",
   "serviceDiscount": "家奴/僕從家政抵扣（-{{pct}}%）",
+  "farmGrainDiscount": "自有農場口糧抵扣（-{{pct}}%）",
   "retainersTitle": "府邸奴僕、私兵與死士月度供養",
   "retainersMonthly": "每月合計 {{amount}}",
   "manageRetainers": "管理府邸",
