@@ -15,6 +15,14 @@
     "S1": {
       "name": "Season 1 · Caronia Empire",
       "desc": "The Caronia Empire era starting in 1870."
+    },
+    "S2": {
+      "name": "Season 2 · Aminoac Soviet Era",
+      "desc": "The Aminoac Soviet era from February 1920 to May 1991."
+    },
+    "S3": {
+      "name": "Season 3 · Federal Republic of Aminoac",
+      "desc": "The Federal Republic of Aminoac era starting with the May 1991 Independence Charter."
     }
   },
   "duration": {
