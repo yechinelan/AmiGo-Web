@@ -92,7 +92,8 @@ export interface SimEventDef {
     | 'bandage'
     | 'store'
     | 'pill'
-    | 'baby';
+    | 'baby'
+    | 'flame';
   when: (ctx: SimContext) => boolean;
   options: [SimOption, SimOption];
 }
@@ -474,6 +475,98 @@ const FARM_INTERACTIVE_EVENTS: SimEventDef[] = [
   },
 ];
 SIM_EVENTS.push(...FARM_INTERACTIVE_EVENTS);
+
+/** 皇族与贵族五幕革命剧本专属交互事件（由 royalRevolution.ts 定向触发，不参与常规随机抽取） */
+const ROYAL_REVOLUTION_EVENTS: SimEventDef[] = [
+  {
+    id: 'royal_rev_awakening',
+    title: '宫廷密谈',
+    headline: '旧制与新声：宫廷内的暗流涌动',
+    icon: 'scroll',
+    desc: '你在冬宴偏厅撞见几位流亡归国的进步学子与王室幕僚争辩《阿北条约》丧权辱国之痛。你是暗中出资接济他们并搭上秘密结社门路，还是借宴席之机当众抨击沙俄保护约？',
+    when: () => false,
+    options: [
+      {
+        label: '暗中接济流亡学子',
+        hint: '稳妥 · 获秘密结社引荐与革命觉醒',
+        kind: 'safe',
+        requires: 3000,
+        result: { coins: -3000, text: '你遣心腹送去旅资并收留书刊，秘密结社向你递来联络暗记（声望 +2）。' },
+      },
+      {
+        label: '当众抨击沙俄保护约',
+        hint: '高风险 · 震动朝野或遭宗室罚俸',
+        kind: 'risky',
+        chance: 0.55,
+        success: { coins: 0, text: '一番慷慨陈词传遍北城街巷，民间与结社交口称赞（声望 +8，获秘密结社引荐）。' },
+        failure: { coins: -6000, health: -5, text: '宗室长老震怒，借故罚俸并勒令闭门思过，但也坚定了你决裂旧制的念头。' },
+      },
+    ],
+  },
+  {
+    id: 'royal_rev_clan_purge',
+    title: '宗室公议',
+    headline: '宗室下达除籍追缴令！',
+    icon: 'alert',
+    desc: '你弃爵投义的消息震怒宫廷，宗室长老会连夜召开公议，拟将你正式逐出玉牒并追缴昔日封赏；与此同时，府中几名年轻旧部护院托人传话，愿随你另起炉灶。',
+    when: () => false,
+    options: [
+      {
+        label: '当众焚毁旧爵诰命',
+        hint: '稳妥 · 破财断绝宗室，赢得革命阵营信任',
+        kind: 'safe',
+        requires: 5000,
+        result: { coins: -5000, text: '你结清宗室旧账并当街焚毁诰命文书，彻底断绝封建瓜葛，革命阵营信任大增（声望 +6）。' },
+      },
+      {
+        label: '暗中策反旧部护院',
+        hint: '高风险 · 夺回军费与声望，或遭围堵入狱',
+        kind: 'risky',
+        chance: 0.6,
+        success: { coins: 8000, text: '多名宗室青年与旧部护院携经费投奔而来，宗室追缴令沦为笑柄（声望 +8）。' },
+        failure: {
+          coins: 0,
+          health: -12,
+          text: '宗室私卫与宪兵合围联络点，激战突围中负伤。',
+          jail: { crime: '参与秘密结社', months: 3, text: '并被押入大牢关押 3 个月。' },
+        },
+      },
+    ],
+  },
+  {
+    id: 'royal_rev_garrison_mutiny',
+    title: '前夜密电',
+    headline: '卫戍旧部密电请降：倒戈护民之机！',
+    icon: 'flame',
+    desc: '帝国大厦将倾，当年曾受你家族恩泽的首都卫戍团军官发来密电，愿在决战前夜倒戈交出军械库与城防钥匙。你是稳妥派人居中劝降，还是亲赴兵营持旧印号令起事？',
+    when: () => false,
+    options: [
+      {
+        label: '居中斡旋劝降缴械',
+        hint: '稳妥 · 避免巷战流血，获功勋与声望',
+        kind: 'safe',
+        result: { coins: 0, text: '你奔走斡旋促使卫戍官兵和平缴械，保住满城百姓免遭兵燹（声望 +8）。' },
+      },
+      {
+        label: '亲赴兵营持旧印倒戈',
+        hint: '高风险 · 可能获赠「断纹王印」与巨额功勋',
+        kind: 'risky',
+        chance: 0.65,
+        success: {
+          coins: 0,
+          text: '你当众凿裂旧印号令全营倒戈，军械库与城防应声易帜，赢得「断纹王印」与极高革命威望（声望 +15）！',
+        },
+        failure: {
+          coins: 0,
+          health: -15,
+          text: '顽固保皇军官突袭兵营，混战中负重伤。',
+          jail: { crime: '策反卫戍军', months: 4, text: '遭宪兵以策反卫戍军罪名判处入狱 4 个月。' },
+        },
+      },
+    ],
+  },
+];
+SIM_EVENTS.push(...ROYAL_REVOLUTION_EVENTS);
 
 export interface SimEventInstance {
   uid: string;

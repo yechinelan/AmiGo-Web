@@ -84,6 +84,9 @@ interface DevToolsPanelProps {
   onGrantScriptureHeirlooms: () => void;
   onJumpBeforeHistoricalEvent: (eventId: string) => void;
   onResetHistoricalState: () => void;
+  onSetupRoyalPrinceWithTroops: () => void;
+  onTriggerRoyalRevAct: (act: 1 | 3 | 4) => void;
+  onResetRoyalRevState: () => void;
   simpleMode: boolean;
   onToggleSimpleMode: () => void;
   onRandomAppearance: () => void;
@@ -113,6 +116,7 @@ const QUICK_CLASSES: Array<[ClassId, string]> = [
   ['middle', '中产'],
   ['merchant', '富商'],
   ['noble', '贵族'],
+  ['royal', '皇族'],
 ];
 const MIN_AGE = 8;
 const MAX_AGE = 120;
@@ -167,6 +171,9 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   onGrantScriptureHeirlooms,
   onJumpBeforeHistoricalEvent,
   onResetHistoricalState,
+  onSetupRoyalPrinceWithTroops,
+  onTriggerRoyalRevAct,
+  onResetRoyalRevState,
   simpleMode,
   onToggleSimpleMode,
   smartFastForward,
@@ -431,6 +438,41 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
                 清空历史大事件档案与服役
               </button>
             </div>
+
+            <div className={section}>
+              <div className={label}>皇子与贵族五幕革命剧本调试</div>
+              <button
+                disabled={!isRegistered}
+                onClick={() => {
+                  onSetupRoyalPrinceWithTroops();
+                  bumpRefresh();
+                }}
+                className={`${btn} w-full`}
+              >
+                一键设为皇族 + 15 名私兵
+              </button>
+              <div className="grid grid-cols-3 gap-1">
+                <button disabled={!isRegistered} onClick={() => onTriggerRoyalRevAct(1)} className={btn}>
+                  第1幕·密谈
+                </button>
+                <button disabled={!isRegistered} onClick={() => onTriggerRoyalRevAct(3)} className={btn}>
+                  第3幕·除籍
+                </button>
+                <button disabled={!isRegistered} onClick={() => onTriggerRoyalRevAct(4)} className={btn}>
+                  第4幕·策反
+                </button>
+              </div>
+              <button
+                disabled={!isRegistered}
+                onClick={() => {
+                  onResetRoyalRevState();
+                  bumpRefresh();
+                }}
+                className={`${btn} w-full`}
+              >
+                重置革命剧本与弃爵档案
+              </button>
+            </div>
           </>
         )}
 
@@ -453,7 +495,7 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
 
             <div className={section}>
               <div className={label}>阶层与奴籍调试</div>
-              <div className="grid grid-cols-4 gap-1">
+              <div className="grid grid-cols-5 gap-1">
                 {QUICK_CLASSES.map(([cid, text]) => (
                   <button
                     key={cid}

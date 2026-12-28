@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CURRENCY } from '../data/seasons';
+import { loadRoyalRevolution, royalRevCompletedActs } from '../lib/royalRevolution';
 import type { RenouncedTitleRecord } from '../lib/family';
 import { classLabel } from '../lib/lineage';
 import type { SimEventInstance } from '../lib/simEvents';
@@ -89,6 +90,9 @@ export const MovementModal: React.FC<MovementModalProps> = ({
     records,
     pendingHistorical.map((e) => e.defId),
   );
+  const royalRev = loadRoyalRevolution();
+  const royalRevActs = royalRevCompletedActs(royalRev, Boolean(renouncedTitle));
+  const showRoyalArc = Boolean(renouncedTitle) || royalRev.awakened || Boolean(royalRev.ending);
 
   const resolveRecordCopy = (record: HistoricalEventRecord): { choiceLabel: string | null; detail: string } => {
     const def = historicalEventById(record.eventId);
@@ -264,12 +268,19 @@ export const MovementModal: React.FC<MovementModalProps> = ({
               </div>
             )}
 
-            {/* 昔日弃爵带兵投义记录 */}
-            {renouncedTitle && (
-              <div className="bg-[#331f22] border-2 border-rose-500/70 rounded-2xl p-3 shadow-[0_4px_0_#000] flex items-start gap-2.5">
-                <Flag size={16} className="text-rose-300 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <div className="text-xs font-black text-rose-200">{t('renounced.title')}</div>
+            {/* 皇族与贵族五幕革命剧本进度卡 */}
+            {showRoyalArc && (
+              <div className="bg-[#331f22] border-2 border-rose-500/70 rounded-2xl p-3 shadow-[0_4px_0_#000] space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Flag size={16} className="text-rose-300 shrink-0" />
+                    <div className="text-xs font-black text-rose-200 truncate">{t('royalArc.title')}</div>
+                  </div>
+                  <span className="text-[10px] font-mono font-black bg-black/40 text-amber-200 px-2 py-0.5 rounded-lg border border-rose-400/50 shrink-0">
+                    {t('royalArc.progress', { done: royalRevActs, total: 5, merit: royalRev.merit })}
+                  </span>
+                </div>
+                {renouncedTitle && (
                   <p className="text-[11px] text-rose-100/85 leading-relaxed">
                     {t('renounced.desc', {
                       year: renouncedTitle.year,
@@ -278,7 +289,34 @@ export const MovementModal: React.FC<MovementModalProps> = ({
                       troops: renouncedTitle.troopsCommitted,
                     })}
                   </p>
+                )}
+                <div className="grid grid-cols-5 gap-1 text-[9px] font-black text-center">
+                  {(
+                    [
+                      ['act1', royalRev.awakened],
+                      ['act2', Boolean(renouncedTitle) || royalRev.renounced],
+                      ['act3', royalRev.clanPurgeDone],
+                      ['act4', royalRev.mutinyDone],
+                      ['act5', Boolean(royalRev.ending)],
+                    ] as const
+                  ).map(([actKey, done]) => (
+                    <div
+                      key={actKey}
+                      className={`px-1 py-1 rounded-lg border ${
+                        done
+                          ? 'bg-rose-500/30 border-rose-300 text-rose-100'
+                          : 'bg-black/30 border-white/10 text-gray-400'
+                      }`}
+                    >
+                      {t(`royalArc.acts.${actKey}`)}
+                    </div>
+                  ))}
                 </div>
+                {royalRev.ending && (
+                  <div className="text-[11px] font-black text-amber-300 bg-black/35 border border-amber-400/40 rounded-xl px-2.5 py-1.5">
+                    {t('royalArc.endingLabel', { ending: t(`royalArc.endings.${royalRev.ending}`) })}
+                  </div>
+                )}
               </div>
             )}
 

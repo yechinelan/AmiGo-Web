@@ -105,7 +105,9 @@
       "licensed_driver": { "title": "Licensed Carriage", "desc": "Obtain a carriage or motor license and own at least one mount or vehicle" },
       "leisure_champion": { "title": "Arena Champion", "desc": "Compete in person and win once in horse racing, cockfighting, bullfighting, or wrestling" },
       "court_victory": { "title": "Justice Prevailed", "desc": "Win an appeal or lawsuit at the Imperial Court" },
-      "jail_survivor": { "title": "Free Again", "desc": "Serve time in prison and regain your freedom (by completion, bribery, or winning an appeal)" }
+      "jail_survivor": { "title": "Free Again", "desc": "Serve time in prison and regain your freedom (by completion, bribery, or winning an appeal)" },
+      "rebel_prince": { "title": "Crown Cast Aside", "desc": "Voluntarily renounce a noble or royal title with private troops to join the revolution" },
+      "red_dawn_heir": { "title": "New Dawn Heir", "desc": "Complete the royal/noble revolutionary arc and earn highest founding honors in February 1920" }
     }
   },
   "cdkey": {

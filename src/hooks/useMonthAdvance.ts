@@ -22,6 +22,7 @@ import { loadEducation, saveEducation } from '../lib/education';
 import { loadCompanies, saveCompanies } from '../lib/company';
 import { loadFarmMeta, loadFarms, saveFarmMeta, saveFarms } from '../lib/farm';
 import { loadOrg, saveOrg } from '../lib/org';
+import { loadRoyalRevolution, saveRoyalRevolution } from '../lib/royalRevolution';
 import { addCase, appealCase, loadCases, saveCases } from '../lib/court';
 import { loadPrison, savePrison, saveCriminalRecord, isInPrison } from '../lib/prison';
 import { readChildJob, CHILD_JOB_KEY } from '../lib/lineage';
@@ -178,6 +179,7 @@ export const useMonthAdvance = ({
       farms: loadFarms(),
       farmMeta: loadFarmMeta(),
       orgState: loadOrg(),
+      royalRevState: loadRoyalRevolution(),
     });
 
     if (r.horseStable) {
@@ -206,6 +208,9 @@ export const useMonthAdvance = ({
     }
     if (r.orgState) {
       saveOrg(r.orgState);
+    }
+    if (r.royalRevState) {
+      saveRoyalRevolution(r.royalRevState);
     }
     if (r.orgArrested) {
       saveCases(addCase(loadCases(), appealCase(r.orgArrested.crime, nextY, nextM)));

@@ -105,7 +105,9 @@
       "licensed_driver": { "title": "御駕有道", "desc": "取得馬車或汽車駕駛執照，並購置至少 1 項車馬座駕" },
       "leisure_champion": { "title": "場間桂冠", "desc": "在賽馬、鬥雞、鬥牛或摔跤中親自上場奪冠一次" },
       "court_victory": { "title": "勝訴公堂", "desc": "在帝國法院打贏一次上訴或起訴官司" },
-      "jail_survivor": { "title": "鐵窗重生", "desc": "經歷入獄服刑並重獲自由（刑滿、打點出獄或上訴無罪釋放）" }
+      "jail_survivor": { "title": "鐵窗重生", "desc": "經歷入獄服刑並重獲自由（刑滿、打點出獄或上訴無罪釋放）" },
+      "rebel_prince": { "title": "斷爵舉義", "desc": "以貴族或皇族身分主動棄爵帶兵投身革命陣營" },
+      "red_dawn_heir": { "title": "舊冠換新天", "desc": "走完皇族或貴族革命劇本並在 1920 年 2 月獲新政權最高開國功勳嘉獎" }
     }
   },
   "cdkey": {

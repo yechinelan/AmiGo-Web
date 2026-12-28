@@ -20,6 +20,7 @@ import { EMPTY_EDUCATION_STATE, saveEducation } from '../lib/education';
 import { saveCompanies } from '../lib/company';
 import { EMPTY_FARM_META, saveFarmMeta, saveFarms } from '../lib/farm';
 import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
+import { EMPTY_ROYAL_REV_STATE, saveRoyalRevolution } from '../lib/royalRevolution';
 
 // 重置人生时保留的存档键（账号级数据，不属于某一段人生）
 // 赛季进度、服饰、7 折券与改名冻结违规记录属于账号，系统设置属于设备，重置人生均保留
@@ -123,6 +124,7 @@ export const useLifeCycle = ({
     saveFarms([]);
     saveFarmMeta(EMPTY_FARM_META);
     saveOrg(EMPTY_ORG_STATE);
+    saveRoyalRevolution(EMPTY_ROYAL_REV_STATE);
     setIsRegistered(true);
     setGender(generatedGender);
     setBirthRegisteredYear(gameYear);

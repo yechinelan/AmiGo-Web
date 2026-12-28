@@ -26,6 +26,17 @@ import {
   resolveWartimeRequisition,
   saveFarms,
 } from '../lib/farm';
+import {
+  ACHIEVEMENT_REBEL_PRINCE,
+  ROYAL_REV_GARRISON_MUTINY_ID,
+  applyRoyalRevolutionChoice,
+  isRoyalRevolutionEventId,
+  loadRoyalRevolution,
+  recordRoyalRenunciation,
+  royalRevMutinySuccessChance,
+  saveRoyalRevolution,
+} from '../lib/royalRevolution';
+import { unlockAchievement } from '../lib/achievements';
 import { addLifeLog } from '../lib/lifeLog';
 import { CURRENT_JOB_KEY } from '../components/JobModal';
 import { CURRENCY } from '../data/seasons';
@@ -155,6 +166,8 @@ export const usePlayerActions = ({
         setFamily((prev) =>
           renounceTitleForRevolution(prev, gameYear, gameMonth, troopsCommitted, histDef.id as RenounceSource).state,
         );
+        saveRoyalRevolution(recordRoyalRenunciation(loadRoyalRevolution(), fromClassId, troopsCommitted));
+        unlockAchievement(ACHIEVEMENT_REBEL_PRINCE);
         addLifeLog(
           '大事',
           '弃爵带兵投义',
@@ -274,9 +287,15 @@ export const usePlayerActions = ({
     if (!def || !option || optionBlocked(option, coins, inst.year, inst.month)) {
       return null;
     }
-    const result = resolveOption(option, Math.random, inst.year, inst.month);
+    const effectiveOption =
+      def.id === ROYAL_REV_GARRISON_MUTINY_ID && optionIndex === 1
+        ? { ...option, chance: royalRevMutinySuccessChance(family.renouncedTitle, loadOrg().orgId) }
+        : option;
+    const result = resolveOption(effectiveOption, Math.random, inst.year, inst.month);
     let extraFarmCoins = 0;
     let extraFarmRep = 0;
+    let extraRoyalGrantSecret = false;
+    let extraRoyalHeirloom: string | undefined;
     if (def.id === FARM_LOCUST_EVENT_ID && optionIndex === 0) {
       saveFarms(applyLocustMitigation(loadFarms()));
     } else if (def.id === FARM_REQUISITION_EVENT_ID) {
@@ -286,6 +305,31 @@ export const usePlayerActions = ({
       extraFarmCoins = settled.cashDelta;
       if (optionIndex === 0) {
         extraFarmRep = 1;
+      }
+    } else if (isRoyalRevolutionEventId(def.id)) {
+      const revEffect = applyRoyalRevolutionChoice({
+        defId: def.id,
+        optionIndex,
+        succeeded: result.succeeded,
+        state: loadRoyalRevolution(),
+        year: gameYear,
+        month: gameMonth,
+      });
+      saveRoyalRevolution(revEffect.state);
+      extraFarmRep += revEffect.repDelta;
+      extraRoyalGrantSecret = revEffect.grantSecretSociety;
+      extraRoyalHeirloom = revEffect.grantHeirloomId;
+      if (revEffect.conservativeAffinityDelta !== 0) {
+        const delta = revEffect.conservativeAffinityDelta;
+        setFamily((prev) => {
+          const nextAff = { ...prev.affinity };
+          for (const m of prev.origin?.members ?? []) {
+            if (m.kin === 'parent' || m.kin === 'grandparent' || m.kin === 'uncle' || m.kin === 'granduncle') {
+              nextAff[m.id] = Math.max(0, (nextAff[m.id] ?? m.defaultAffinity) + delta);
+            }
+          }
+          return { ...prev, affinity: nextAff };
+        });
       }
     }
     let finalSimHealth = result.health;
@@ -310,6 +354,9 @@ export const usePlayerActions = ({
     if (extraFarmRep !== 0) {
       changeReputation(extraFarmRep);
     }
+    if (extraRoyalGrantSecret) {
+      setSecretSocietyInvited(true);
+    }
     setSimScore((n) => n + result.score);
     setSimEvents((prev) => prev.filter((e) => e.uid !== uid));
     addLifeLog('大事', def.headline, `${option.label}：${result.text}`, undefined, {
@@ -329,13 +376,14 @@ export const usePlayerActions = ({
     if (result.lawsuit) {
       saveCases(addCase(loadCases(), suitCase(result.lawsuit, gameYear, gameMonth, inst.uid)));
     }
-    if (result.heirloom) {
-      const h = heirloomById(result.heirloom);
-      const alreadyOwned = getHeirlooms(family).some((item) => item.id === result.heirloom);
+    const grantedHeirloom = result.heirloom ?? extraRoyalHeirloom;
+    if (grantedHeirloom) {
+      const h = heirloomById(grantedHeirloom);
+      const alreadyOwned = getHeirlooms(family).some((item) => item.id === grantedHeirloom);
       if (!alreadyOwned) {
         setFamily((prev) =>
           addHeirloom(prev, {
-            id: result.heirloom!,
+            id: grantedHeirloom,
             source: heirloomSourceForEvent(def.id, def.title),
             year: gameYear,
             month: gameMonth,
@@ -343,7 +391,7 @@ export const usePlayerActions = ({
             repGranted: true,
           }),
         );
-        const repGain = heirloomReputationOf(result.heirloom);
+        const repGain = heirloomReputationOf(grantedHeirloom);
         if (repGain > 0) {
           changeReputation(repGain);
         }
@@ -365,6 +413,8 @@ export const usePlayerActions = ({
       health: finalSimHealth,
       jail: finalSimJail,
       ...(extraFarmRep !== 0 ? { reputation: extraFarmRep } : {}),
+      ...(extraRoyalGrantSecret ? { grantSecretSociety: true } : {}),
+      ...(grantedHeirloom ? { heirloom: grantedHeirloom } : {}),
     };
   };
 

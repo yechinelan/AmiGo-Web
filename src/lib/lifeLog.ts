@@ -221,6 +221,11 @@ export const resolveLifeLogText = (
     if (typeof params.fromClassId === 'string' && params.fromClassId) {
       params.fromClass = classLabel(params.fromClassId);
     }
+    if (typeof params.ending === 'string' && params.ending) {
+      params.endingLabel = i18n.t(`movement:royalArc.endings.${params.ending}` as never, {
+        defaultValue: params.ending,
+      }) as string;
+    }
     if (typeof params.promotionFrom === 'string' && params.promotionFrom) {
       params.reason = promotionReason(params.promotionFrom as ClassId, String(params.reason ?? ''));
     }

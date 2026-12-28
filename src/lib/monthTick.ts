@@ -92,6 +92,13 @@ import {
   settleMonthlyFarms,
 } from './farm';
 import { OrgState, SOCIETY_HIGHER_TUITION_DISCOUNT, settleMonthlyOrg } from './org';
+import {
+  BROKEN_SIGNET_HEIRLOOM_ID,
+  EMPTY_ROYAL_REV_STATE,
+  RoyalRevolutionState,
+  rollRoyalRevolutionEvent,
+  settleRoyalRevolution1920,
+} from './royalRevolution';
 import { jobMajorSalaryMultiplier } from './jobs';
 
 /** 名下房产（只用到结算相关字段，其余字段原样保留） */
@@ -177,6 +184,8 @@ export interface MonthInput {
   farmMeta?: FarmReformMeta;
   /** 当前个人所属社团/政党状态 */
   orgState?: OrgState;
+  /** 皇族与贵族五幕革命剧本进度（缺省时跳过定向剧本事件抽取，保持既有测试零扰动） */
+  royalRevState?: RoyalRevolutionState;
 }
 
 /** 人生日志条目；when 缺省时按存档中的当前游戏年月记录 */
@@ -264,6 +273,8 @@ export interface MonthResult {
   farmMeta?: FarmReformMeta;
   /** 结算后的社团政党状态（仅当输入包含 orgState 时返回） */
   orgState?: OrgState;
+  /** 结算后的皇族与贵族革命剧本进度 */
+  royalRevState?: RoyalRevolutionState;
   /** 本月因参与地下结社被宪兵查获入狱的详情 */
   orgArrested?: { crime: string; months: number } | null;
 }
@@ -1255,6 +1266,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   // 7b. 1920.02 帝国覆亡与阿苏初期变革：同步废爵、无偿解放奴籍与存量奴工、缴械私兵与死士、清算俄资银行
   let historicalRecord: HistoricalEventRecord | null = null;
   let sovietReform: MonthResult['sovietReform'] = null;
+  let nextRoyalRev: RoyalRevolutionState | undefined = input.royalRevState ? { ...input.royalRevState } : undefined;
   if (isRegistered && isEmpireFallMonth && scheduledHistorical) {
     const abolition = abolishNobility(fam, nextY, nextM);
     fam = abolition.state;
@@ -1268,6 +1280,47 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     const renouncedPrior = !abolition.changed ? fam.renouncedTitle : undefined;
     if (renouncedPrior) {
       repDelta += RENOUNCE_1920_MERIT_REP;
+      const revEnd = settleRoyalRevolution1920(
+        nextRoyalRev ?? { ...EMPTY_ROYAL_REV_STATE },
+        renouncedPrior,
+        input.orgState?.orgId === 'bolshevik',
+      );
+      if (nextRoyalRev !== undefined || revEnd.bonusRep > 0 || revEnd.grantBrokenSignet) {
+        nextRoyalRev = revEnd.state;
+      }
+      if (revEnd.bonusRep > 0) {
+        repDelta += revEnd.bonusRep;
+      }
+      if (revEnd.achievementId) {
+        achievements.push(revEnd.achievementId);
+      }
+      if (revEnd.grantBrokenSignet && !getHeirlooms(fam).some((h) => h.id === BROKEN_SIGNET_HEIRLOOM_ID)) {
+        fam = addHeirloom(fam, {
+          id: BROKEN_SIGNET_HEIRLOOM_ID,
+          source: '卫戍策反',
+          year: nextY,
+          month: nextM,
+          keeper: '当家人',
+          repGranted: true,
+        });
+        repDelta += heirloomReputationOf(BROKEN_SIGNET_HEIRLOOM_ID);
+      }
+      if (revEnd.ending !== 'repentant_aristocrat') {
+        addLifeLog(
+          '大事',
+          '革命终章授勋',
+          `1920 年 2 月阿苏建政，凭借昔日弃爵投义与累计革命功勋（${revEnd.state.merit} 分），获新政权嘉奖（追加声望 +${revEnd.bonusRep}）。`,
+          logWhenFamily,
+          {
+            key: 'royalRevEnding',
+            params: {
+              ending: revEnd.ending,
+              merit: revEnd.state.merit,
+              rep: revEnd.bonusRep,
+            },
+          },
+        );
+      }
     }
     sovietReform = {
       demotedFromClassId: abolition.changed ? abolition.previousClassId : null,
@@ -1554,19 +1607,38 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     simEvent = farmPendingEvent;
     notes.push(i18n.t('game:monthNotes.newEvent'));
   } else if (isRegistered && newHealth > 0 && !inPrison && !historicalRecord) {
-    simEvent = rollMonthlyEvent(
-      { age: ageNextMonth, classId: getOrigin(fam).classId, employed: !!job, coins, hasChildren: fam.children.length > 0, ownedHeirlooms: getHeirlooms(fam).map((h) => h.id) },
-      nextY,
-      nextM,
-      rng,
-      input.simRecent,
-      input.pendingSimEventIds,
-    );
-    if (simEvent) {
+    const royalRevEvent = nextRoyalRev
+      ? rollRoyalRevolutionEvent(
+          {
+            state: nextRoyalRev,
+            classId: getOrigin(fam).classId,
+            age: ageNextMonth,
+            year: nextY,
+            month: nextM,
+            renouncedTitle: fam.renouncedTitle,
+            pendingSimEventIds: input.pendingSimEventIds,
+          },
+          rng,
+        )
+      : null;
+    if (royalRevEvent) {
+      simEvent = royalRevEvent;
       notes.push(i18n.t('game:monthNotes.newEvent'));
     } else {
-      simQuiet = i18n.t('game:monthNotes.quietMonth', { date: `${nextY}.${mStr}` });
-      notes.push(i18n.t('game:monthNotes.quietNote'));
+      simEvent = rollMonthlyEvent(
+        { age: ageNextMonth, classId: getOrigin(fam).classId, employed: !!job, coins, hasChildren: fam.children.length > 0, ownedHeirlooms: getHeirlooms(fam).map((h) => h.id) },
+        nextY,
+        nextM,
+        rng,
+        input.simRecent,
+        input.pendingSimEventIds,
+      );
+      if (simEvent) {
+        notes.push(i18n.t('game:monthNotes.newEvent'));
+      } else {
+        simQuiet = i18n.t('game:monthNotes.quietMonth', { date: `${nextY}.${mStr}` });
+        notes.push(i18n.t('game:monthNotes.quietNote'));
+      }
     }
   }
 
@@ -1675,6 +1747,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     ...(activeFarms !== undefined ? { farms: activeFarms } : {}),
     ...(activeFarmMeta !== undefined ? { farmMeta: activeFarmMeta } : {}),
     ...(nextOrgState !== undefined ? { orgState: nextOrgState } : {}),
+    ...(nextRoyalRev !== undefined ? { royalRevState: nextRoyalRev } : {}),
     ...(orgArrested ? { orgArrested } : {}),
   };
 };

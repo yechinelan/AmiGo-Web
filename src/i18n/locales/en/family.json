@@ -193,6 +193,7 @@
     "教堂修缮": "Church Restoration",
     "深山访古": "Mountain Pilgrim",
     "神鹰军大起义": "Divine Eagle Uprising",
+    "卫戍策反": "Garrison Mutiny",
     "机遇": "Opportunity"
   },
   "heirloomFutureStories": {
@@ -282,6 +283,12 @@
       "desc": "A gilded brass eagle-wing emblem struck by insurgents in Ibashshou during the 1880 Divine Eagle Uprising.",
       "origin": "When the Divine Eagle Army rose in Ibashshou and besieged Tinghe Port in 1880, the underground Aminoac Divine Eagle Society cast this gilded brass badge for core fighters who risked the siege. Most were destroyed or hidden after the Russian crackdown, leaving surviving emblems rare relics of Caronian resistance.",
       "meaning": "Witness to defiance in turbulent times"
+    },
+    "broken_signet": {
+      "name": "Cloven Royal Signet",
+      "desc": "A solid gold royal seal deliberately struck through its crest, marking a titled revolutionary's break with the old crown.",
+      "origin": "On the eve of the Caronia Empire's fall, a royal-born revolutionary clove their ancestral signet in half before garrison officers, rallying old troops to protect the people and turn over the armories without bloodshed.",
+      "meaning": "Proof of a crown traded for a new dawn"
     },
     "persian_vase": {
       "name": "Persian Lapis Vase",

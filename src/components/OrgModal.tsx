@@ -25,6 +25,13 @@ import {
 } from '../lib/org';
 import { isInPrison } from '../lib/prison';
 import { loadRetainers, saveRetainers } from '../lib/retainers';
+import { unlockAchievement } from '../lib/achievements';
+import {
+  ACHIEVEMENT_REBEL_PRINCE,
+  loadRoyalRevolution,
+  recordRoyalRenunciation,
+  saveRoyalRevolution,
+} from '../lib/royalRevolution';
 import { CurrencyIcon } from './CurrencyIcon';
 
 /** 社团政党弹窗属性 */
@@ -134,6 +141,8 @@ export const OrgModal: React.FC<OrgModalProps> = ({
     }
     const repGain = renounceRepReward(classId, troops);
     setFamily((prev) => renounceTitleForRevolution(prev, gameYear, gameMonth, troops, 'bolshevik').state);
+    saveRoyalRevolution(recordRoyalRenunciation(loadRoyalRevolution(), classId, troops));
+    unlockAchievement(ACHIEVEMENT_REBEL_PRINCE);
     onGrantSecretSociety();
     changeReputation(repGain);
     const next = joinOrg('bolshevik', gameYear, gameMonth);

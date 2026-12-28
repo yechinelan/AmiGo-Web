@@ -122,6 +122,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'leisure_champion', title: '场间桂冠', desc: '在赛马、斗鸡、斗牛或摔跤中亲自上场夺冠一次', icon: 'medal' },
   { id: 'court_victory', title: '胜诉公堂', desc: '在帝国法院打赢一次上诉或起诉官司', icon: 'scale' },
   { id: 'jail_survivor', title: '铁窗重生', desc: '经历入狱服刑并重获自由（刑满、打点出狱或上诉无罪释放）', icon: 'key' },
+  { id: 'rebel_prince', title: '断爵举义', desc: '以贵族或皇族身份主动弃爵带兵投身革命阵营', icon: 'crown' },
+  { id: 'red_dawn_heir', title: '旧冠换新天', desc: '走完皇族或贵族革命剧本并在 1920 年 2 月获新政权最高开国功勋嘉奖', icon: 'medal' },
 ];
 
 const parseSeasonRank = (seasonId: string): number => {

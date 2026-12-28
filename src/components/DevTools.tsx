@@ -51,6 +51,13 @@ import {
   saveFarms,
 } from '../lib/farm';
 import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
+import {
+  EMPTY_ROYAL_REV_STATE,
+  ROYAL_REV_AWAKENING_ID,
+  ROYAL_REV_CLAN_PURGE_ID,
+  ROYAL_REV_GARRISON_MUTINY_ID,
+  saveRoyalRevolution,
+} from '../lib/royalRevolution';
 
 const SCRIPTURE_HEIRLOOM_GRANTS: ReadonlyArray<{ id: string; eventId: string }> = [
   { id: 'zhanguo_shuyi', eventId: 'zhanguo_shuyi_find' },
@@ -399,6 +406,33 @@ export const DevTools: React.FC = () => {
         setSecretSocietyInvited(false);
         setSimEvents((prev) => prev.filter((e) => !isHistoricalEventId(e.defId)));
         showToast('🛠️ 已清空历史大事件档案、服役状态与秘密结社资格');
+      }}
+      onSetupRoyalPrinceWithTroops={() => {
+        setFamilyClassForTesting('royal', DEFAULT_SLAVE_STATUS, '🛠️ 已设为皇族并配置 15 名私兵，可测试五幕革命剧本');
+        const cur = loadRetainers();
+        saveRetainers({ ...cur, privateTroops: Math.max(15, cur.privateTroops) });
+      }}
+      onTriggerRoyalRevAct={(act) => {
+        const defId =
+          act === 1
+            ? ROYAL_REV_AWAKENING_ID
+            : act === 3
+              ? ROYAL_REV_CLAN_PURGE_ID
+              : ROYAL_REV_GARRISON_MUTINY_ID;
+        setSimEvents((prev) => [
+          ...prev.filter((e) => e.defId !== defId),
+          { uid: `dev_${defId}_${gameYear}_${gameMonth}`, defId, year: gameYear, month: gameMonth },
+        ]);
+        showToast(`🛠️ 已注入皇子革命剧本第 ${act} 幕推演卡`);
+      }}
+      onResetRoyalRevState={() => {
+        saveRoyalRevolution(EMPTY_ROYAL_REV_STATE);
+        setFamily((prev) => {
+          const next = { ...prev };
+          delete next.renouncedTitle;
+          return next;
+        });
+        showToast('🛠️ 已重置皇子革命剧本进度与弃爵记录');
       }}
       giftTotal={giftCount(giftInventory)}
       giftsGiven={readGiftsGiven()}

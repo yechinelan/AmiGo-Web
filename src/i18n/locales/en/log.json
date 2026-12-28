@@ -354,6 +354,32 @@
       "r1s": "Slipped past checkpoints at night and sold the grain at 135% market price.",
       "r1f": "Gendarmes seized the carts at the city gate and confiscated 30% of your stored grain.",
       "r1j": " You were sentenced to 3 months in prison for wartime grain smuggling."
+    },
+    "royal_rev_awakening": {
+      "headline": "Old Crown, New Voices: Undercurrents at Court",
+      "opt0": "Secretly Aid Exiled Scholars ({{safeAmount}} {{symbol}})",
+      "opt1": "Publicly Denounce the Russian Protectorate",
+      "r0": "Your trusted aide delivered travel funds and sheltered banned pamphlets; a secret society sent you a contact token (Reputation +2).",
+      "r1s": "Your bold speech swept through North City, earning acclaim from reformers and societies alike (Reputation +8, Secret Society invited).",
+      "r1f": "Furious elders fined you {{failAmount}} {{symbol}} and ordered house arrest, hardening your resolve to break with the old order."
+    },
+    "royal_rev_clan_purge": {
+      "headline": "Clan Council Issues Disinheritance & Clawback Decree!",
+      "opt0": "Burn Your Patent of Nobility Publicly ({{safeAmount}} {{symbol}})",
+      "opt1": "Secretly Rally Young Retainers",
+      "r0": "You settled clan debts and burned your title patent in the square, earning deep revolutionary trust (Reputation +6).",
+      "r1s": "Young nobles and household guards defected to your banner with {{winAmount}} {{symbol}} in war funds, turning the decree into a farce (Reputation +8).",
+      "r1f": "Clan guards and gendarmes surrounded the safehouse, leaving you gravely wounded in the breakout.",
+      "r1j": " You were jailed for 3 months."
+    },
+    "royal_rev_garrison_mutiny": {
+      "headline": "Midnight Telegram: Garrison Officers Offer to Defect!",
+      "opt0": "Mediate a Peaceful Surrender",
+      "opt1": "March into Barracks with Your Old Seal",
+      "r0": "Your mediation persuaded the garrison to lay down arms peacefully, sparing the city from street fighting (Reputation +8).",
+      "r1s": "You clove your ancestral seal before the troops; the garrison defected and handed over the armories, earning the Cloven Royal Signet (Reputation +15)!",
+      "r1f": "Diehard royalist officers ambushed the barracks, wounding you heavily in the melee.",
+      "r1j": " Gendarmes sentenced you to 4 months in prison for inciting garrison mutiny."
     }
   },
   "entries": {
@@ -1016,6 +1042,10 @@
     "farmCommitteeAppointed": {
       "title": "Appointed State Farm Committee Member",
       "desc": "As a Bolshevik branch member before the 1920 revolution, you were retained on the State Farm Committee with a monthly stipend."
+    },
+    "royalRevEnding": {
+      "title": "Revolutionary Finale: {{endingLabel}}",
+      "desc": "Upon the founding of the Soviet in February 1920, your renunciation and {{merit}} revolutionary merit earned highest honors (+{{rep}} bonus Reputation)."
     }
   }
 }

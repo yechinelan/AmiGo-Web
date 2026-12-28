@@ -44,6 +44,23 @@
     "title": "昔日弃爵带兵投义",
     "desc": "{{year}}.{{month}} 主动放弃{{fromClass}}爵位转为平民，编入 {{troops}} 名私兵投身革命，1920.02 政权更迭时免予旧贵族清算并获功勋嘉奖。"
   },
+  "royalArc": {
+    "title": "皇族与贵族革命剧本",
+    "progress": "{{done}}/{{total}} 幕 · 功勋 {{merit}}",
+    "acts": {
+      "act1": "一·密谈",
+      "act2": "二·弃爵",
+      "act3": "三·除籍",
+      "act4": "四·策反",
+      "act5": "五·定鼎"
+    },
+    "endingLabel": "1920 终章结局：{{ending}}",
+    "endings": {
+      "red_prince_founder": "人民之子 · 开国功勋",
+      "vanguard_reformer": "弃爵先驱 · 革命功臣",
+      "repentant_aristocrat": "义举明志 · 赦免平民"
+    }
+  },
   "newsNotes": {
     "underage": "{{summary}}（当时未满 16 岁，仅闻其事。）",
     "in_prison": "{{summary}}（当时身陷囹圄，在狱中闻讯。）",

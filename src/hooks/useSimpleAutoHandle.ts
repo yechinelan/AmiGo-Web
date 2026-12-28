@@ -47,6 +47,12 @@ import {
   resolveWartimeRequisition,
   saveFarms,
 } from '../lib/farm';
+import {
+  applyRoyalRevolutionChoice,
+  isRoyalRevolutionEventId,
+  loadRoyalRevolution,
+  saveRoyalRevolution,
+} from '../lib/royalRevolution';
 import { relationLabel } from '../lib/kinship';
 import i18n from '../i18n';
 
@@ -287,6 +293,22 @@ export const useSimpleAutoHandle = ({
         extraFarmCoins = settled.cashDelta;
         if (idx === 0) {
           setReputation((r) => clampReputation(r + 1));
+        }
+      } else if (isRoyalRevolutionEventId(def.id)) {
+        const revEffect = applyRoyalRevolutionChoice({
+          defId: def.id,
+          optionIndex: idx,
+          succeeded: result.succeeded,
+          state: loadRoyalRevolution(),
+          year: gameYear,
+          month: gameMonth,
+        });
+        saveRoyalRevolution(revEffect.state);
+        if (revEffect.repDelta !== 0) {
+          setReputation((r) => clampReputation(r + revEffect.repDelta));
+        }
+        if (revEffect.grantSecretSociety) {
+          setSecretSocietyInvited(true);
         }
       }
       cash = Math.max(0, cash + result.coins + extraFarmCoins);

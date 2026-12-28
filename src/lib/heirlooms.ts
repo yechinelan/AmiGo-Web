@@ -241,6 +241,17 @@ export const HEIRLOOMS: HeirloomDef[] = [
     origin: '1880 年神鹰军在伊巴什守起事围困厅和港时，秘密结社阿米诺斯神鹰会以黄铜与金箔铸造此徽颁予赴险参战的骨干成员。起义遭俄军镇压后，存世军徽多被销毁或深藏民间，成为卡罗尼亚反抗史的珍稀证物。',
     meaning: '乱世风骨的见证',
   },
+  {
+    id: 'broken_signet',
+    name: '断纹王印',
+    quality: '史诗',
+    icon: 'crown',
+    value: 1800000,
+    auctionable: false,
+    desc: '刻意凿裂旧王室纹章的纯金印鉴，见证皇族与贵族决裂旧制、率部倒戈投身革命的抉择。',
+    origin: '卡罗尼亚覆亡前夜，出身王室与显贵的革命者亲手凿裂祖传金印，以此昭告与封建特权彻底决裂，并凭残印号令旧部卫戍官兵倒戈护民，成为新旧交替时代独一无二的历史信物。',
+    meaning: '旧冠换新天的铁证',
+  },
 
   // 拍卖会（含古董航海怀表共 15 件可拍卖传家宝）
   {
@@ -511,6 +522,7 @@ export const SIM_EVENT_HEIRLOOM_SOURCES: Readonly<Record<string, string>> = {
   dongtu_manual_find: '教堂修缮',
   yuantian_scripture_find: '深山访古',
   eagle_uprising_1880: '神鹰军大起义',
+  royal_rev_garrison_mutiny: '卫戍策反',
 };
 
 /** 返回推演事件对应的传家宝来源标识 */

@@ -44,6 +44,23 @@
     "title": "Renounced Title for Revolution",
     "desc": "In {{year}}.{{month}}, voluntarily renounced {{fromClass}} status to become a commoner and committed {{troops}} private troops; honored and spared old-nobility purge in 1920.02."
   },
+  "royalArc": {
+    "title": "Royal & Noble Revolutionary Arc",
+    "progress": "Act {{done}}/{{total}} · Merit {{merit}}",
+    "acts": {
+      "act1": "I. Spark",
+      "act2": "II. Vow",
+      "act3": "III. Purge",
+      "act4": "IV. Mutiny",
+      "act5": "V. Dawn"
+    },
+    "endingLabel": "1920 Finale: {{ending}}",
+    "endings": {
+      "red_prince_founder": "Child of the People · Founding Hero",
+      "vanguard_reformer": "Titled Vanguard · Revolutionary Merit",
+      "repentant_aristocrat": "Cleared Citizen · Honored Pledge"
+    }
+  },
   "newsNotes": {
     "underage": "{{summary}} (Under age 16 at the time; only heard news of the event.)",
     "in_prison": "{{summary}} (Imprisoned at the time; received word behind bars.)",
