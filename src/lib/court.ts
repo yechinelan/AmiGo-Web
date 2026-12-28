@@ -8,12 +8,13 @@
 // - 案件只跟着本人：传承后清除，重置人生清空。
 
 import { loadStored, saveStored } from './storage';
+import { adjustForCpi } from './cpi';
 import i18n from '../i18n';
 import { crimeLabel } from './prison';
 import { CURRENCY } from '../data/seasons';
 
-export const COURT_FEE = 1_000;
-export const LAWYER_FEE = 5_000;
+export const COURT_FEE = 600;
+export const LAWYER_FEE = 3_000;
 export const LAWYER_BONUS = 0.2;
 export const BASE_WIN_CHANCE = 0.4;
 export const MAX_WIN_CHANCE = 0.9;
@@ -21,8 +22,18 @@ export const MAX_WIN_CHANCE = 0.9;
 export const NOBLE_FACTOR = 0.5;
 /** 冲撞贵族以外的罪名证据确凿，上诉胜诉率 ×0.4 */
 export const GUILTY_APPEAL_FACTOR = 0.4;
-/** 冲撞贵族上诉胜诉时贵族的赔偿 */
-export const NOBLE_APPEAL_COMPENSATION = 5_000;
+/** 冲撞贵族上诉胜诉时贵族的基准赔偿（1870 基准，按 CPI 折算） */
+export const NOBLE_APPEAL_COMPENSATION = 3_000;
+
+/** 按当月帝国物价指数折算诉讼费 */
+export const courtFeeAt = (year = 1870, month = 1): number => adjustForCpi(COURT_FEE, year, month);
+
+/** 按当月帝国物价指数折算律政士辩护费 */
+export const lawyerFeeAt = (year = 1870, month = 1): number => adjustForCpi(LAWYER_FEE, year, month);
+
+/** 按当月帝国物价指数折算冲撞贵族上诉胜诉赔偿 */
+export const nobleAppealCompensationAt = (year = 1870, month = 1): number =>
+  adjustForCpi(NOBLE_APPEAL_COMPENSATION, year, month);
 /** 上诉败诉加刑（月） */
 export const APPEAL_LOSS_EXTRA_MONTHS = 1;
 export const SUIT_EXPIRE_MONTHS = 12;
@@ -112,7 +123,7 @@ export const appealCase = (crime: string, year: number, month: number): CourtCas
     title: `上诉：${crime}`,
     defendant: noble ? '受冲撞的贵族' : '帝国检察署',
     noble,
-    claim: noble ? NOBLE_APPEAL_COMPENSATION : 0,
+    claim: noble ? nobleAppealCompensationAt(year, month) : 0,
     crime,
     year,
     month,
@@ -149,7 +160,8 @@ export const winChance = (c: CourtCase, reputation: number, lawyer: boolean) => 
   return Math.min(MAX_WIN_CHANCE, chance);
 };
 
-export const caseCost = (lawyer: boolean) => COURT_FEE + (lawyer ? LAWYER_FEE : 0);
+export const caseCost = (lawyer: boolean, year = 1870, month = 1) =>
+  courtFeeAt(year, month) + (lawyer ? lawyerFeeAt(year, month) : 0);
 
 /** 开庭：返回是否胜诉 */
 export const tryCase = (c: CourtCase, reputation: number, lawyer: boolean, rng: () => number = Math.random) => rng() < winChance(c, reputation, lawyer);

@@ -83,10 +83,10 @@ describe('传家宝目录、品质声望与委托拍卖规则', () => {
 
   it('4 个典籍机遇事件满足门槛筛选、防重复获取与成功结算规则', () => {
     const cases = [
-      { eventId: 'zhanguo_shuyi_find', heirloomId: 'zhanguo_shuyi', minAge: 20, cost: 30000, source: '古籍秘阁' },
-      { eventId: 'zhanguo_aminoac_find', heirloomId: 'zhanguo_old_aminoac', minAge: 18, cost: 15000, source: '修道院藏书' },
-      { eventId: 'dongtu_manual_find', heirloomId: 'dongtu_architecture', minAge: 18, cost: 12000, source: '教堂修缮' },
-      { eventId: 'yuantian_scripture_find', heirloomId: 'yuantian_scripture', minAge: 20, cost: 25000, source: '深山访古' },
+      { eventId: 'zhanguo_shuyi_find', heirloomId: 'zhanguo_shuyi', minAge: 20, cost: 18000, source: '古籍秘阁' },
+      { eventId: 'zhanguo_aminoac_find', heirloomId: 'zhanguo_old_aminoac', minAge: 18, cost: 9000, source: '修道院藏书' },
+      { eventId: 'dongtu_manual_find', heirloomId: 'dongtu_architecture', minAge: 18, cost: 7500, source: '教堂修缮' },
+      { eventId: 'yuantian_scripture_find', heirloomId: 'yuantian_scripture', minAge: 20, cost: 15000, source: '深山访古' },
     ];
 
     for (const c of cases) {

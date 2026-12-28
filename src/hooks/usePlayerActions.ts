@@ -236,10 +236,10 @@ export const usePlayerActions = ({
 
     const def = eventDef(inst);
     const option = def?.options[optionIndex];
-    if (!def || !option || optionBlocked(option, coins)) {
+    if (!def || !option || optionBlocked(option, coins, inst.year, inst.month)) {
       return null;
     }
-    const result = resolveOption(option);
+    const result = resolveOption(option, Math.random, inst.year, inst.month);
     let finalSimHealth = result.health;
     let finalSimJail = result.jail;
     const simSevere = Boolean(result.jail) || result.health <= -12 || (!godMode && health + result.health <= 0);
@@ -261,7 +261,15 @@ export const usePlayerActions = ({
     setSimScore((n) => n + result.score);
     setSimEvents((prev) => prev.filter((e) => e.uid !== uid));
     addLifeLog('大事', def.headline, `${option.label}：${result.text}`, undefined, {
-      simEvent: { id: def.id, optionIndex, succeeded: result.succeeded, jailed: Boolean(finalSimJail), symbol: CURRENCY.symbol },
+      simEvent: {
+        id: def.id,
+        optionIndex,
+        succeeded: result.succeeded,
+        jailed: Boolean(finalSimJail),
+        year: inst.year,
+        month: inst.month,
+        symbol: CURRENCY.symbol,
+      },
     });
     if (finalSimJail) {
       showToast(jailPlayer(finalSimJail.crime, finalSimJail.months));

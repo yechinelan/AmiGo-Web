@@ -59,17 +59,17 @@
       "summary": "俄國駐廳和總督遇刺引發大規模反俄罷工與抵制浪潮，後遭駐軍與警察鎮壓。",
       "options": {
         "march": { "label": "參加遊行", "hint": "高風險 · 可能增聲望，也可能負傷或入獄" },
-        "boycott": { "label": "抵制俄貨（1,000 {{symbol}}）", "hint": "穩妥 · 花錢表態提升聲望" },
+        "boycott": { "label": "抵制俄貨（{{amount}} {{symbol}}）", "hint": "穩妥 · 花錢表態提升聲望" },
         "watch": { "label": "旁觀", "hint": "穩妥 · 明哲保身" },
-        "fund_society": { "label": "暗中資助結社（20,000 {{symbol}}）", "hint": "穩妥 · 獲得秘密結社引薦資格" }
+        "fund_society": { "label": "暗中資助結社（{{amount}} {{symbol}}）", "hint": "穩妥 · 獲得秘密結社引薦資格" }
       },
       "results": {
         "march_success": "你在街頭振臂聲援，市民敬佩你的膽識，聲望 +5。",
         "march_fail_injury": "駐軍騎兵衝散人群，你在混亂中受了重傷，健康 -20。",
         "march_fail_jail": "巡捕當場封鎖街口，你被押入大牢關押 3 個月。",
-        "boycott_safe": "你停購俄貨改用本土物資，多花 1,000 {{symbol}}，贏得鄰里稱讚，聲望 +2。",
+        "boycott_safe": "你停購俄貨改用本土物資，多花 {{cost}} {{symbol}}，贏得鄰里稱讚，聲望 +2。",
         "watch_safe": "你緊閉門戶靜觀局勢，平安度過了這場風波。",
-        "fund_society_safe": "你暗中資助反俄秘密結社 20,000 {{symbol}}，聲望 +3，並獲得了秘密結社引薦資格。"
+        "fund_society_safe": "你暗中資助反俄秘密結社 {{cost}} {{symbol}}，聲望 +3，並獲得了秘密結社引薦資格。"
       }
     },
     "eagle_uprising_1880": {
@@ -79,15 +79,15 @@
       "summary": "神鷹軍在伊巴什守舉事圍困廳和港，沙俄出兵約萬人強勢干涉。",
       "options": {
         "join_army": { "label": "加入神鷹軍", "hint": "極高風險 · 可能榮獲神鷹軍徽，也可能重傷入獄" },
-        "fund_uprising": { "label": "資助起義（50,000 {{symbol}}）", "hint": "有風險 · 提升聲望，可能遭查抄" },
+        "fund_uprising": { "label": "資助起義（{{amount}} {{symbol}}）", "hint": "有風險 · 提升聲望，可能遭查抄" },
         "flee": { "label": "舉家避難", "hint": "穩妥 · 破財避禍保平安" },
         "watch": { "label": "旁觀", "hint": "穩妥 · 靜觀其變" }
       },
       "results": {
         "join_army_success": "你在伊巴什守險境中脫身並立下義名，聲望 +10，獲頒傳家寶「神鷹軍徽」。",
         "join_army_fail_jail": "起義遭俄軍大舉鎮壓，你身負重傷被俘，健康 -40，判刑入獄 12 個月。",
-        "fund_uprising_success": "你暗中捐資 50,000 {{symbol}} 支援義軍，帳目隱秘未露痕跡，聲望 +5。",
-        "fund_uprising_fail_raid": "捐資 50,000 {{symbol}} 令聲望 +5，但風聲走漏遭當局查抄，額外損失 {{amount}} {{symbol}}。",
+        "fund_uprising_success": "你暗中捐資 {{cost}} {{symbol}} 支援義軍，帳目隱秘未露痕跡，聲望 +5。",
+        "fund_uprising_fail_raid": "捐資 {{cost}} {{symbol}} 令聲望 +5，但風聲走漏遭當局查抄，額外損失 {{amount}} {{symbol}}。",
         "flee_safe": "舉家暫避戰火耗費 {{amount}} {{symbol}}，全家人安然無恙。",
         "watch_safe": "你留在城中靜待局勢平息，沒有捲入戰火。"
       }
@@ -114,14 +114,14 @@
       "summary": "第一次世界大戰期間，卡羅尼亞僕從軍隨沙俄軍隊開赴東線參戰。",
       "options": {
         "enlist": { "label": "應徵服役 {{months}} 個月", "hint": "期間不可工作且損健康，退伍有犒賞與授勳機會" },
-        "exempt": { "label": "花錢免役（10,000 {{symbol}}）", "hint": "穩妥 · 破財免徵" },
+        "exempt": { "label": "花錢免役（{{amount}} {{symbol}}）", "hint": "穩妥 · 破財免徵" },
         "exempt_free": { "label": "憑爵位特權免役", "hint": "貴族與皇族免費免役" },
         "evade": { "label": "潛逃避役", "hint": "免於出征 · 留下前科並損聲望" }
       },
       "results": {
         "enlist_safe": "你應徵入伍編入卡羅尼亞僕從軍，須服役 {{months}} 個月，期間無法工作。",
         "exempt_exempt_free": "你憑貴族與宗室身分免除了兵役，留在後方照常度日。",
-        "exempt_exempt_paid": "你繳納 10,000 {{symbol}} 買通兵役署官員，獲准免服兵役。",
+        "exempt_exempt_paid": "你繳納 {{cost}} {{symbol}} 買通兵役署官員，獲准免服兵役。",
         "evade_safe": "你藏匿鄉間躲過徵召，但被官府通緝記入逃役前科（10 年），聲望 -3。"
       }
     },

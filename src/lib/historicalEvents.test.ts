@@ -241,7 +241,7 @@ describe('历史大事件选项与跨模块结算', () => {
     expect(marchJail.jail).toEqual({ crime: CRIME_GNATIS_PROTEST, months: 3 });
 
     const fund = resolveHistoricalOption(def, 'fund_society', merchantCtx)!;
-    expect(fund.coins).toBe(-20_000);
+    expect(fund.coins).toBe(-15_000);
     expect(fund.reputation).toBe(3);
     expect(fund.grantSecretSociety).toBe(true);
   });
@@ -266,8 +266,8 @@ describe('历史大事件选项与跨模块结算', () => {
 
     const raid = resolveHistoricalOption(def, 'fund_uprising', youngCtx, () => 0.95)!;
     expect(raid.reputation).toBe(5);
-    expect(raid.extraAmount).toBe(15_000);
-    expect(raid.coins).toBe(-65_000);
+    expect(raid.extraAmount).toBe(16_500);
+    expect(raid.coins).toBe(-51_500);
 
     const flee = resolveHistoricalOption(def, 'flee', youngCtx)!;
     expect(flee.coins).toBe(-20_000);
@@ -306,7 +306,7 @@ describe('历史大事件选项与跨模块结算', () => {
     const nobleExempt = historicalOptionsFor(def, nobleCtx).find((o) => o.id === 'exempt')!;
     expect(historicalOptionBlocked(nobleExempt, nobleCtx.coins)).toBeNull();
     expect(resolveHistoricalOption(def, 'exempt', nobleCtx)?.coins).toBe(0);
-    expect(resolveHistoricalOption(def, 'exempt', richCtx)?.coins).toBe(-10_000);
+    expect(resolveHistoricalOption(def, 'exempt', richCtx)?.coins).toBe(-15_000);
 
     // 简洁模式自动策略：贵族免役 -> 有钱免役 -> 没钱应征
     expect(autoHistoricalOptionId(def, nobleCtx)).toBe('exempt');

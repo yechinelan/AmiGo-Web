@@ -64,7 +64,7 @@ describe('人生日志多语言解析', () => {
   });
 
   it('推演事件日志在各语言下正确渲染选项、成败与附加拘留说明', async () => {
-    addLifeLog('大事', '街头捡到一只鼓鼓的钱包！', '悄悄据为己有：被巡捕抓个正着，罚款 300 ₽。还被关进巡捕房拘留了一个月。', { year: 1872, month: 2, age: 10 }, {
+    addLifeLog('大事', '街头捡到一只鼓鼓的钱包！', '悄悄据为己有：被巡捕抓个正着，罚款 250 ₽。还被关进巡捕房拘留了一个月。', { year: 1872, month: 2, age: 10 }, {
       simEvent: { id: 'wallet', optionIndex: 1, succeeded: false, jailed: true, symbol: '₽' },
     });
     addLifeLog('大事', '邻居请你帮忙送一趟货', '推辞：你婉言推辞了。', { year: 1872, month: 2, age: 10 }, {
@@ -76,7 +76,7 @@ describe('人生日志多语言解析', () => {
     await changeLanguage('en');
     expect(resolveLifeLogText(entries[0], tLog())).toEqual({
       title: 'Found a Fat Wallet on the Street!',
-      desc: 'Keep it quietly: Caught red-handed by constables and fined 300 ₽. You were also detained at the station for a month.',
+      desc: 'Keep it quietly: Caught red-handed by constables and fined 250 ₽. You were also detained at the station for a month.',
     });
     expect(resolveLifeLogText(entries[1], tLog())).toEqual({
       title: 'Neighbor Asks for Help Delivering Goods',
@@ -86,7 +86,7 @@ describe('人生日志多语言解析', () => {
     await changeLanguage('zh-TW');
     expect(resolveLifeLogText(entries[0], tLog())).toEqual({
       title: '街頭撿到一只鼓鼓的錢包！',
-      desc: '悄悄據為己有：被巡捕抓個正著，罰款 300 ₽。還被關進巡捕房拘留了一個月。',
+      desc: '悄悄據為己有：被巡捕抓個正著，罰款 250 ₽。還被關進巡捕房拘留了一個月。',
     });
   });
 

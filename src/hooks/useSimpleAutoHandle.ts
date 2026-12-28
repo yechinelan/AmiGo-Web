@@ -15,7 +15,8 @@ import {
 import { affinityBonus, traitById, traitText } from '../lib/traits';
 import { recordGiftsGiven, unlockAchievement } from '../lib/achievements';
 import { CURRENCY } from '../data/seasons';
-import { VACCINE_SUCCESS, diseaseLabel, vaccinesAvailable } from '../lib/disease';
+import { VACCINE_SUCCESS, diseaseCostAt, diseaseLabel, vaccineCostAt, vaccinesAvailable } from '../lib/disease';
+import { SIMPLE_NUTRITION_BASE_COST, hospitalCostAt } from '../lib/hospital';
 import { autoOptionIndex, runSimpleAutoMaintenance } from '../lib/simpleMode';
 import { giftAffinityGain, giftById, giftText, removeGift } from '../lib/gifts';
 import { heirloomById, heirloomReputationOf, heirloomSourceForEvent } from '../lib/heirlooms';
@@ -102,7 +103,7 @@ export const useSimpleAutoHandle = ({
     const parentsPay = isMinor(currentAge) && familyClass.parentsPayMedical;
 
     if (currentDisease) {
-      const cost = parentsPay ? 0 : currentDisease.cost;
+      const cost = parentsPay ? 0 : diseaseCostAt(currentDisease, gameYear, gameMonth);
       const localized = diseaseLabel(currentDisease.id);
       if (cash >= cost) {
         cash -= cost;
@@ -127,10 +128,10 @@ export const useSimpleAutoHandle = ({
 
     // 每月自动给自己接种一种还没有抗体的疫苗（现金充足时）
     const nextVaccine = vaccinesAvailable(gameYear).find(
-      (d) => !antibodies.includes(d.id) && cash >= (d.vaccineCost ?? 0) + 5000,
+      (d) => !antibodies.includes(d.id) && cash >= vaccineCostAt(d, gameYear, gameMonth) + 5000,
     );
     if (nextVaccine) {
-      cash -= nextVaccine.vaccineCost ?? 0;
+      cash -= vaccineCostAt(nextVaccine, gameYear, gameMonth);
       const localizedVaccine = diseaseLabel(nextVaccine.id);
       if (Math.random() < VACCINE_SUCCESS) {
         setAntibodies((prev) => (prev.includes(nextVaccine.id) ? prev : [...prev, nextVaccine.id]));
@@ -145,7 +146,7 @@ export const useSimpleAutoHandle = ({
     }
 
     if (hp < 40) {
-      const cost = parentsPay ? 0 : 1500;
+      const cost = parentsPay ? 0 : hospitalCostAt(SIMPLE_NUTRITION_BASE_COST, 1, gameYear, gameMonth);
       if (cash >= cost) {
         cash -= cost;
         hp = Math.min(100, hp + 30);
@@ -262,12 +263,12 @@ export const useSimpleAutoHandle = ({
       if (!def) {
         continue;
       }
-      const idx = autoOptionIndex(def, cash);
+      const idx = autoOptionIndex(def, cash, inst.year, inst.month);
       if (idx === null) {
         continue;
       }
       const option = def.options[idx];
-      const result = resolveOption(option);
+      const result = resolveOption(option, Math.random, inst.year, inst.month);
       cash = Math.max(0, cash + result.coins);
       hp = godMode ? 100 : Math.max(0, Math.min(100, hp + result.health));
       score += result.score;
@@ -278,10 +279,17 @@ export const useSimpleAutoHandle = ({
           optionIndex: idx,
           succeeded: result.succeeded,
           jailed: Boolean(result.jail),
+          year: inst.year,
+          month: inst.month,
           symbol: CURRENCY.symbol,
         },
       });
-      out.push(i18n.t('simple:auto.event', { headline: simEventText(def).headline, result: simResultText(def, idx, result) }));
+      out.push(
+        i18n.t('simple:auto.event', {
+          headline: simEventText(def, inst.year, inst.month).headline,
+          result: simResultText(def, idx, result, inst.year, inst.month),
+        }),
+      );
       if (result.lawsuit) {
         saveCases(addCase(loadCases(), suitCase(result.lawsuit, gameYear, gameMonth, inst.uid)));
       }

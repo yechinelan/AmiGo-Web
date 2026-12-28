@@ -3,7 +3,7 @@ import type { Game } from './useGameState';
 import { CURRENCY } from '../data/seasons';
 import { addLifeLog } from '../lib/lifeLog';
 import { loadStored, saveStored } from '../lib/storage';
-import { FERTILITY_TRAITS, MAINTENANCE_COST, fertileMaxAge, rollMaintenance, traitById, traitText } from '../lib/traits';
+import { FERTILITY_TRAITS, fertileMaxAge, maintenanceCostAt, rollMaintenance, traitById, traitText } from '../lib/traits';
 import i18n from '../i18n';
 
 const MAINTENANCE_LOG_KEY = 'amigo_maintenance_log';
@@ -55,10 +55,11 @@ export const useMaintenance = (game: Game): MaintenanceApi => {
     if ((maintenanceLog[target] ?? 0) === monthKey) {
       return i18n.t('simple:maintenance.alreadyThisMonth', { who });
     }
-    if (coins < MAINTENANCE_COST) {
-      return i18n.t('simple:maintenance.noMoney', { cost: MAINTENANCE_COST.toLocaleString(), symbol: CURRENCY.symbol });
+    const currentCost = maintenanceCostAt(gameYear, gameMonth);
+    if (coins < currentCost) {
+      return i18n.t('simple:maintenance.noMoney', { cost: currentCost.toLocaleString(), symbol: CURRENCY.symbol });
     }
-    setCoins((prev) => prev - MAINTENANCE_COST);
+    setCoins((prev) => prev - currentCost);
     setMaintenanceLog((prev) => ({ ...prev, [target]: monthKey }));
     const rolled = rollMaintenance(current);
     if (!rolled.gained) {
@@ -66,7 +67,7 @@ export const useMaintenance = (game: Game): MaintenanceApi => {
         key: 'maintenanceNoEffect',
         params: { who: target === 'self' ? '__self__' : who },
       });
-      return i18n.t('simple:maintenance.noEffect', { who, cost: MAINTENANCE_COST.toLocaleString(), symbol: CURRENCY.symbol });
+      return i18n.t('simple:maintenance.noEffect', { who, cost: currentCost.toLocaleString(), symbol: CURRENCY.symbol });
     }
     if (target === 'self') {
       setPlayerTraits(rolled.traits);

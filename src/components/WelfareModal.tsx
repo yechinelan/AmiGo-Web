@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, HeartHandshake, Lock } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import {
   RELIEFS,
   RELIEF_KEY,
-  RELIEF_WEALTH_LIMIT,
   RELIEF_HEALTH_LIMIT,
   FUTURE_WELFARE,
   ReliefDef,
@@ -15,8 +14,10 @@ import {
   futureWelfareText,
   nextReliefRecord,
   parseReliefRecord,
+  reliefAlmsAt,
   reliefBlocked,
   reliefText,
+  reliefWealthLimitAt,
 } from '../lib/welfare';
 import { loadStored, saveStored } from '../lib/storage';
 import { addLifeLog } from '../lib/lifeLog';
@@ -42,12 +43,28 @@ export const WelfareModal: React.FC<WelfareModalProps> = ({ onClose, coins, setC
   const { t } = useTranslation('welfare');
   const [record, setRecord] = useState<ReliefRecord | null>(() => parseReliefRecord(loadStored<unknown>(RELIEF_KEY, null)));
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2500);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2500);
   };
 
   const wealth = coins + bankDeposit;
+  const wealthLimit = reliefWealthLimitAt(gameYear, gameMonth);
+  const currentAlms = reliefAlmsAt(gameYear, gameMonth);
   const blocked = reliefBlocked({ isRegistered, wealth, health, year: gameYear, month: gameMonth, record });
 
   const claim = (relief: ReliefDef) => {
@@ -55,7 +72,7 @@ export const WelfareModal: React.FC<WelfareModalProps> = ({ onClose, coins, setC
       showToast(blocked);
       return;
     }
-    const r = applyRelief(relief, health);
+    const r = applyRelief(relief, health, gameYear, gameMonth);
     if (r.coins) setCoins((prev) => prev + r.coins);
     if (r.health !== health) setHealth(r.health);
     const next = nextReliefRecord(record, gameYear, gameMonth);
@@ -107,7 +124,7 @@ export const WelfareModal: React.FC<WelfareModalProps> = ({ onClose, coins, setC
         <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-3 shadow-[0_3px_0_#000] space-y-1.5">
           <div className="text-white font-black text-sm">{t('church')}</div>
           <p className="text-[11px] text-gray-300 font-bold">
-            {t('churchDesc', { wealth: RELIEF_WEALTH_LIMIT.toLocaleString(), health: RELIEF_HEALTH_LIMIT, symbol: CURRENCY.symbol })}
+            {t('churchDesc', { wealth: wealthLimit.toLocaleString(), health: RELIEF_HEALTH_LIMIT, symbol: CURRENCY.symbol })}
           </p>
           <div className="text-[11px] font-bold text-gray-400">
             {t('current', { wealth: wealth.toLocaleString(), health, symbol: CURRENCY.symbol })}
@@ -124,7 +141,7 @@ export const WelfareModal: React.FC<WelfareModalProps> = ({ onClose, coins, setC
               <div className="text-white font-black text-xs">{rt.name}</div>
               <div className="text-[10px] text-gray-400 font-bold mt-0.5">{rt.desc}</div>
               <div className="text-[11px] text-amber-300 font-black mt-1">
-                {r.coins ? `+${r.coins.toLocaleString()} ${CURRENCY.symbol}` : t('healthGain', { amount: r.health })}
+                {r.coins ? `+${currentAlms.toLocaleString()} ${CURRENCY.symbol}` : t('healthGain', { amount: r.health })}
               </div>
             </div>
             <button

@@ -59,17 +59,17 @@
       "summary": "俄国驻厅和总督遇刺引发大规模反俄罢工与抵制浪潮，后遭驻军与警察镇压。",
       "options": {
         "march": { "label": "参加游行", "hint": "高风险 · 可能增声望，也可能负伤或入狱" },
-        "boycott": { "label": "抵制俄货（1,000 {{symbol}}）", "hint": "稳妥 · 花钱表态提升声望" },
+        "boycott": { "label": "抵制俄货（{{amount}} {{symbol}}）", "hint": "稳妥 · 花钱表态提升声望" },
         "watch": { "label": "旁观", "hint": "稳妥 · 明哲保身" },
-        "fund_society": { "label": "暗中资助结社（20,000 {{symbol}}）", "hint": "稳妥 · 获得秘密结社引荐资格" }
+        "fund_society": { "label": "暗中资助结社（{{amount}} {{symbol}}）", "hint": "稳妥 · 获得秘密结社引荐资格" }
       },
       "results": {
         "march_success": "你在街头振臂声援，市民敬佩你的胆识，声望 +5。",
         "march_fail_injury": "驻军骑兵冲散人群，你在混乱中受了重伤，健康 -20。",
         "march_fail_jail": "巡捕当场封锁街口，你被押入大牢关押 3 个月。",
-        "boycott_safe": "你停购俄货改用本土物资，多花 1,000 {{symbol}}，赢得邻里称赞，声望 +2。",
+        "boycott_safe": "你停购俄货改用本土物资，多花 {{cost}} {{symbol}}，赢得邻里称赞，声望 +2。",
         "watch_safe": "你紧闭门户静观局势，平安度过了这场风波。",
-        "fund_society_safe": "你暗中资助反俄秘密结社 20,000 {{symbol}}，声望 +3，并获得了秘密结社引荐资格。"
+        "fund_society_safe": "你暗中资助反俄秘密结社 {{cost}} {{symbol}}，声望 +3，并获得了秘密结社引荐资格。"
       }
     },
     "eagle_uprising_1880": {
@@ -79,15 +79,15 @@
       "summary": "神鹰军在伊巴什守举事围困厅和港，沙俄出兵约万人强势干涉。",
       "options": {
         "join_army": { "label": "加入神鹰军", "hint": "极高风险 · 可能荣获神鹰军徽，也可能重伤入狱" },
-        "fund_uprising": { "label": "资助起义（50,000 {{symbol}}）", "hint": "有风险 · 提升声望，可能遭查抄" },
+        "fund_uprising": { "label": "资助起义（{{amount}} {{symbol}}）", "hint": "有风险 · 提升声望，可能遭查抄" },
         "flee": { "label": "举家避难", "hint": "稳妥 · 破财避祸保平安" },
         "watch": { "label": "旁观", "hint": "稳妥 · 静观其变" }
       },
       "results": {
         "join_army_success": "你在伊巴什守险境中脱身并立下义名，声望 +10，获颁传家宝「神鹰军徽」。",
         "join_army_fail_jail": "起义遭俄军大举镇压，你身负重伤被俘，健康 -40，判刑入狱 12 个月。",
-        "fund_uprising_success": "你暗中捐资 50,000 {{symbol}} 支援义军，账目隐秘未露痕迹，声望 +5。",
-        "fund_uprising_fail_raid": "捐资 50,000 {{symbol}} 令声望 +5，但风声走漏遭当局查抄，额外损失 {{amount}} {{symbol}}。",
+        "fund_uprising_success": "你暗中捐资 {{cost}} {{symbol}} 支援义军，账目隐秘未露痕迹，声望 +5。",
+        "fund_uprising_fail_raid": "捐资 {{cost}} {{symbol}} 令声望 +5，但风声走漏遭当局查抄，额外损失 {{amount}} {{symbol}}。",
         "flee_safe": "举家暂避战火耗费 {{amount}} {{symbol}}，全家人安然无恙。",
         "watch_safe": "你留在城中静待局势平息，没有卷入战火。"
       }
@@ -114,14 +114,14 @@
       "summary": "第一次世界大战期间，卡罗尼亚仆从军随沙俄军队开赴东线参战。",
       "options": {
         "enlist": { "label": "应征服役 {{months}} 个月", "hint": "期间不可工作且损健康，退伍有犒赏与授勋机会" },
-        "exempt": { "label": "花钱免役（10,000 {{symbol}}）", "hint": "稳妥 · 破财免征" },
+        "exempt": { "label": "花钱免役（{{amount}} {{symbol}}）", "hint": "稳妥 · 破财免征" },
         "exempt_free": { "label": "凭爵位特权免役", "hint": "贵族与皇族免费免役" },
         "evade": { "label": "潜逃避役", "hint": "免于出征 · 留下前科并损声望" }
       },
       "results": {
         "enlist_safe": "你应征入伍编入卡罗尼亚仆从军，须服役 {{months}} 个月，期间无法工作。",
         "exempt_exempt_free": "你凭贵族与宗室身份免除了兵役，留在后方照常度日。",
-        "exempt_exempt_paid": "你缴纳 10,000 {{symbol}} 买通兵役署官员，获准免服兵役。",
+        "exempt_exempt_paid": "你缴纳 {{cost}} {{symbol}} 买通兵役署官员，获准免服兵役。",
         "evade_safe": "你藏匿乡间躲过征召，但被官府通缉记入逃役前科（10 年），声望 -3。"
       }
     },

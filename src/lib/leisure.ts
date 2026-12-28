@@ -9,6 +9,7 @@ import { loadStored, saveStored } from './storage';
 import { seededRng } from './appearance';
 import { randomGivenName } from './names';
 import { vehicleById, vehicleText, type VehicleId } from './vehicles';
+import { adjustForCpi } from './cpi';
 import i18n from '../i18n';
 
 export type LeisureId = 'theater' | 'casino' | 'horse_race' | 'cockfight' | 'bullfight' | 'wrestling';
@@ -43,7 +44,7 @@ export const leisureText = (def: Pick<LeisureDef, 'id' | 'name' | 'venue' | 'des
   };
 };
 
-export const THEATER_COST = 500;
+export const THEATER_COST = 300;
 export const THEATER_HEALTH = 5;
 /** 观赛下注与赌场的最低年龄 */
 export const BET_MIN_AGE = 16;
@@ -54,30 +55,33 @@ export const MAX_ODDS = 5;
 export const ELEGANT_REP = 1;
 export const VULGAR_REP = -1;
 
-/** 亲自上场的规则 */
-export const RACE_ENTRY_FEE = 1_000;
-export const RACE_PRIZE = 10_000;
+/** 亲自上场的规则（1870 基准金额，按当月 CPI 折算） */
+export const RACE_ENTRY_FEE = 600;
+export const RACE_PRIZE = 2_400;
 export const RACE_WIN_REP = 2;
 /** 名驹与骑乘马的夺冠概率 */
 export const RACE_WIN_CHANCE: Partial<Record<VehicleId, number>> = { thoroughbred: 0.45, riding_horse: 0.15 };
 
-export const FIGHTING_COCK_PRICE = 500;
-export const COCKFIGHT_ENTRY_FEE = 200;
-export const COCKFIGHT_PRIZE = 1_500;
+export const FIGHTING_COCK_PRICE = 350;
+export const COCKFIGHT_ENTRY_FEE = 150;
+export const COCKFIGHT_PRIZE = 650;
 export const COCKFIGHT_WIN_CHANCE = 0.5;
 
 export const BULLFIGHT_MIN_AGE = 18;
 export const BULLFIGHT_MAX_AGE = 40;
 export const BULLFIGHT_MIN_HEALTH = 60;
-export const BULLFIGHT_PRIZE = 15_000;
+export const BULLFIGHT_PRIZE = 2_500;
 export const BULLFIGHT_WIN_REP = 3;
 export const BULLFIGHT_INJURY = 25;
 
 export const WRESTLING_MIN_AGE = 16;
 export const WRESTLING_MAX_AGE = 45;
-export const WRESTLING_PRIZE = 5_000;
+export const WRESTLING_PRIZE = 1_000;
 export const WRESTLING_WIN_REP = 2;
 export const WRESTLING_INJURY = 8;
+
+/** 按当月帝国物价指数折算文娱基准费用与奖金 */
+export const leisureCostAt = (base: number, year = 1870, month = 1): number => adjustForCpi(base, year, month);
 
 // ---------- 存档：每项每月一次 ----------
 
@@ -231,33 +235,37 @@ export const wrestlingChance = (age: number, health: number) => {
 export const bullfightChance = (health: number) => Math.min(0.55, Math.max(0.25, 0.25 + (health - 60) / 100));
 
 /** 不能亲自上场的原因；可以时返回 null */
-export const competeBlocked = (id: LeisureId, ctx: PlayerCtx): string | null => {
+export const competeBlocked = (id: LeisureId, ctx: PlayerCtx, year = 1870, month = 1): string | null => {
   if (!ctx.isRegistered) {
     return i18n.t('leisure:blocked.notRegistered');
   }
   switch (id) {
-    case 'horse_race':
+    case 'horse_race': {
       if (ctx.age < BET_MIN_AGE) {
         return i18n.t('leisure:blocked.competeAge', { age: BET_MIN_AGE });
       }
       if (!bestRaceHorse(ctx.vehicles)) {
         return i18n.t('leisure:blocked.needHorse');
       }
-      if (ctx.coins < RACE_ENTRY_FEE) {
-        return i18n.t('leisure:blocked.entryFeeShort', { fee: RACE_ENTRY_FEE.toLocaleString() });
+      const fee = leisureCostAt(RACE_ENTRY_FEE, year, month);
+      if (ctx.coins < fee) {
+        return i18n.t('leisure:blocked.entryFeeShort', { fee: fee.toLocaleString() });
       }
       return null;
-    case 'cockfight':
+    }
+    case 'cockfight': {
       if (ctx.age < BET_MIN_AGE) {
         return i18n.t('leisure:blocked.competeAge', { age: BET_MIN_AGE });
       }
       if (!ctx.hasCock) {
         return i18n.t('leisure:blocked.needCock');
       }
-      if (ctx.coins < COCKFIGHT_ENTRY_FEE) {
-        return i18n.t('leisure:blocked.entryFeeShort', { fee: COCKFIGHT_ENTRY_FEE.toLocaleString() });
+      const fee = leisureCostAt(COCKFIGHT_ENTRY_FEE, year, month);
+      if (ctx.coins < fee) {
+        return i18n.t('leisure:blocked.entryFeeShort', { fee: fee.toLocaleString() });
       }
       return null;
+    }
     case 'bullfight':
       if (ctx.age < BULLFIGHT_MIN_AGE || ctx.age > BULLFIGHT_MAX_AGE) {
         return i18n.t('leisure:blocked.ageRange', { min: BULLFIGHT_MIN_AGE, max: BULLFIGHT_MAX_AGE });
@@ -288,7 +296,13 @@ export interface CompeteResult {
 }
 
 /** 亲自上场：调用前须确认 competeBlocked 为 null */
-export const compete = (id: LeisureId, ctx: PlayerCtx, rng: () => number = Math.random): CompeteResult => {
+export const compete = (
+  id: LeisureId,
+  ctx: PlayerCtx,
+  rng: () => number = Math.random,
+  year = 1870,
+  month = 1,
+): CompeteResult => {
   const base = { coins: 0, health: 0, rep: 0, lostCock: false };
   switch (id) {
     case 'horse_race': {
@@ -296,26 +310,32 @@ export const compete = (id: LeisureId, ctx: PlayerCtx, rng: () => number = Math.
       const won = rng() < (RACE_WIN_CHANCE[horse] ?? 0);
       const horseDef = vehicleById(horse);
       const name = horseDef ? vehicleText(horseDef).name : horse;
+      const fee = leisureCostAt(RACE_ENTRY_FEE, year, month);
+      const prize = leisureCostAt(RACE_PRIZE, year, month);
       return won
-        ? { ...base, won, coins: RACE_PRIZE - RACE_ENTRY_FEE, rep: RACE_WIN_REP, text: i18n.t('leisure:result.horseWon', { horse: name, prize: RACE_PRIZE.toLocaleString() }) }
-        : { ...base, won, coins: -RACE_ENTRY_FEE, text: i18n.t('leisure:result.horseLost', { horse: name }) };
+        ? { ...base, won, coins: prize - fee, rep: RACE_WIN_REP, text: i18n.t('leisure:result.horseWon', { horse: name, prize: prize.toLocaleString() }) }
+        : { ...base, won, coins: -fee, text: i18n.t('leisure:result.horseLost', { horse: name }) };
     }
     case 'cockfight': {
       const won = rng() < COCKFIGHT_WIN_CHANCE;
+      const fee = leisureCostAt(COCKFIGHT_ENTRY_FEE, year, month);
+      const prize = leisureCostAt(COCKFIGHT_PRIZE, year, month);
       return won
-        ? { ...base, won, coins: COCKFIGHT_PRIZE - COCKFIGHT_ENTRY_FEE, text: i18n.t('leisure:result.cockWon', { prize: COCKFIGHT_PRIZE.toLocaleString() }) }
-        : { ...base, won, coins: -COCKFIGHT_ENTRY_FEE, lostCock: true, text: i18n.t('leisure:result.cockLost') };
+        ? { ...base, won, coins: prize - fee, text: i18n.t('leisure:result.cockWon', { prize: prize.toLocaleString() }) }
+        : { ...base, won, coins: -fee, lostCock: true, text: i18n.t('leisure:result.cockLost') };
     }
     case 'bullfight': {
       const won = rng() < bullfightChance(ctx.health);
+      const prize = leisureCostAt(BULLFIGHT_PRIZE, year, month);
       return won
-        ? { ...base, won, coins: BULLFIGHT_PRIZE, rep: BULLFIGHT_WIN_REP, text: i18n.t('leisure:result.bullWon', { prize: BULLFIGHT_PRIZE.toLocaleString() }) }
+        ? { ...base, won, coins: prize, rep: BULLFIGHT_WIN_REP, text: i18n.t('leisure:result.bullWon', { prize: prize.toLocaleString() }) }
         : { ...base, won, health: -BULLFIGHT_INJURY, text: i18n.t('leisure:result.bullLost') };
     }
     case 'wrestling': {
       const won = rng() < wrestlingChance(ctx.age, ctx.health);
+      const prize = leisureCostAt(WRESTLING_PRIZE, year, month);
       return won
-        ? { ...base, won, coins: WRESTLING_PRIZE, rep: WRESTLING_WIN_REP, text: i18n.t('leisure:result.wrestleWon', { prize: WRESTLING_PRIZE.toLocaleString() }) }
+        ? { ...base, won, coins: prize, rep: WRESTLING_WIN_REP, text: i18n.t('leisure:result.wrestleWon', { prize: prize.toLocaleString() }) }
         : { ...base, won, health: -WRESTLING_INJURY, text: i18n.t('leisure:result.wrestleLost') };
     }
     default:

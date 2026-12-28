@@ -23,6 +23,21 @@ import { saveStored } from '../lib/storage';
 import { GACHA_PITY_KEY, PITY_LIMITED } from '../lib/gacha';
 import { HISTORICAL_EVENTS, isHistoricalEventId, saveMilitaryService } from '../lib/historicalEvents';
 import { CURRENCY, currentSeason } from '../data/seasons';
+import { classById, classLabel, type ClassId } from '../lib/lineage';
+import {
+  DEFAULT_SLAVE_STATUS,
+  loadSlaveStatus,
+  saveSlaveStatus,
+  type SlaveStatus,
+} from '../lib/slavery';
+import {
+  EMPTY_RETAINERS,
+  loadRetainers,
+  saveRetainers,
+  type RetainerState,
+} from '../lib/retainers';
+import { loadTaxState, saveTaxState, type TaxState } from '../lib/tax';
+import { cpiIndex } from '../lib/cpi';
 
 const SCRIPTURE_HEIRLOOM_GRANTS: ReadonlyArray<{ id: string; eventId: string }> = [
   { id: 'zhanguo_shuyi', eventId: 'zhanguo_shuyi_find' },
@@ -44,6 +59,52 @@ export const DevTools: React.FC = () => {
   const { currentAge, playerOccupation, familyClass } = derived;
   const membersParams = { playerName, playerGender: gender, playerAge: currentAge, playerOccupation, gameYear, gameMonth };
 
+  const setFamilyClassForTesting = (targetClassId: ClassId, slaveStatus: SlaveStatus, toastMsg: string) => {
+    const cls = classById(targetClassId);
+    setFamily((prev) => ({
+      ...prev,
+      origin: prev.origin
+        ? { ...prev.origin, classId: cls.id, classLabel: cls.label }
+        : {
+            classId: cls.id,
+            classLabel: cls.label,
+            surname: '测试',
+            isValentine: false,
+            members: [],
+          },
+    }));
+    saveSlaveStatus(slaveStatus);
+    showToast(toastMsg);
+  };
+
+  const mutateRetainers = (updater: (prev: RetainerState) => RetainerState, toastMsg: string) => {
+    const next = updater(loadRetainers());
+    saveRetainers(next);
+    showToast(toastMsg);
+  };
+
+  const mutateTax = (updater: (prev: TaxState) => TaxState, toastMsg: string) => {
+    const next = updater(loadTaxState());
+    saveTaxState(next);
+    showToast(toastMsg);
+  };
+
+  const jumpToMonth = (targetYear: number, targetMonth: number, reason: string) => {
+    const preservedAge = Math.max(8, currentAge);
+    const nextRegYear = targetYear - (preservedAge - 8);
+    setGameYear(targetYear);
+    setGameMonth(targetMonth);
+    setBirthRegisteredYear(nextRegYear);
+    try {
+      localStorage.setItem('amigo_game_year', String(targetYear));
+      localStorage.setItem('amigo_game_month', String(targetMonth));
+      localStorage.setItem('amigo_birth_registered_year', String(nextRegYear));
+    } catch (err) {
+      console.warn('[开发工具] 写入测试年月失败', err);
+    }
+    showToast(`🛠️ 已跳至 ${targetYear}.${targetMonth < 10 ? `0${targetMonth}` : targetMonth}（保持 ${preservedAge} 岁），${reason}`);
+  };
+
   return (
     <DevToolsPanel
       coins={coins}
@@ -52,6 +113,63 @@ export const DevTools: React.FC = () => {
       age={currentAge}
       gameYear={gameYear}
       gameMonth={gameMonth}
+      classId={familyClass.id}
+      classLabelText={classLabel(familyClass.id)}
+      cpiIndexValue={cpiIndex(gameYear, gameMonth)}
+      onNotify={showToast}
+      onSetSlaveOrigin={() =>
+        setFamilyClassForTesting(
+          'slave',
+          { ...DEFAULT_SLAVE_STATUS, reason: 'birth', redemptionPrice: 15_000 },
+          '🛠️ 已切换为奴隶出身（赎身基准价 15,000 ₽）',
+        )
+      }
+      onSetDebtSlave={() =>
+        setFamilyClassForTesting(
+          'slave',
+          { ...DEFAULT_SLAVE_STATUS, reason: 'debt', redemptionPrice: 25_000 },
+          '🛠️ 已判为债奴（赎身基准价 25,000 ₽）',
+        )
+      }
+      onFreeFromSlavery={() =>
+        setFamilyClassForTesting('commoner', DEFAULT_SLAVE_STATUS, '🛠️ 已脱籍转为自由平民')
+      }
+      onSetDebtDefaultNear={() => {
+        const cur = loadSlaveStatus();
+        saveSlaveStatus({ ...cur, debtDefaultMonths: 11 });
+        showToast('🛠️ 已设连续资不抵债 11 个月（无房无存款且欠税≥2,000 时下月抵债为奴）');
+      }}
+      onAddTaxArrears={(amount) =>
+        mutateTax(
+          (prev) => ({ ...prev, arrears: Math.max(0, prev.arrears + amount) }),
+          `🛠️ 已注入欠税 +${amount.toLocaleString()} ${CURRENCY.symbol}`,
+        )
+      }
+      onClearTaxArrears={() =>
+        mutateTax((prev) => ({ ...prev, arrears: 0 }), '🛠️ 已清空全部欠税')
+      }
+      onJumpToYearEnd={() => jumpToMonth(gameYear, 12, '下月推进将结算 1 月年度帝国税单')}
+      onAdjustRetainers={(patch) =>
+        mutateRetainers(
+          (prev) => ({
+            ...prev,
+            domesticSlaves: Math.max(0, prev.domesticSlaves + (patch.domesticSlaves ?? 0)),
+            hiredServants: Math.max(0, prev.hiredServants + (patch.hiredServants ?? 0)),
+            estateSlaves: Math.max(0, prev.estateSlaves + (patch.estateSlaves ?? 0)),
+            privateTroops: Math.max(0, prev.privateTroops + (patch.privateTroops ?? 0)),
+            swornGuards: Math.max(0, prev.swornGuards + (patch.swornGuards ?? 0)),
+          }),
+          '🛠️ 已更新私装与奴仆编制（重新打开管理页可见最新人数）',
+        )
+      }
+      onClearRetainers={() => mutateRetainers(() => EMPTY_RETAINERS, '🛠️ 已清空全部奴仆、私兵与死士')}
+      onSetClassForTesting={(targetClassId) =>
+        setFamilyClassForTesting(
+          targetClassId,
+          targetClassId === 'slave' ? { ...DEFAULT_SLAVE_STATUS, redemptionPrice: 15_000 } : DEFAULT_SLAVE_STATUS,
+          `🛠️ 家族阶层已设为「${classLabel(targetClassId)}」`,
+        )
+      }
       fastForwardRemaining={dev.fastForwardRemaining}
       onFastForward={(months) => dev.setFastForwardRemaining(months)}
       onStopFastForward={() => dev.setFastForwardRemaining(0)}

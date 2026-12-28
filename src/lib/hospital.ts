@@ -1,7 +1,20 @@
 import i18n from '../i18n';
+import { adjustForCpi } from './cpi';
 
 /** 医院就诊记录本地存档键 */
 export const HOSPITAL_LOGS_KEY = 'amigo_hospital_logs';
+
+/** 简洁模式自动营养吊针基准价（对应市立全能复苏营养吊针） */
+export const SIMPLE_NUTRITION_BASE_COST = 900;
+
+/** 按医院折扣、当月帝国物价指数及额外折扣（如医学学历八折）折算实际诊疗费用 */
+export const hospitalCostAt = (
+  baseCost: number,
+  discount = 1,
+  year = 1870,
+  month = 1,
+  extraDiscount = 1,
+): number => adjustForCpi(Math.round(baseCost * discount * extraDiscount), year, month);
 
 /** 诊疗项目配置 */
 export interface TreatmentInfo {
@@ -71,9 +84,9 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 1.0,
     bonusRecover: 0,
     treatments: [
-      { id: 't1', title: '市立全科常规门诊', desc: '全科医师常规测量体征，开具基础调理处方。', baseCost: 400, baseRecover: 15, tag: '常规体检' },
-      { id: 't2', title: '全能复苏营养吊针', desc: '输注高渗糖与电解质水溶液，舒缓全身疲劳。', baseCost: 1500, baseRecover: 30, tag: '输液理疗' },
-      { id: 't3', title: '综合住院调养全套餐', desc: '标准单人病房留观调养，恢复身体基本机能。', baseCost: 6000, baseRecover: 80, tag: '住院调理' },
+      { id: 't1', title: '市立全科常规门诊', desc: '全科医师常规测量体征，开具基础调理处方。', baseCost: 250, baseRecover: 15, tag: '常规体检' },
+      { id: 't2', title: '全能复苏营养吊针', desc: '输注高渗糖与电解质水溶液，舒缓全身疲劳。', baseCost: 900, baseRecover: 30, tag: '输液理疗' },
+      { id: 't3', title: '综合住院调养全套餐', desc: '标准单人病房留观调养，恢复身体基本机能。', baseCost: 3500, baseRecover: 80, tag: '住院调理' },
     ],
   },
   {
@@ -85,9 +98,9 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 0.9,
     bonusRecover: 5,
     treatments: [
-      { id: 't1', title: '广谱抗体免疫血清针', desc: '注射多价免疫球蛋白，极大提升体质抵抗力。', baseCost: 1800, baseRecover: 40, tag: '特效抗体' },
-      { id: 't2', title: '高压无菌氧舱净化', desc: '在高压纯氧环境中加速毒素代谢与受损细胞修复。', baseCost: 4500, baseRecover: 65, tag: '深层排毒' },
-      { id: 't3', title: '全套生物免疫强化疗法', desc: '全面重塑免疫防线，排除潜在潜伏病灶。', baseCost: 12000, baseRecover: 95, tag: '免疫重塑' },
+      { id: 't1', title: '广谱抗体免疫血清针', desc: '注射多价免疫球蛋白，极大提升体质抵抗力。', baseCost: 1100, baseRecover: 40, tag: '特效抗体' },
+      { id: 't2', title: '高压无菌氧舱净化', desc: '在高压纯氧环境中加速毒素代谢与受损细胞修复。', baseCost: 2800, baseRecover: 65, tag: '深层排毒' },
+      { id: 't3', title: '全套生物免疫强化疗法', desc: '全面重塑免疫防线，排除潜在潜伏病灶。', baseCost: 7500, baseRecover: 95, tag: '免疫重塑' },
     ],
   },
   {
@@ -99,9 +112,9 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 0.95,
     bonusRecover: 10,
     treatments: [
-      { id: 't1', title: '创面镇痛软膏涂抹', desc: '使用植物提取镇痛凉膏，迅速缓解烫伤与创伤苦楚。', baseCost: 600, baseRecover: 20, tag: '创伤镇痛' },
-      { id: 't2', title: '生物胶原蛋白表皮敷贴', desc: '贴敷高活性胶原蛋白膜，促使肌肉组织加速再生。', baseCost: 2800, baseRecover: 50, tag: '组织再生' },
-      { id: 't3', title: '干细胞皮肤重构全手术', desc: '顶级创伤修复手术，彻底焕发全身表皮与组织活力。', baseCost: 10000, baseRecover: 100, tag: '表皮焕新' },
+      { id: 't1', title: '创面镇痛软膏涂抹', desc: '使用植物提取镇痛凉膏，迅速缓解烫伤与创伤苦楚。', baseCost: 350, baseRecover: 20, tag: '创伤镇痛' },
+      { id: 't2', title: '生物胶原蛋白表皮敷贴', desc: '贴敷高活性胶原蛋白膜，促使肌肉组织加速再生。', baseCost: 1600, baseRecover: 50, tag: '组织再生' },
+      { id: 't3', title: '干细胞皮肤重构全手术', desc: '顶级创伤修复手术，彻底焕发全身表皮与组织活力。', baseCost: 6000, baseRecover: 100, tag: '表皮焕新' },
     ],
   },
   {
@@ -113,9 +126,9 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 1.3,
     bonusRecover: 15,
     treatments: [
-      { id: 't1', title: '卡罗尼亚贵族私人体检', desc: '名医一对一 VIP 诊室，享受精致茶点与全套筛查。', baseCost: 1200, baseRecover: 25, tag: '尊贵私诊' },
-      { id: 't2', title: '皇家级提神养心理疗', desc: '使用稀有草本精油与高能恢复试剂联合调养。', baseCost: 5000, baseRecover: 60, tag: '高级理疗' },
-      { id: 't3', title: '卡罗尼亚名医联合大诊疗', desc: '由多位医学博士亲自操刀全套复苏方案，达至巅峰体魄。', baseCost: 18000, baseRecover: 100, tag: '巅峰满血' },
+      { id: 't1', title: '卡罗尼亚贵族私人体检', desc: '名医一对一 VIP 诊室，享受精致茶点与全套筛查。', baseCost: 750, baseRecover: 25, tag: '尊贵私诊' },
+      { id: 't2', title: '皇家级提神养心理疗', desc: '使用稀有草本精油与高能恢复试剂联合调养。', baseCost: 3000, baseRecover: 60, tag: '高级理疗' },
+      { id: 't3', title: '卡罗尼亚名医联合大诊疗', desc: '由多位医学博士亲自操刀全套复苏方案，达至巅峰体魄。', baseCost: 11000, baseRecover: 100, tag: '巅峰满血' },
     ],
   },
   {
@@ -127,9 +140,9 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 0.85,
     bonusRecover: 5,
     treatments: [
-      { id: 't1', title: '省立门诊专家号', desc: '省知名专家接诊，制定科学合理的体质调理建议。', baseCost: 450, baseRecover: 18, tag: '专家门诊' },
-      { id: 't2', title: '省立中草药复方熏蒸', desc: '传统名贵中草药蒸气熏蒸，疏通经络气血。', baseCost: 1800, baseRecover: 40, tag: '草本熏蒸' },
-      { id: 't3', title: '省立重点学科全套复康', desc: '运用省立医学中心核心科技，全面巩固体能。', baseCost: 7500, baseRecover: 88, tag: '重点复康' },
+      { id: 't1', title: '省立门诊专家号', desc: '省知名专家接诊，制定科学合理的体质调理建议。', baseCost: 280, baseRecover: 18, tag: '专家门诊' },
+      { id: 't2', title: '省立中草药复方熏蒸', desc: '传统名贵中草药蒸气熏蒸，疏通经络气血。', baseCost: 1100, baseRecover: 40, tag: '草本熏蒸' },
+      { id: 't3', title: '省立重点学科全套复康', desc: '运用省立医学中心核心科技，全面巩固体能。', baseCost: 4500, baseRecover: 88, tag: '重点复康' },
     ],
   },
   {
@@ -141,9 +154,9 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 0.6,
     bonusRecover: 0,
     treatments: [
-      { id: 't1', title: '圣水洗礼与祈祷理疗', desc: '修女为您诵经祈福，并饮用经过祝圣的纯净圣水。', baseCost: 150, baseRecover: 15, tag: '圣水祈福' },
-      { id: 't2', title: '教会修道院草药敷贴', desc: '采摘自圣山修道院的救济草药，温和驱散疾患。', baseCost: 800, baseRecover: 35, tag: '修道草药' },
-      { id: 't3', title: '启明主教全能圣光复苏', desc: '主教亲临主持圣光祷告，神圣安抚身心与机能。', baseCost: 3500, baseRecover: 75, tag: '圣光复苏' },
+      { id: 't1', title: '圣水洗礼与祈祷理疗', desc: '修女为您诵经祈福，并饮用经过祝圣的纯净圣水。', baseCost: 100, baseRecover: 15, tag: '圣水祈福' },
+      { id: 't2', title: '教会修道院草药敷贴', desc: '采摘自圣山修道院的救济草药，温和驱散疾患。', baseCost: 450, baseRecover: 35, tag: '修道草药' },
+      { id: 't3', title: '启明主教全能圣光复苏', desc: '主教亲临主持圣光祷告，神圣安抚身心与机能。', baseCost: 2000, baseRecover: 75, tag: '圣光复苏' },
     ],
   },
   {
@@ -155,9 +168,9 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 1.5,
     bonusRecover: 20,
     treatments: [
-      { id: 't1', title: '皇帝御赐高能干细胞针', desc: '注入沙皇御用活化干细胞，瞬时激活全身体细胞。', baseCost: 3000, baseRecover: 45, tag: '御用干细胞' },
-      { id: 't2', title: '皇家宫廷绝密长寿疗法', desc: '宫廷秘传绝密提振配方，彻底扫除累积沉疴。', baseCost: 12000, baseRecover: 80, tag: '宫廷秘方' },
-      { id: 't3', title: '亚历山大皇帝神级再生理疗', desc: '启动帝国最顶尖国家医疗阵列，直接焕发全新青春。', baseCost: 30000, baseRecover: 100, tag: '神级满血' },
+      { id: 't1', title: '皇帝御赐高能干细胞针', desc: '注入沙皇御用活化干细胞，瞬时激活全身体细胞。', baseCost: 1800, baseRecover: 45, tag: '御用干细胞' },
+      { id: 't2', title: '皇家宫廷绝密长寿疗法', desc: '宫廷秘传绝密提振配方，彻底扫除累积沉疴。', baseCost: 7500, baseRecover: 80, tag: '宫廷秘方' },
+      { id: 't3', title: '亚历山大皇帝神级再生理疗', desc: '启动帝国最顶尖国家医疗阵列，直接焕发全新青春。', baseCost: 18000, baseRecover: 100, tag: '神级满血' },
     ],
   },
   {
@@ -169,9 +182,9 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 1.1,
     bonusRecover: 12,
     treatments: [
-      { id: 't1', title: '军用战术强效止痛针', desc: '打入俄军前线战术止痛剂，瞬间压制一切剧烈不适。', baseCost: 800, baseRecover: 25, tag: '战术止痛' },
-      { id: 't2', title: '驻军高能合成肾上腺素', desc: '强力泵入高纯度肾上腺素，让心脏与肌肉爆发活力。', baseCost: 3200, baseRecover: 55, tag: '军用兴奋' },
-      { id: 't3', title: '总督府特供军功全复原', desc: '享受沙皇驻军将军级别的全套军规医疗救治。', baseCost: 15000, baseRecover: 100, tag: '军规满血' },
+      { id: 't1', title: '军用战术强效止痛针', desc: '打入俄军前线战术止痛剂，瞬间压制一切剧烈不适。', baseCost: 500, baseRecover: 25, tag: '战术止痛' },
+      { id: 't2', title: '驻军高能合成肾上腺素', desc: '强力泵入高纯度肾上腺素，让心脏与肌肉爆发活力。', baseCost: 2000, baseRecover: 55, tag: '军用兴奋' },
+      { id: 't3', title: '总督府特供军功全复原', desc: '享受沙皇驻军将军级别的全套军规医疗救治。', baseCost: 9000, baseRecover: 100, tag: '军规满血' },
     ],
   },
   {
@@ -183,19 +196,19 @@ export const HOSPITALS: HospitalInfo[] = [
     discount: 0.8,
     bonusRecover: 8,
     treatments: [
-      { id: 't1', title: '圣潘捷莱蒙圣油涂抹', desc: '涂抹经过主保圣人加持的橄榄圣油，平复经络痛楚。', baseCost: 350, baseRecover: 18, tag: '圣油涂抹' },
-      { id: 't2', title: '阿米诺斯主保古法秘方浸泡', desc: '全身浸泡于千年中草药与圣泉汤池中，深层滋养。', baseCost: 2200, baseRecover: 45, tag: '古法圣泉' },
-      { id: 't3', title: '主保大圣人全能医治大典', desc: '举行隆重主保医治仪式，祈得身心完满康愈。', baseCost: 8500, baseRecover: 90, tag: '圣人大愈' },
+      { id: 't1', title: '圣潘捷莱蒙圣油涂抹', desc: '涂抹经过主保圣人加持的橄榄圣油，平复经络痛楚。', baseCost: 220, baseRecover: 18, tag: '圣油涂抹' },
+      { id: 't2', title: '阿米诺斯主保古法秘方浸泡', desc: '全身浸泡于千年中草药与圣泉汤池中，深层滋养。', baseCost: 1300, baseRecover: 45, tag: '古法圣泉' },
+      { id: 't3', title: '主保大圣人全能医治大典', desc: '举行隆重主保医治仪式，祈得身心完满康愈。', baseCost: 5000, baseRecover: 90, tag: '圣人大愈' },
     ],
   },
 ];
 
-/** 处方药房常备药品列表 */
+/** 处方药房常备药品列表（1870 基准价） */
 export const PHARMACY_ITEMS: PharmacyItem[] = [
-  { id: 'p1', title: '复合维生素金丸', desc: '日常补充微量元素，调理免疫。', baseCost: 300, baseRecover: 8, icon: 'pill' },
-  { id: 'p2', title: '深海鱼油凝胶', desc: '保护心脑血管，养护神经。', baseCost: 1200, baseRecover: 18, icon: 'pill' },
-  { id: 'p3', title: '皇家鹿茸强体冲剂', desc: '帝国王室御用滋补秘方，补气养血。', baseCost: 3500, baseRecover: 35, icon: 'pill' },
-  { id: 'p4', title: '极地晶石提神口服液', desc: '提取高纯度晶石精华，强效提神醒脑。', baseCost: 10000, baseRecover: 60, icon: 'zap' },
+  { id: 'p1', title: '复合维生素金丸', desc: '日常补充微量元素，调理免疫。', baseCost: 180, baseRecover: 8, icon: 'pill' },
+  { id: 'p2', title: '深海鱼油凝胶', desc: '保护心脑血管，养护神经。', baseCost: 700, baseRecover: 18, icon: 'pill' },
+  { id: 'p3', title: '皇家鹿茸强体冲剂', desc: '帝国王室御用滋补秘方，补气养血。', baseCost: 2200, baseRecover: 35, icon: 'pill' },
+  { id: 'p4', title: '极地晶石提神口服液', desc: '提取高纯度晶石精华，强效提神醒脑。', baseCost: 6000, baseRecover: 60, icon: 'zap' },
 ];
 
 const SUPPORTED_LOCALES = ['zh-CN', 'zh-TW', 'en'] as const;

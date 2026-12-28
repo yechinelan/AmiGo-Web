@@ -25,6 +25,7 @@ import {
   historicalOptionLabelById,
   historicalResultText,
 } from './historicalEvents';
+import { SIM_EVENTS, simEventParams } from './simEvents';
 import { enrichCourtLifeLogParams, inferLegacyLifeLogI18n, migrateLifeLogEntries } from './lifeLogMigration';
 
 export { inferLegacyLifeLogI18n, migrateLifeLogEntries } from './lifeLogMigration';
@@ -49,6 +50,8 @@ export interface SimEventLogRef {
   optionIndex: number;
   succeeded: boolean | null;
   jailed?: boolean;
+  year?: number;
+  month?: number;
   symbol?: string;
 }
 
@@ -171,17 +174,19 @@ export const resolveLifeLogText = (
   }
 
   if (meta.simEvent) {
-    const { id, optionIndex, succeeded, jailed, symbol = '₽' } = meta.simEvent;
+    const { id, optionIndex, succeeded, jailed, year = 1870, month = 1, symbol = '₽' } = meta.simEvent;
     const base = `simEvents.${id}`;
-    const headline = translate(`${base}.headline`, { defaultValue: '' });
+    const def = SIM_EVENTS.find((item) => item.id === id);
+    const params = def ? simEventParams(def, year, month, symbol) : { symbol };
+    const headline = translate(`${base}.headline`, { ...params, defaultValue: '' });
     if (!headline) {
       return { title: entry.title, desc: entry.desc };
     }
-    const optLabel = translate(`${base}.opt${optionIndex}`, { symbol, defaultValue: '' });
+    const optLabel = translate(`${base}.opt${optionIndex}`, { ...params, defaultValue: '' });
     const outcomeKey = optionIndex === 0 ? `${base}.r0` : succeeded ? `${base}.r1s` : `${base}.r1f`;
-    let outcomeText = translate(outcomeKey, { symbol, defaultValue: '' });
+    let outcomeText = translate(outcomeKey, { ...params, defaultValue: '' });
     if (jailed && optionIndex === 1 && !succeeded) {
-      const jailExtra = translate(`${base}.r1j`, { symbol, defaultValue: '' });
+      const jailExtra = translate(`${base}.r1j`, { ...params, defaultValue: '' });
       if (jailExtra) {
         outcomeText = `${outcomeText}${jailExtra}`;
       }

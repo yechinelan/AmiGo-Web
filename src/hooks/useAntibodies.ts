@@ -1,5 +1,5 @@
 import type React from 'react';
-import { VACCINE_SUCCESS, immunityAfterRecovery, diseaseById, diseaseLabel, vaccinesAvailable } from '../lib/disease';
+import { VACCINE_SUCCESS, immunityAfterRecovery, diseaseById, diseaseLabel, vaccineCostAt, vaccinesAvailable } from '../lib/disease';
 import { addLifeLog } from '../lib/lifeLog';
 import { FamilyState, ageAt, childLifespan } from '../lib/family';
 import { CURRENCY } from '../data/seasons';
@@ -32,7 +32,7 @@ export const useAntibodies = ({ antibodies, setAntibodies, coins, setCoins, game
   const handleVaccinate = (diseaseId: string, target: 'self' | 'children'): string => {
     const d = diseaseById(diseaseId);
     if (!d || d.vaccineYear === undefined || gameYear < d.vaccineYear) return i18n.t('game:vaccine.notAvailable');
-    const cost = d.vaccineCost ?? 0;
+    const cost = vaccineCostAt(d, gameYear, gameMonth);
     const localized = diseaseLabel(d.id);
     if (target === 'self') {
       if (antibodies.includes(d.id)) return i18n.t('game:vaccine.alreadyHas', { disease: localized });
@@ -67,7 +67,7 @@ export const useAntibodies = ({ antibodies, setAntibodies, coins, setCoins, game
     });
     return i18n.t('game:vaccine.kidsDone', { count: kids.length, disease: localized, total: total.toLocaleString(), symbol: CURRENCY.symbol });
   };
-  const vaccineList = vaccinesAvailable(gameYear).map((d) => ({ id: d.id, name: diseaseLabel(d.id), cost: d.vaccineCost ?? 0, owned: antibodies.includes(d.id) }));
+  const vaccineList = vaccinesAvailable(gameYear).map((d) => ({ id: d.id, name: diseaseLabel(d.id), cost: vaccineCostAt(d, gameYear, gameMonth), owned: antibodies.includes(d.id) }));
 
   return { gainRecoveryImmunity, handleVaccinate, vaccineList };
 };

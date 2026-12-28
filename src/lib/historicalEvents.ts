@@ -17,18 +17,18 @@ export const EAGLE_ARMY_MAX_AGE = 40;
 export const WW1_CONSCRIPT_MIN_AGE = 18;
 export const WW1_CONSCRIPT_MAX_AGE = 45;
 
-export const GNATIS_BOYCOTT_COST = 1_000;
-export const GNATIS_FUND_COST = 20_000;
-export const EAGLE_FUND_COST = 50_000;
+export const GNATIS_BOYCOTT_COST = 600;
+export const GNATIS_FUND_COST = 15_000;
+export const EAGLE_FUND_COST = 35_000;
 export const EAGLE_REFUGE_CASH_SHARE = 0.1;
 export const EAGLE_RAID_CASH_SHARE = 0.1;
 
 export const WW1_SERVICE_MONTHS = 12;
 export const WW1_SERVICE_HEALTH_LOSS = 3;
-export const WW1_SERVICE_REWARD_COINS = 10_000;
+export const WW1_SERVICE_REWARD_COINS = 8_000;
 export const WW1_SERVICE_REWARD_REP = 5;
 export const WW1_SERVICE_MEDAL_CHANCE = 0.1;
-export const WW1_EXEMPT_FEE = 10_000;
+export const WW1_EXEMPT_FEE = 15_000;
 export const WW1_EVADE_REP_PENALTY = -3;
 
 export const EAGLE_HEIRLOOM_ID = 'eagle_badge';
@@ -512,7 +512,7 @@ export const resolveHistoricalOption = (
           reputation: 2,
           score: SCORE_SAFE,
           succeeded: null,
-          text: `你停购俄货改用本土物资，多花 1,000 ${CURRENCY.symbol}，赢得邻里称赞，声望 +2。`,
+          text: `你停购俄货改用本土物资，多花 ${GNATIS_BOYCOTT_COST.toLocaleString()} ${CURRENCY.symbol}，赢得邻里称赞，声望 +2。`,
         };
       }
       if (optionId === 'fund_society') {
@@ -525,7 +525,7 @@ export const resolveHistoricalOption = (
           score: SCORE_SAFE,
           succeeded: null,
           grantSecretSociety: true,
-          text: `你暗中资助反俄秘密结社 20,000 ${CURRENCY.symbol}，声望 +3，并获得了秘密结社引荐资格。`,
+          text: `你暗中资助反俄秘密结社 ${GNATIS_FUND_COST.toLocaleString()} ${CURRENCY.symbol}，声望 +3，并获得了秘密结社引荐资格。`,
         };
       }
       return {
@@ -577,7 +577,7 @@ export const resolveHistoricalOption = (
             reputation: 5,
             score: SCORE_RISK_SUCCESS,
             succeeded: true,
-            text: `你暗中捐资 50,000 ${CURRENCY.symbol} 支援义军，账目隐秘未露痕迹，声望 +5。`,
+            text: `你暗中捐资 ${EAGLE_FUND_COST.toLocaleString()} ${CURRENCY.symbol} 支援义军，账目隐秘未露痕迹，声望 +5。`,
           };
         }
         const remainingCash = Math.max(0, ctx.coins - EAGLE_FUND_COST);
@@ -592,7 +592,7 @@ export const resolveHistoricalOption = (
           reputation: 5,
           score: SCORE_RISK_FAILURE,
           succeeded: false,
-          text: `捐资 50,000 ${CURRENCY.symbol} 令声望 +5，但风声走漏遭当局查抄，额外损失 ${raidLoss.toLocaleString()} ${CURRENCY.symbol}。`,
+          text: `捐资 ${EAGLE_FUND_COST.toLocaleString()} ${CURRENCY.symbol} 令声望 +5，但风声走漏遭当局查抄，额外损失 ${raidLoss.toLocaleString()} ${CURRENCY.symbol}。`,
         };
       }
       if (optionId === 'flee') {
@@ -945,9 +945,11 @@ export const historicalResultText = (
 ): string => {
   const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
   const key = `movement:events.${def.id}.results.${optionId}_${outcomeVariant}`;
+  const cost = OPTION_REQUIRED_AMOUNT[`${def.id}:${optionId}`] ?? 0;
   return translate(key, {
     symbol: CURRENCY.symbol,
     months: WW1_SERVICE_MONTHS,
+    cost: cost.toLocaleString(),
     amount: (extraAmount ?? 0).toLocaleString(),
     defaultValue: fallback,
   });

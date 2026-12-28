@@ -68,9 +68,9 @@
       "headline": "Found a Fat Wallet on the Street!",
       "opt0": "Turn it in to the police",
       "opt1": "Keep it quietly",
-      "r0": "The owner came to thank you and rewarded you with 100 {{symbol}}.",
-      "r1s": "No one noticed; you gained 800 {{symbol}}.",
-      "r1f": "Caught red-handed by constables and fined 300 {{symbol}}.",
+      "r0": "The owner came to thank you and rewarded you with {{safeAmount}} {{symbol}}.",
+      "r1s": "No one noticed; you gained {{winAmount}} {{symbol}}.",
+      "r1f": "Caught red-handed by constables and fined {{failAmount}} {{symbol}}.",
       "r1j": " You were also detained at the station for a month."
     },
     "cold": {
@@ -110,7 +110,7 @@
       "opt0": "Politely decline",
       "opt1": "Deliver the goods",
       "r0": "You politely turned down the errand.",
-      "r1s": "Delivered the goods and earned 200 {{symbol}}.",
+      "r1s": "Delivered the goods and earned {{winAmount}} {{symbol}}.",
       "r1f": "Tripped along the way and scraped your knee badly."
     },
     "soup": {
@@ -118,7 +118,7 @@
       "opt0": "Line up for soup",
       "opt1": "Take dock labor",
       "r0": "A warm bowl of porridge restored your warmth.",
-      "r1s": "Hauled cargo all day and earned 300 {{symbol}}.",
+      "r1s": "Hauled cargo all day and earned {{winAmount}} {{symbol}}.",
       "r1f": "A heavy crate injured your shoulder."
     },
     "lend": {
@@ -126,16 +126,16 @@
       "opt0": "Decline politely",
       "opt1": "Lend the money",
       "r0": "Your friend left somewhat disappointed.",
-      "r1s": "Repaid on time with 500 {{symbol}} in interest.",
-      "r1f": "Your friend vanished — 5,000 {{symbol}} lost."
+      "r1s": "Repaid on time with {{winAmount}} {{symbol}} in interest.",
+      "r1f": "Your friend vanished — {{failAmount}} {{symbol}} lost."
     },
     "gamble": {
       "headline": "Invited to an Underground Gambling Den",
       "opt0": "Stay away",
-      "opt1": "Bet 2,000 {{symbol}}",
+      "opt1": "Bet {{amount}} {{symbol}}",
       "r0": "You took a detour straight home.",
-      "r1s": "Lady Luck smiled — you won 4,000 {{symbol}}!",
-      "r1f": "Lost everything — 2,000 {{symbol}} gone.",
+      "r1s": "Lady Luck smiled — you won {{winAmount}} {{symbol}}!",
+      "r1f": "Lost everything — {{failAmount}} {{symbol}} gone.",
       "r1j": " Caught in a police raid on the way out and detained for a month."
     },
     "overtime": {
@@ -143,16 +143,16 @@
       "opt0": "Leave on time",
       "opt1": "Work overtime",
       "r0": "You went home on schedule to rest.",
-      "r1s": "Pulled several all-nighters and earned an extra 1,500 {{symbol}}.",
-      "r1f": "Earned an extra 1,500 {{symbol}}, but collapsed from exhaustion."
+      "r1s": "Pulled several all-nighters and earned an extra {{winAmount}} {{symbol}}.",
+      "r1f": "Earned an extra {{failAmount}} {{symbol}}, but collapsed from exhaustion."
     },
     "mine_invest": {
       "headline": "Steam Mining Venture Raises Capital!",
       "opt0": "Pass",
-      "opt1": "Invest 20,000 {{symbol}}",
+      "opt1": "Invest {{amount}} {{symbol}}",
       "r0": "You decided to keep your cash safe.",
-      "r1s": "Struck rich ore veins — received 45,000 {{symbol}} in dividends!",
-      "r1f": "Prospecting failed; 20,000 {{symbol}} wiped out."
+      "r1s": "Struck rich ore veins — received {{winAmount}} {{symbol}} in net dividends!",
+      "r1f": "Prospecting failed; {{failAmount}} {{symbol}} wiped out."
     },
     "relatives": {
       "headline": "Distant Relatives Drop By",
@@ -160,7 +160,7 @@
       "opt1": "Claim to be busy",
       "r0": "Everyone enjoyed the feast and left happy.",
       "r1s": "They took the hint and left.",
-      "r1f": "They overstayed and borrowed 2,000 {{symbol}} before leaving."
+      "r1f": "They overstayed and borrowed {{failAmount}} {{symbol}} before leaving."
     },
     "old_injury": {
       "headline": "An Old Injury Flares Up",
@@ -173,10 +173,10 @@
     "partner_shop": {
       "headline": "Acquaintance Proposes a Joint Shop",
       "opt0": "Decline",
-      "opt1": "Invest 50,000 {{symbol}}",
+      "opt1": "Invest {{amount}} {{symbol}}",
       "r0": "You politely declined the partnership.",
-      "r1s": "Business boomed — your share was 90,000 {{symbol}}.",
-      "r1f": "The shop went bust; 50,000 {{symbol}} lost."
+      "r1s": "Business boomed — your net share was {{winAmount}} {{symbol}}.",
+      "r1f": "The shop went bust; {{failAmount}} {{symbol}} lost."
     },
     "elixir": {
       "headline": "Peddler Sells a \"Longevity Elixir\"",
@@ -191,7 +191,7 @@
       "opt0": "Don't enlist",
       "opt1": "Enlist",
       "r0": "You continued your quiet civilian life.",
-      "r1s": "Earned distinction on the border, received the Imperial War Medal and 3,000 {{symbol}} upon discharge.",
+      "r1s": "Earned distinction on the border, received the Imperial War Medal and {{winAmount}} {{symbol}} upon discharge.",
       "r1f": "Wounded in a skirmish and discharged early."
     },
     "rescue": {
@@ -199,13 +199,13 @@
       "opt0": "Shout for help",
       "opt1": "Dive in to rescue",
       "r0": "Constables arrived and pulled her out.",
-      "r1s": "You brought her safely ashore. Her family gifted you a Crest Ring and 2,000 {{symbol}}.",
+      "r1s": "You brought her safely ashore. Her family gifted you a Crest Ring and {{winAmount}} {{symbol}}.",
       "r1f": "Swept far downstream by the current and fell gravely ill."
     },
     "antique": {
       "headline": "Dusty Pocket Watch at a Junk Stall",
       "opt0": "Pass",
-      "opt1": "Buy for 3,000 {{symbol}}",
+      "opt1": "Buy for {{amount}} {{symbol}}",
       "r0": "You shook your head and moved on.",
       "r1s": "Appraised as a genuine antique nautical pocket watch!",
       "r1f": "Turned out to be a counterfeit upon inspection."
@@ -216,12 +216,12 @@
       "opt1": "Travel to attend and claim keepsake",
       "r0": "You sent a condolence letter and incense, letting the matter rest.",
       "r1s": "The estate steward solemnly handed you the Silver Family Locket named in the will.",
-      "r1f": "The long journey cost 1,200 {{symbol}}, and distant kin had already divided everything."
+      "r1f": "The long journey cost {{failAmount}} {{symbol}}, and distant kin had already divided everything."
     },
     "house_cache": {
       "headline": "Hollow Wall Found During Cellar Repairs",
       "opt0": "Patch it simply",
-      "opt1": "Spend 4,000 {{symbol}} to open the wall",
+      "opt1": "Spend {{amount}} {{symbol}} to open the wall",
       "r0": "You had the masons seal the crack and saved the expense.",
       "r1s": "Behind the wall sat a centuries-old Gilded Bronze Chalice!",
       "r1f": "Only rotted timber lay behind the masonry — a wasted outlay."
@@ -229,7 +229,7 @@
     "caravan_trade": {
       "headline": "Passing Caravan Offers an Old Astrolabe",
       "opt0": "Browse without buying",
-      "opt1": "Pay 6,000 {{symbol}} for the astrolabe",
+      "opt1": "Pay {{amount}} {{symbol}} for the astrolabe",
       "r0": "You strolled through the caravan camp and headed home.",
       "r1s": "An appraiser confirmed it as a genuine Silk Road Brass Astrolabe!",
       "r1f": "A closer polish revealed a modern imitation — money lost."
@@ -237,7 +237,7 @@
     "zhanguo_shuyi_find": {
       "headline": "Rare Old Shuyi Scrolls Surface in a Bookshop Vault",
       "opt0": "Decline and leave",
-      "opt1": "Pay 30,000 {{symbol}} for the scrolls",
+      "opt1": "Pay {{amount}} {{symbol}} for the scrolls",
       "r0": "Fearing a forgery, you declined the deal.",
       "r1s": "Paleographers confirmed it as an authentic Chronicles of the Warring States (Old Shuyi Edition)!",
       "r1f": "Unrolling them revealed a stitched modern imitation — a steep loss."
@@ -245,7 +245,7 @@
     "zhanguo_aminoac_find": {
       "headline": "Monastery Library Catalogs Along-Era Manuscripts",
       "opt0": "Leave a modest alms gift",
-      "opt1": "Donate 15,000 {{symbol}} to fund cataloging",
+      "opt1": "Donate {{amount}} {{symbol}} to fund cataloging",
       "r0": "You offered polite regards and passed on the cataloging project.",
       "r1s": "Deep in the stacks lay a complete Chronicles of the Warring States (Old Aminoac Edition), presented to your family by the abbot!",
       "r1f": "Only routine ledgers and damaged hymnals turned up — no rare codex."
@@ -253,7 +253,7 @@
     "dongtu_manual_find": {
       "headline": "Parchment Building Scroll Found During Church Repairs",
       "opt0": "Leave it to the parish",
-      "opt1": "Donate 12,000 {{symbol}} to aid repairs",
+      "opt1": "Donate {{amount}} {{symbol}} to aid repairs",
       "r0": "You stayed out of parish affairs and returned home.",
       "r1s": "Master builders and scholars verified it as the long-lost Treatise on Architecture by the Eastern Monks!",
       "r1f": "Dampness had blurred most of the ink beyond reading — a wasted outlay."
@@ -261,7 +261,7 @@
     "yuantian_scripture_find": {
       "headline": "Wandering Karakum Scholar Reveals an Ancient Scripture",
       "opt0": "Turn him away",
-      "opt1": "Pay 25,000 {{symbol}} to enshrine it",
+      "opt1": "Pay {{amount}} {{symbol}} to enshrine it",
       "r0": "You declined his offer, and the scholar shouldered his pack and departed.",
       "r1s": "Unwrapping the silk pouch revealed solemn archaic verses — the authentic Canon of Primordial Heaven!",
       "r1f": "The scholar vanished overnight after taking payment, leaving only a folk miscellany."
@@ -279,7 +279,7 @@
       "opt0": "Refuse",
       "opt1": "Smuggle one crate",
       "r0": "You shook your head and walked away.",
-      "r1s": "Sold the cargo smoothly and pocketed 6,000 {{symbol}}.",
+      "r1s": "Sold the cargo smoothly and pocketed {{winAmount}} {{symbol}}.",
       "r1f": "Caught on the spot by customs officers."
     },
     "theft": {
@@ -287,7 +287,7 @@
       "opt0": "Walk away",
       "opt1": "Pickpocket it",
       "r0": "You slipped through the crowd without looking back.",
-      "r1s": "Pulled it off — 1,500 {{symbol}} inside.",
+      "r1s": "Pulled it off — {{winAmount}} {{symbol}} inside.",
       "r1f": "Pinned down immediately by the merchant's guards."
     },
     "brawl": {
@@ -303,7 +303,7 @@
       "opt0": "Decline",
       "opt1": "Join the scheme",
       "r0": "You pretended not to understand.",
-      "r1s": "The books passed audit — your cut was 10,000 {{symbol}}.",
+      "r1s": "The books passed audit — your cut was {{winAmount}} {{symbol}}.",
       "r1f": "Inspectors spotted the discrepancy during reconciliation."
     },
     "noble_clash": {
@@ -317,9 +317,9 @@
     "swindled": {
       "headline": "Peddler Offers Railway Stock Certificates",
       "opt0": "Decline",
-      "opt1": "Buy for 5,000 {{symbol}}",
+      "opt1": "Buy for {{amount}} {{symbol}}",
       "r0": "You ignored him.",
-      "r1s": "The certificates surged — net profit 5,000 {{symbol}}.",
+      "r1s": "The certificates surged — net profit {{winAmount}} {{symbol}}.",
       "r1f": "They were forged and the man vanished. You can sue for fraud in court."
     },
     "wage_theft": {
@@ -327,7 +327,7 @@
       "opt0": "Sue in court",
       "opt1": "Demand payment in person",
       "r0": "You filed a complaint with the court and await trial.",
-      "r1s": "Fearing scandal, the employer paid 4,000 {{symbol}} on the spot.",
+      "r1s": "Fearing scandal, the employer paid {{winAmount}} {{symbol}} on the spot.",
       "r1f": "Thrown out by hired thugs. You can still sue in court."
     },
     "robbery": {

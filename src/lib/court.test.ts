@@ -6,7 +6,6 @@ import {
   CaseVerdict,
   LAWYER_BONUS,
   MAX_WIN_CHANCE,
-  NOBLE_APPEAL_COMPENSATION,
   NOBLE_CLASH_CRIME,
   SUIT_EXPIRE_MONTHS,
   activeCases,
@@ -15,6 +14,7 @@ import {
   buildVerdict,
   caseCost,
   loadHistory,
+  nobleAppealCompensationAt,
   suitCase,
   tryCase,
   verdictDisplay,
@@ -37,7 +37,7 @@ describe('胜诉率（第 67.6 题）', () => {
     const noble = appealCase(NOBLE_CLASH_CRIME, 1880, 5);
     const theft = appealCase('偷窃', 1880, 5);
     expect(noble.noble).toBe(true);
-    expect(noble.claim).toBe(NOBLE_APPEAL_COMPENSATION);
+    expect(noble.claim).toBe(nobleAppealCompensationAt(1880, 5));
     expect(winChance(noble, 0, false)).toBeCloseTo(0.2);
     expect(winChance(theft, 0, false)).toBeCloseTo(0.16);
     expect(theft.claim).toBe(0);
@@ -69,11 +69,11 @@ describe('与推演事件联动', () => {
   const ev = (id: string) => SIM_EVENTS.find((e) => e.id === id)!;
 
   it('冲撞贵族跪地赔罪后可起诉贵族伤人', () => {
-    expect(resolveOption(ev('noble_clash').options[0]).lawsuit).toMatchObject({ title: '起诉贵族伤人', noble: true, claim: 3000 });
+    expect(resolveOption(ev('noble_clash').options[0]).lawsuit).toMatchObject({ title: '起诉贵族伤人', noble: true, claim: 2000 });
   });
 
   it('被骗、欠薪、抢劫受损后可起诉', () => {
-    expect(resolveOption(ev('swindled').options[1], () => 0.99).lawsuit?.claim).toBe(5000);
+    expect(resolveOption(ev('swindled').options[1], () => 0.99).lawsuit?.claim).toBe(3000);
     expect(resolveOption(ev('wage_theft').options[0]).lawsuit?.title).toBe('起诉欠薪');
     expect(resolveOption(ev('robbery').options[0]).lawsuit?.title).toBe('起诉抢劫');
     expect(resolveOption(ev('robbery').options[1], () => 0).lawsuit).toBeUndefined();
@@ -95,7 +95,7 @@ describe('法院判决记录结构化保存与旧存档多语言回译', () => {
     const enView = verdictDisplay(verdict);
     expect(enView.title).not.toMatch(/[\u4e00-\u9fff]/);
     expect(enView.text).not.toMatch(/[\u4e00-\u9fff]/);
-    expect(enView.text).toContain('5,000 ₽');
+    expect(enView.text).toContain(`${nobleAppealCompensationAt(1880, 5).toLocaleString()} ₽`);
 
     await changeLanguage('zh-TW');
     const twView = verdictDisplay(verdict);

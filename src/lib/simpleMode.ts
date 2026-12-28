@@ -10,10 +10,10 @@ import { stockText } from './stockMarket';
 import { stockStampDuty } from './stockTrading';
 import {
   FERTILITY_TRAITS,
-  MAINTENANCE_COST,
   SIMPLE_MAINTENANCE_CHANCE,
-  SIMPLE_MAINTENANCE_RESERVE,
+  maintenanceCostAt,
   rollMaintenance,
+  simpleMaintenanceReserveAt,
 } from './traits';
 import i18n from '../i18n';
 import { classRank } from './lineage';
@@ -21,11 +21,11 @@ import { classRank } from './lineage';
 export const SIMPLE_MODE_KEY = 'amigo_simple_mode';
 
 /** 推演事件自动选择：第一个不被现金卡住的选项（稳妥选项排在前面） */
-export const autoOptionIndex = (def: SimEventDef, coins: number): number | null => {
+export const autoOptionIndex = (def: SimEventDef, coins: number, year = 1870, month = 1): number | null => {
   const safeFirst = def.options
     .map((o, i) => ({ o, i }))
     .sort((a, b) => (a.o.kind === 'safe' ? 0 : 1) - (b.o.kind === 'safe' ? 0 : 1));
-  const hit = safeFirst.find(({ o }) => !optionBlocked(o, coins));
+  const hit = safeFirst.find(({ o }) => !optionBlocked(o, coins, year, month));
   return hit ? hit.i : null;
 };
 
@@ -207,12 +207,14 @@ export const runSimpleAutoMaintenance = (input: SimpleAutoMaintenanceInput): Sim
   const { family, playerTraits, selfLabel, gameYear, gameMonth, maintenanceLog } = input;
   const rng = input.rng ?? Math.random;
   const monthKey = gameYear * 12 + gameMonth;
+  const unitCost = maintenanceCostAt(gameYear, gameMonth);
+  const reserve = simpleMaintenanceReserveAt(gameYear, gameMonth);
   let cash = input.coins;
   const maintained: Record<string, number> = {};
   const gains: SimpleAutoMaintenanceGain[] = [];
   let count = 0;
 
-  const hasEnoughCash = (): boolean => cash >= MAINTENANCE_COST + SIMPLE_MAINTENANCE_RESERVE;
+  const hasEnoughCash = (): boolean => cash >= unitCost + reserve;
 
   const canMaintain = (key: string, traits: string[]): boolean => {
     if ((maintenanceLog[key] ?? 0) === monthKey || maintained[key] === monthKey) {
@@ -225,7 +227,7 @@ export const runSimpleAutoMaintenance = (input: SimpleAutoMaintenanceInput): Sim
   };
 
   const doMaintain = (key: string, traits: string[], who: string): string[] => {
-    cash -= MAINTENANCE_COST;
+    cash -= unitCost;
     maintained[key] = monthKey;
     count++;
     const rolled = rollMaintenance(traits, rng, SIMPLE_MAINTENANCE_CHANCE);
@@ -293,7 +295,7 @@ export const runSimpleAutoMaintenance = (input: SimpleAutoMaintenanceInput): Sim
     coins: cash,
     maintained,
     count,
-    cost: count * MAINTENANCE_COST,
+    cost: count * unitCost,
     gains,
   };
 };

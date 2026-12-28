@@ -3,10 +3,18 @@
 // 每个季度可以领一次（不限阶层，富人家道中落也能领）。失业救济、养老金到联邦时代再开放。
 
 import { CURRENCY } from '../data/seasons';
+import { adjustForCpi } from './cpi';
 import i18n from '../i18n';
 
 export const RELIEF_WEALTH_LIMIT = 500;
+export const RELIEF_ALMS_BASE = 250;
 export const RELIEF_HEALTH_LIMIT = 30;
+
+/** 按当月帝国物价指数折算教会救济财产资格上限 */
+export const reliefWealthLimitAt = (year = 1870, month = 1): number => adjustForCpi(RELIEF_WEALTH_LIMIT, year, month);
+
+/** 按当月帝国物价指数折算东正教会救济金金额 */
+export const reliefAlmsAt = (year = 1870, month = 1): number => adjustForCpi(RELIEF_ALMS_BASE, year, month);
 /** 领取记录的存档键（见 ReliefRecord） */
 export const RELIEF_KEY = 'amigo_relief_quarter';
 /** 成就「丐帮帮主」：连续这么多个季度都领了救济，并且期间没有工作 */
@@ -36,7 +44,7 @@ export interface ReliefDef {
 
 export const RELIEFS: ReliefDef[] = [
   { id: 'soup', name: '启明教经学院施粥', desc: '经学院在门前施粥，帮贫苦人家调养身体。', health: 10 },
-  { id: 'alms', name: '东正教会救济金', desc: '东正教会向贫苦人家发放救济金。', coins: 300 },
+  { id: 'alms', name: '东正教会救济金', desc: '东正教会向贫苦人家发放救济金。', coins: RELIEF_ALMS_BASE },
 ];
 
 /** 返回当前语言下的救济项目名称与描述 */
@@ -93,9 +101,10 @@ export const reliefBlocked = (ctx: ReliefContext): string | null => {
   if (ctx.record?.quarter === quarterIndex(ctx.year, ctx.month)) {
     return i18n.t('welfare:blocked.alreadyClaimed');
   }
-  if (ctx.wealth >= RELIEF_WEALTH_LIMIT && ctx.health >= RELIEF_HEALTH_LIMIT) {
+  const wealthLimit = reliefWealthLimitAt(ctx.year, ctx.month);
+  if (ctx.wealth >= wealthLimit && ctx.health >= RELIEF_HEALTH_LIMIT) {
     return i18n.t('welfare:blocked.ineligible', {
-      wealth: RELIEF_WEALTH_LIMIT.toLocaleString(),
+      wealth: wealthLimit.toLocaleString(),
       symbol: CURRENCY.symbol,
       health: RELIEF_HEALTH_LIMIT,
     });
@@ -103,8 +112,8 @@ export const reliefBlocked = (ctx: ReliefContext): string | null => {
   return null;
 };
 
-/** 领取后的健康与现金变化（健康最高 100） */
-export const applyRelief = (relief: ReliefDef, health: number): { health: number; coins: number } => ({
+/** 领取后的健康与现金变化（健康最高 100，救济金按当月 CPI 折算） */
+export const applyRelief = (relief: ReliefDef, health: number, year = 1870, month = 1): { health: number; coins: number } => ({
   health: Math.min(100, health + (relief.health ?? 0)),
-  coins: relief.coins ?? 0,
+  coins: relief.coins ? adjustForCpi(relief.coins, year, month) : 0,
 });

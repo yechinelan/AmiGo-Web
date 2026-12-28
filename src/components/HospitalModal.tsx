@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { addLifeLog } from '../lib/lifeLog';
 import type { DiseaseInfo } from '../lib/disease';
-import { MAINTENANCE_COST, MAINTENANCE_CHANCE } from '../lib/traits';
+import { MAINTENANCE_CHANCE, maintenanceCostAt } from '../lib/traits';
 import { VACCINE_SUCCESS, RECOVERY_IMMUNITY, ANTIBODY_INHERIT, diseaseLabel } from '../lib/disease';
 import {
   ChevronLeft,
@@ -25,6 +25,7 @@ import {
   PHARMACY_ITEMS,
   type HospitalInfo,
   type MedicalLog,
+  hospitalCostAt,
   hospitalText,
   loadMedicalLogs,
   medicalLogDisplay,
@@ -40,6 +41,11 @@ export interface HospitalModalProps {
   setCoins: React.Dispatch<React.SetStateAction<number>>;
   health: number;
   setHealth: React.Dispatch<React.SetStateAction<number>>;
+  /** 当前游戏年份与月份，用于按帝国物价指数折算诊费 */
+  gameYear?: number;
+  gameMonth?: number;
+  /** 医学专业毕业等额外医疗费折扣倍率（默认 1） */
+  extraDiscount?: number;
   /** 未满 18 岁：医疗费用由父母承担（免费） */
   parentsPay?: boolean;
   /** 当前所患疾病 */
@@ -62,6 +68,9 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
   setCoins,
   health,
   setHealth,
+  gameYear = 1870,
+  gameMonth = 1,
+  extraDiscount = 1,
   parentsPay = false,
   disease = null,
   onCureDisease,
@@ -92,8 +101,10 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
   const currentHospital: HospitalInfo = HOSPITALS.find((h) => h.id === selectedHospitalId) || HOSPITALS[0];
   const hospText = hospitalText;
   const currentHospitalText = hospText(currentHospital);
-  // 未满 18 岁由父母承担医疗费
-  const costOf = (baseCost: number) => (parentsPay ? 0 : Math.round(baseCost * currentHospital.discount));
+  // 未满 18 岁由父母承担医疗费；其余按医院折扣、学历折扣与当月物价指数折算
+  const costOf = (baseCost: number) =>
+    parentsPay ? 0 : hospitalCostAt(baseCost, currentHospital.discount, gameYear, gameMonth, extraDiscount);
+  const currentMaintenanceCost = maintenanceCostAt(gameYear, gameMonth);
 
   const showToast = (msg: string) => {
     if (toastTimerRef.current !== null) {
@@ -289,7 +300,7 @@ export const HospitalModal: React.FC<HospitalModalProps> = ({
         )}
         {onMaintenance && (
           <div className="bg-violet-950/70 border-2 border-violet-500/60 rounded-2xl p-3 shadow-[0_3px_0_#000] space-y-2">
-            <div className="text-violet-200 font-black text-sm">{t('maintenance.title', { cost: MAINTENANCE_COST.toLocaleString(), symbol: CURRENCY.symbol })}</div>
+            <div className="text-violet-200 font-black text-sm">{t('maintenance.title', { cost: currentMaintenanceCost.toLocaleString(), symbol: CURRENCY.symbol })}</div>
             <p className="text-violet-200/80 text-[11px] font-bold leading-relaxed">
               {t('maintenance.rules', { pct: Math.round(MAINTENANCE_CHANCE * 100) })}{fertilityText}
             </p>

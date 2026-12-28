@@ -5,6 +5,12 @@ import { calculateEstateStampDuty, settleEstateSuccession } from './estateTax';
 import { INITIAL_FAMILY_STATE, LEGACY_ORIGIN } from './family';
 import { HOUSING_MARKET_PROPERTIES } from './housing';
 import { JOB_POSITIONS } from './jobs';
+import { SIM_EVENTS, resolveOption, scaleSimOption } from './simEvents';
+import { bribePerMonthAt } from './prison';
+import { caseCost } from './court';
+import { HOSPITALS, hospitalCostAt } from './hospital';
+import { RELIEFS, applyRelief, reliefWealthLimitAt } from './welfare';
+import { BULLFIGHT_PRIZE, THEATER_COST, leisureCostAt } from './leisure';
 import { calculateLivingCost, marriageCostForClass, settleLivingCost } from './livingCost';
 import { advanceMonth, MonthInput } from './monthTick';
 import { FULL_SENIORITY_MONTHS, monthlySalary, seniorityFactor } from './monthly';
@@ -525,5 +531,34 @@ describe('奴隶出身、债奴与 40 年封闭财务曲线校验', () => {
     const finalAvg = marketState.stocks.reduce((s, st) => s + st.price, 0) / marketState.stocks.length;
     expect(finalAvg).toBeGreaterThan(initialAvg * 0.4);
     expect(finalAvg).toBeLessThan(initialAvg * 4);
+  });
+
+  it('旧模块数值已与帝国物价指数对齐且投机赌博事件不再构成正向套利', () => {
+    for (const id of ['gamble', 'mine_invest', 'partner_shop']) {
+      const ev = SIM_EVENTS.find((item) => item.id === id)!;
+      const opt = ev.options[1];
+      const p = opt.chance ?? 0.5;
+      const evCoins = p * (opt.success?.coins ?? 0) + (1 - p) * (opt.failure?.coins ?? 0);
+      expect(evCoins).toBeLessThanOrEqual(0);
+    }
+
+    const mine1870 = scaleSimOption(SIM_EVENTS.find((e) => e.id === 'mine_invest')!.options[1], 1870, 1);
+    const mine1917 = scaleSimOption(SIM_EVENTS.find((e) => e.id === 'mine_invest')!.options[1], 1917, 11);
+    expect(mine1917.requires!).toBeGreaterThan(mine1870.requires! * 2);
+    expect(resolveOption(SIM_EVENTS.find((e) => e.id === 'overtime')!.options[1], () => 0, 1917, 11).coins).toBeGreaterThan(
+      resolveOption(SIM_EVENTS.find((e) => e.id === 'overtime')!.options[1], () => 0, 1870, 1).coins * 2,
+    );
+
+    expect(bribePerMonthAt(1917, 11)).toBeGreaterThan(bribePerMonthAt(1870, 1) * 2);
+    expect(caseCost(true, 1917, 11)).toBeGreaterThan(caseCost(true, 1870, 1) * 2);
+    expect(hospitalCostAt(HOSPITALS[0].treatments[1].baseCost, 1, 1917, 11)).toBeGreaterThan(
+      hospitalCostAt(HOSPITALS[0].treatments[1].baseCost, 1, 1870, 1) * 2,
+    );
+    expect(leisureCostAt(THEATER_COST, 1917, 11)).toBeGreaterThan(leisureCostAt(THEATER_COST, 1870, 1) * 2);
+    expect(BULLFIGHT_PRIZE).toBeLessThan(JOB_POSITIONS.find((j) => j.id === 'j18')!.dailySalary * 22);
+
+    const alms = RELIEFS.find((r) => r.id === 'alms')!;
+    expect(applyRelief(alms, 50, 1917, 11).coins).toBeGreaterThan(applyRelief(alms, 50, 1870, 1).coins * 2);
+    expect(applyRelief(alms, 50, 1870, 1).coins).toBeLessThan(reliefWealthLimitAt(1870, 1));
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { recommendJobs, runSimpleAutoMaintenance } from './simpleMode';
 import { seededRng } from './appearance';
 import type { Child, FamilyState } from './family';
-import { FERTILITY_TRAITS, MAINTENANCE_COST, SIMPLE_MAINTENANCE_RESERVE } from './traits';
+import { FERTILITY_TRAITS, maintenanceCostAt, simpleMaintenanceReserveAt } from './traits';
 
 const JOBS = Array.from({ length: 18 }, (_, i) => ({ id: `j${i}`, dailySalary: (i + 1) * 100 }));
 const salaries = (classId: string, seed = 'm') => recommendJobs(JOBS, classId, seededRng(seed)).map((j) => j.dailySalary);
@@ -72,9 +72,10 @@ describe('简洁模式自动保养', () => {
     });
 
     const expectedMonthKey = 1950 * 12 + 6;
+    const unitCost = maintenanceCostAt(1950, 6);
     expect(result.count).toBe(6);
-    expect(result.cost).toBe(6 * MAINTENANCE_COST);
-    expect(result.coins).toBe(500_000 - 6 * MAINTENANCE_COST);
+    expect(result.cost).toBe(6 * unitCost);
+    expect(result.coins).toBe(500_000 - 6 * unitCost);
     expect(result.playerTraits).toContain('vigorous');
     expect(result.family.spouse?.traits).toContain('vigorous');
 
@@ -152,7 +153,9 @@ describe('简洁模式自动保养', () => {
     const family = makeFamily([gen1A, gen1B]);
 
     // 仅够保养 3 人：应按世代顺序依次保养 gen1_a、gen1_b、gen2_a，跳过 gen3_a
-    const budget = SIMPLE_MAINTENANCE_RESERVE + 3 * MAINTENANCE_COST;
+    const unitCost = maintenanceCostAt(1940, 1);
+    const reserve = simpleMaintenanceReserveAt(1940, 1);
+    const budget = reserve + 3 * unitCost;
     const result = runSimpleAutoMaintenance({
       family,
       playerTraits: [...FERTILITY_TRAITS],
@@ -165,7 +168,7 @@ describe('简洁模式自动保养', () => {
     });
 
     expect(result.count).toBe(3);
-    expect(result.coins).toBe(SIMPLE_MAINTENANCE_RESERVE);
+    expect(result.coins).toBe(reserve);
     expect(result.gains.map((g) => g.key)).toEqual(['gen1_a', 'gen1_b', 'gen2_a']);
     expect(result.maintained.gen3_a).toBeUndefined();
   });
@@ -221,9 +224,10 @@ describe('简洁模式自动保养', () => {
       rng: () => 0.99,
     });
 
+    const unitCost = maintenanceCostAt(1940, 8);
     expect(result.count).toBe(1);
-    expect(result.cost).toBe(MAINTENANCE_COST);
-    expect(result.coins).toBe(200_000 - MAINTENANCE_COST);
+    expect(result.cost).toBe(unitCost);
+    expect(result.coins).toBe(200_000 - unitCost);
     expect(result.gains).toEqual([]);
     expect(result.maintained).toEqual({ gen3: 1940 * 12 + 8 });
     expect(result.family).toBe(family);

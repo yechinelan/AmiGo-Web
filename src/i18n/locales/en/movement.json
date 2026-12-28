@@ -59,17 +59,17 @@
       "summary": "The assassination of the Russian governor in Tinghe sparked mass anti-Russian strikes and boycotts before garrisons and police crushed the movement.",
       "options": {
         "march": { "label": "Join the March", "hint": "High risk · Gain reputation or risk injury / jail" },
-        "boycott": { "label": "Boycott Russian Goods (1,000 {{symbol}})", "hint": "Safe · Spend cash to build reputation" },
+        "boycott": { "label": "Boycott Russian Goods ({{amount}} {{symbol}})", "hint": "Safe · Spend cash to build reputation" },
         "watch": { "label": "Stay on the Sidelines", "hint": "Safe · Keep out of danger" },
-        "fund_society": { "label": "Covertly Fund Societies (20,000 {{symbol}})", "hint": "Safe · Earn secret society eligibility" }
+        "fund_society": { "label": "Covertly Fund Societies ({{amount}} {{symbol}})", "hint": "Safe · Earn secret society eligibility" }
       },
       "results": {
         "march_success": "You rallied crowds in the streets, winning citizens' admiration (Reputation +5).",
         "march_fail_injury": "Garrison cavalry broke the crowd and left you severely wounded (Health -20).",
         "march_fail_jail": "Police sealed off the street and locked you in prison for 3 months.",
-        "boycott_safe": "You switched away from Russian goods at an extra cost of 1,000 {{symbol}}, earning neighbors' respect (Reputation +2).",
+        "boycott_safe": "You switched away from Russian goods at an extra cost of {{cost}} {{symbol}}, earning neighbors' respect (Reputation +2).",
         "watch_safe": "You shuttered your doors and waited out the crackdown safely.",
-        "fund_society_safe": "You secretly funded anti-Russian societies with 20,000 {{symbol}} (Reputation +3) and earned a secret society invitation."
+        "fund_society_safe": "You secretly funded anti-Russian societies with {{cost}} {{symbol}} (Reputation +3) and earned a secret society invitation."
       }
     },
     "eagle_uprising_1880": {
@@ -79,15 +79,15 @@
       "summary": "The Divine Eagle Army rose in Ibashshou and besieged Tinghe Port, triggering a Russian intervention of roughly ten thousand soldiers.",
       "options": {
         "join_army": { "label": "Join the Divine Eagle Army", "hint": "Extreme risk · Possible Eagle Emblem heirloom, or severe injury and jail" },
-        "fund_uprising": { "label": "Fund the Uprising (50,000 {{symbol}})", "hint": "Risky · Gain reputation, risk asset seizure" },
+        "fund_uprising": { "label": "Fund the Uprising ({{amount}} {{symbol}})", "hint": "Risky · Gain reputation, risk asset seizure" },
         "flee": { "label": "Flee with Family", "hint": "Safe · Spend cash to keep everyone safe" },
         "watch": { "label": "Stay on the Sidelines", "hint": "Safe · Wait for the fighting to pass" }
       },
       "results": {
         "join_army_success": "You fought through the siege of Ibashshou and escaped with honor (Reputation +10), earning the Divine Eagle Army Emblem heirloom.",
         "join_army_fail_jail": "Russian forces crushed the uprising; you were badly wounded and captured (Health -40, imprisoned 12 months).",
-        "fund_uprising_success": "Your covert donation of 50,000 {{symbol}} reached the insurgents undetected (Reputation +5).",
-        "fund_uprising_fail_raid": "Your 50,000 {{symbol}} contribution brought Reputation +5, but leaked ledgers triggered a raid seizing an extra {{amount}} {{symbol}}.",
+        "fund_uprising_success": "Your covert donation of {{cost}} {{symbol}} reached the insurgents undetected (Reputation +5).",
+        "fund_uprising_fail_raid": "Your {{cost}} {{symbol}} contribution brought Reputation +5, but leaked ledgers triggered a raid seizing an extra {{amount}} {{symbol}}.",
         "flee_safe": "Taking your household away from the fighting cost {{amount}} {{symbol}}, keeping everyone unharmed.",
         "watch_safe": "You remained indoors until the gunfire faded and avoided the turmoil."
       }
@@ -114,14 +114,14 @@
       "summary": "Caronian auxiliary forces marched alongside Russian armies to the Eastern Front during World War I.",
       "options": {
         "enlist": { "label": "Enlist for {{months}} Months", "hint": "No work and monthly health loss; discharge brings pay, reputation, and medal chance" },
-        "exempt": { "label": "Buy Exemption (10,000 {{symbol}})", "hint": "Safe · Pay to avoid conscription" },
+        "exempt": { "label": "Buy Exemption ({{amount}} {{symbol}})", "hint": "Safe · Pay to avoid conscription" },
         "exempt_free": { "label": "Claim Noble Exemption", "hint": "Free exemption for nobles and royalty" },
         "evade": { "label": "Evade the Draft", "hint": "Avoid deployment · Leaves criminal record and hurts reputation" }
       },
       "results": {
         "enlist_safe": "You enlisted in the Caronian Auxiliary Army for {{months}} months of service and left civilian work behind.",
         "exempt_exempt_free": "You exercised noble privilege for a free military exemption and remained safely at home.",
-        "exempt_exempt_paid": "You paid 10,000 {{symbol}} to draft officials and secured exemption from frontline service.",
+        "exempt_exempt_paid": "You paid {{cost}} {{symbol}} to draft officials and secured exemption from frontline service.",
         "evade_safe": "You hid in the countryside to dodge the draft, leaving a 10-year draft-evasion record (Reputation -3)."
       }
     },

@@ -1,4 +1,5 @@
 import i18n from '../i18n';
+import { adjustForCpi } from './cpi';
 // 疾病（undefined.md 第 20 题）：每月按年龄段概率患病，患病期间每月额外扣健康，直到在医院治愈或自愈
 
 export type AgeGroup = 'child' | 'adult' | 'middle' | 'elder';
@@ -23,21 +24,29 @@ export interface DiseaseInfo {
 
 export const DISEASES: DiseaseInfo[] = [
   // 疫苗年份按历史：天花（琴纳牛痘，1796）、伤寒与霍乱（1896）、白喉（1913）、百日咳（1914）、肺结核（卡介苗，1921）、麻疹（1963）
-  { id: 'measles', name: '麻疹', group: 'child', monthlyDamage: 3, selfHealMonths: 2, cost: 1500, infectious: true, vaccineYear: 1963, vaccineCost: 800 },
-  { id: 'pertussis', name: '百日咳', group: 'child', monthlyDamage: 2, selfHealMonths: 3, cost: 1200, infectious: true, vaccineYear: 1914, vaccineCost: 600 },
-  { id: 'diphtheria', name: '白喉', group: 'child', monthlyDamage: 5, selfHealMonths: null, cost: 4000, infectious: true, vaccineYear: 1913, vaccineCost: 1000 },
-  { id: 'smallpox', name: '天花', group: 'child', monthlyDamage: 7, selfHealMonths: null, cost: 8000, infectious: true, vaccineYear: 1796, vaccineCost: 300 },
-  { id: 'typhoid', name: '伤寒', group: 'adult', monthlyDamage: 5, selfHealMonths: 3, cost: 4000, infectious: true, vaccineYear: 1896, vaccineCost: 1500 },
-  { id: 'malaria', name: '疟疾', group: 'adult', monthlyDamage: 3, selfHealMonths: 4, cost: 3000, infectious: true },
-  { id: 'cholera', name: '霍乱', group: 'adult', monthlyDamage: 9, selfHealMonths: null, cost: 6000, infectious: true, vaccineYear: 1896, vaccineCost: 2000 },
-  { id: 'tuberculosis', name: '肺结核', group: 'adult', monthlyDamage: 3, selfHealMonths: null, cost: 20000, infectious: true, vaccineYear: 1921, vaccineCost: 3000 },
-  { id: 'gout', name: '痛风', group: 'middle', monthlyDamage: 2, selfHealMonths: 4, cost: 5000 },
-  { id: 'pneumonia', name: '肺炎', group: 'middle', monthlyDamage: 6, selfHealMonths: null, cost: 8000 },
-  { id: 'heart', name: '心脏病', group: 'middle', monthlyDamage: 4, selfHealMonths: null, cost: 30000 },
-  { id: 'elder_pneumonia', name: '老年肺炎', group: 'elder', monthlyDamage: 8, selfHealMonths: null, cost: 12000 },
-  { id: 'stroke', name: '中风', group: 'elder', monthlyDamage: 10, selfHealMonths: null, cost: 50000 },
-  { id: 'heart_failure', name: '心力衰竭', group: 'elder', monthlyDamage: 6, selfHealMonths: null, cost: 40000 },
+  { id: 'measles', name: '麻疹', group: 'child', monthlyDamage: 3, selfHealMonths: 2, cost: 800, infectious: true, vaccineYear: 1963, vaccineCost: 450 },
+  { id: 'pertussis', name: '百日咳', group: 'child', monthlyDamage: 2, selfHealMonths: 3, cost: 700, infectious: true, vaccineYear: 1914, vaccineCost: 350 },
+  { id: 'diphtheria', name: '白喉', group: 'child', monthlyDamage: 5, selfHealMonths: null, cost: 2200, infectious: true, vaccineYear: 1913, vaccineCost: 600 },
+  { id: 'smallpox', name: '天花', group: 'child', monthlyDamage: 7, selfHealMonths: null, cost: 4500, infectious: true, vaccineYear: 1796, vaccineCost: 200 },
+  { id: 'typhoid', name: '伤寒', group: 'adult', monthlyDamage: 5, selfHealMonths: 3, cost: 2400, infectious: true, vaccineYear: 1896, vaccineCost: 900 },
+  { id: 'malaria', name: '疟疾', group: 'adult', monthlyDamage: 3, selfHealMonths: 4, cost: 1800, infectious: true },
+  { id: 'cholera', name: '霍乱', group: 'adult', monthlyDamage: 9, selfHealMonths: null, cost: 3500, infectious: true, vaccineYear: 1896, vaccineCost: 1200 },
+  { id: 'tuberculosis', name: '肺结核', group: 'adult', monthlyDamage: 3, selfHealMonths: null, cost: 12000, infectious: true, vaccineYear: 1921, vaccineCost: 1800 },
+  { id: 'gout', name: '痛风', group: 'middle', monthlyDamage: 2, selfHealMonths: 4, cost: 3000 },
+  { id: 'pneumonia', name: '肺炎', group: 'middle', monthlyDamage: 6, selfHealMonths: null, cost: 4800 },
+  { id: 'heart', name: '心脏病', group: 'middle', monthlyDamage: 4, selfHealMonths: null, cost: 18000 },
+  { id: 'elder_pneumonia', name: '老年肺炎', group: 'elder', monthlyDamage: 8, selfHealMonths: null, cost: 7200 },
+  { id: 'stroke', name: '中风', group: 'elder', monthlyDamage: 10, selfHealMonths: null, cost: 30000 },
+  { id: 'heart_failure', name: '心力衰竭', group: 'elder', monthlyDamage: 6, selfHealMonths: null, cost: 24000 },
 ];
+
+/** 按当月帝国物价指数折算疾病基准诊费 */
+export const diseaseCostAt = (disease: Pick<DiseaseInfo, 'cost'>, year = 1870, month = 1): number =>
+  adjustForCpi(disease.cost, year, month);
+
+/** 按当月帝国物价指数折算疫苗接种费用 */
+export const vaccineCostAt = (disease: Pick<DiseaseInfo, 'vaccineCost'>, year = 1870, month = 1): number =>
+  adjustForCpi(disease.vaccineCost ?? 0, year, month);
 
 /** 每月患病基础概率 */
 export const MONTHLY_DISEASE_CHANCE: Record<AgeGroup, number> = {

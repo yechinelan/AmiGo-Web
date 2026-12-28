@@ -3,8 +3,6 @@ import { ChevronLeft, Scale } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import {
-  COURT_FEE,
-  LAWYER_FEE,
   LAWYER_BONUS,
   APPEAL_LOSS_EXTRA_MONTHS,
   SUIT_EXPIRE_MONTHS,
@@ -14,6 +12,8 @@ import {
   buildVerdict,
   caseCost,
   courtCaseText,
+  courtFeeAt,
+  lawyerFeeAt,
   loadCases,
   loadHistory,
   pushHistory,
@@ -67,6 +67,8 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
     }, 2600);
   };
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
+  const currentCourtFee = courtFeeAt(gameYear, gameMonth);
+  const currentLawyerFee = lawyerFeeAt(gameYear, gameMonth);
 
   const hearCase = (c: CourtCase) => {
     if (!isRegistered) {
@@ -74,7 +76,7 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
       return;
     }
     const withLawyer = !!lawyer[c.id];
-    const cost = caseCost(withLawyer);
+    const cost = caseCost(withLawyer, gameYear, gameMonth);
     if (coins < cost) {
       showToast(t('toast.noMoney', { cost: money(cost) }));
       return;
@@ -161,7 +163,7 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
         <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-3 shadow-[0_3px_0_#000] space-y-1">
           <div className="text-white font-black text-sm">{t('noticeTitle')}</div>
           <p className="text-[10px] text-gray-400 font-bold">
-            {t('notice', { fee: money(COURT_FEE), lawyerFee: money(LAWYER_FEE), lawyerBonus: Math.round(LAWYER_BONUS * 100), extra: APPEAL_LOSS_EXTRA_MONTHS, expire: SUIT_EXPIRE_MONTHS })}
+            {t('notice', { fee: money(currentCourtFee), lawyerFee: money(currentLawyerFee), lawyerBonus: Math.round(LAWYER_BONUS * 100), extra: APPEAL_LOSS_EXTRA_MONTHS, expire: SUIT_EXPIRE_MONTHS })}
           </p>
         </div>
 
@@ -185,16 +187,16 @@ export const CourtModal: React.FC<CourtModalProps> = ({ onClose, coins, setCoins
                 </div>
                 <label className="flex items-center gap-1.5 text-[11px] font-bold text-gray-300 cursor-pointer select-none">
                   <input type="checkbox" checked={withLawyer} onChange={() => setLawyer((l) => ({ ...l, [c.id]: !l[c.id] }))} className="accent-amber-500" />
-                  {t('hireLawyer', { fee: money(LAWYER_FEE) })}
+                  {t('hireLawyer', { fee: money(currentLawyerFee) })}
                 </label>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-black text-amber-300">{t('chance', { pct: Math.round(chance * 100) })}</span>
                   <button
                     onClick={() => hearCase(c)}
-                    disabled={coins < caseCost(withLawyer)}
+                    disabled={coins < caseCost(withLawyer, gameYear, gameMonth)}
                     className="bg-gradient-to-b from-[#ffe56c] to-[#f5b822] text-black text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 whitespace-nowrap"
                   >
-                    {t('trial', { cost: money(caseCost(withLawyer)) })}
+                    {t('trial', { cost: money(caseCost(withLawyer, gameYear, gameMonth)) })}
                   </button>
                 </div>
               </div>

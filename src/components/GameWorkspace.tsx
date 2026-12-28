@@ -5,7 +5,7 @@ import { childJobText, classLabel, readChildJob } from '../lib/lineage';
 import { diseaseLabel } from '../lib/disease';
 import { getCurios, getHeirlooms } from '../lib/family';
 import { readLifeLog, resolveLifeLogText } from '../lib/lifeLog';
-import { MAINTENANCE_COST } from '../lib/traits';
+import { maintenanceCostAt } from '../lib/traits';
 import { JOB_POSITIONS, jobText, readCurrentJobId } from './JobModal';
 import { SimpleModeView } from './SimpleModeView';
 import { TopBar } from './TopBar';
@@ -121,7 +121,7 @@ export const GameWorkspace: React.FC = () => {
         advanceRemaining={simple.simpleRemaining}
         onAdvance={(n) => simple.setSimpleRemaining(n)}
         onStopAdvance={() => simple.setSimpleRemaining(0)}
-        maintenanceCost={MAINTENANCE_COST}
+        maintenanceCost={maintenanceCostAt(gameYear, gameMonth)}
         fertilityText={maintenance.fertilityText}
         onMaintenance={() => showToast(maintenance.handleMaintenance('self'))}
       />

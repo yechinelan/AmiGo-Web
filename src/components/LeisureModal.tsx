@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, Gamepad2 } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
@@ -17,6 +17,7 @@ import {
   compete,
   competeBlocked,
   contendersFor,
+  leisureCostAt,
   leisureText,
   loadFightingCock,
   loadLeisureRecord,
@@ -83,11 +84,27 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
   const [result, setResult] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [showHorseRacing, setShowHorseRacing] = useState(false);
+  const toastTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2500);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2500);
   };
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
+  const theaterCost = leisureCostAt(THEATER_COST, gameYear, gameMonth);
+  const cockPrice = leisureCostAt(FIGHTING_COCK_PRICE, gameYear, gameMonth);
   const amount = Math.floor(Number(betInput));
   const vehicles = loadVehicles();
   const stablePreview = syncVehiclesToStable(loadStableState(), vehicles, gameYear, gameMonth);
@@ -177,10 +194,10 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
     if (!isRegistered) {
       return showToast(t('toast.notRegistered'));
     }
-    if (coins < THEATER_COST) {
-      return showToast(t('toast.noMoney', { cost: money(THEATER_COST) }));
+    if (coins < theaterCost) {
+      return showToast(t('toast.noMoney', { cost: money(theaterCost) }));
     }
-    setCoins((prev) => prev - THEATER_COST);
+    setCoins((prev) => prev - theaterCost);
     setHealth((h) => Math.min(100, h + THEATER_HEALTH));
     const lt = leisureText(def);
     finish(def, t('result.theaterDone', { venue: lt.venue, health: THEATER_HEALTH, rep: markVisit(def.id) }), false);
@@ -220,14 +237,14 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
     if (jailed()) {
       return;
     }
-    const blocked = competeBlocked(def.id, ctx);
+    const blocked = competeBlocked(def.id, ctx, gameYear, gameMonth);
     if (blocked) {
       return showToast(blocked);
     }
     if (raided(def, 0)) {
       return;
     }
-    const r = compete(def.id, ctx);
+    const r = compete(def.id, ctx, Math.random, gameYear, gameMonth);
     if (r.won) {
       unlockAchievement('leisure_champion');
     }
@@ -257,9 +274,13 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
   };
 
   const buyCock = () => {
-    if (!isRegistered) return showToast(t('toast.notRegistered'));
-    if (coins < FIGHTING_COCK_PRICE) return showToast(t('toast.noMoney', { cost: money(FIGHTING_COCK_PRICE) }));
-    setCoins((prev) => prev - FIGHTING_COCK_PRICE);
+    if (!isRegistered) {
+      return showToast(t('toast.notRegistered'));
+    }
+    if (coins < cockPrice) {
+      return showToast(t('toast.noMoney', { cost: money(cockPrice) }));
+    }
+    setCoins((prev) => prev - cockPrice);
     setHasCock(true);
     saveFightingCock(true);
     showToast(t('toast.boughtCock'));
@@ -340,10 +361,12 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
           const visited = visitedThisMonth(record, def.id, gameYear, gameMonth);
           const [tasteKey, tasteColor] = TASTE_LABEL[def.taste];
           const tasteText = t(tasteKey);
-          const competeHint = def.id in COMPETE_HINT ? t(COMPETE_HINT[def.id as keyof typeof COMPETE_HINT], { fee: COMPETE_FEE[def.id]?.toLocaleString() }) : '';
+          const competeBaseFee = COMPETE_FEE[def.id];
+          const competeFee = competeBaseFee ? leisureCostAt(competeBaseFee, gameYear, gameMonth) : undefined;
+          const competeHint = def.id in COMPETE_HINT ? t(COMPETE_HINT[def.id as keyof typeof COMPETE_HINT], { fee: competeFee?.toLocaleString() }) : '';
           const contenders = def.id === 'theater' || def.id === 'horse_race' ? [] : contendersFor(def.id, gameYear, gameMonth);
           const canCompete = def.id !== 'theater' && def.id !== 'casino' && def.id !== 'horse_race';
-          const competeReason = canCompete ? competeBlocked(def.id, { isRegistered, age, health, coins, vehicles, hasCock }) : null;
+          const competeReason = canCompete ? competeBlocked(def.id, { isRegistered, age, health, coins, vehicles, hasCock }, gameYear, gameMonth) : null;
           return (
             <div key={def.id} className={`bg-[#21232e] border-2 border-black rounded-xl p-3 shadow-[0_2px_0_#000] space-y-2 ${visited && def.id !== 'horse_race' ? 'opacity-60' : ''}`}>
               <div>
@@ -380,7 +403,7 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
                 </div>
               ) : def.id === 'theater' ? (
                 <button onClick={() => watchTheater(def)} disabled={visited} className={btn}>
-                  {t('theater', { cost: money(THEATER_COST), health: THEATER_HEALTH })}
+                  {t('theater', { cost: money(theaterCost), health: THEATER_HEALTH })}
                 </button>
               ) : (
                 <div className="grid grid-cols-2 gap-1.5">
@@ -402,7 +425,7 @@ export const LeisureModal: React.FC<LeisureModalProps> = ({ onClose, coins, setC
                     </button>
                     {def.id === 'cockfight' && !hasCock && (
                       <button onClick={buyCock} className={grayBtn}>
-                        {t('buyCock', { cost: money(FIGHTING_COCK_PRICE) })}
+                        {t('buyCock', { cost: money(cockPrice) })}
                       </button>
                     )}
                   </div>

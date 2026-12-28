@@ -414,7 +414,7 @@ export const SimTab: React.FC<SimTabProps> = ({
 
   if (activeInst && activeDailyDef) {
     const Icon = EVENT_ICONS[activeDailyDef.icon] || Scroll;
-    const defText = simEventText(activeDailyDef);
+    const defText = simEventText(activeDailyDef, activeInst.year, activeInst.month);
     return (
       <div className="flex-1 overflow-y-auto bg-[#252632] flex flex-col p-2 sm:p-4 relative custom-scrollbar">
         <div
@@ -452,8 +452,8 @@ export const SimTab: React.FC<SimTabProps> = ({
 
           <div className="mt-4 sm:mt-8 flex flex-col gap-2 sm:gap-3">
             {activeDailyDef.options.map((opt, idx) => {
-              const blocked = optionBlocked(opt, coins);
-              const optText = simOptionText(activeDailyDef, idx);
+              const blocked = optionBlocked(opt, coins, activeInst.year, activeInst.month);
+              const optText = simOptionText(activeDailyDef, idx, activeInst.year, activeInst.month);
               return (
                 <button
                   key={idx}
@@ -463,7 +463,7 @@ export const SimTab: React.FC<SimTabProps> = ({
                     if (result) {
                       setLastResult({
                         title: defText.headline,
-                        result: { ...result, text: simResultText(activeDailyDef, idx, result) },
+                        result: { ...result, text: simResultText(activeDailyDef, idx, result, activeInst.year, activeInst.month) },
                       });
                     }
                     setActiveUid(null);
@@ -554,7 +554,7 @@ export const SimTab: React.FC<SimTabProps> = ({
               return null;
             }
             const isHistorical = Boolean(histDef);
-            const defText = histDef ? historicalEventText(histDef) : simEventText(dailyDef!);
+            const defText = histDef ? historicalEventText(histDef) : simEventText(dailyDef!, inst.year, inst.month);
             const Icon = EVENT_ICONS[(histDef ?? dailyDef)!.icon] || Scroll;
             const isTop = index === events.length - 1;
             const reverseIndex = events.length - 1 - index;

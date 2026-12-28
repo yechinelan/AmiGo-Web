@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, Lock } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import {
-  BRIBE_PER_MONTH,
   CRIMINAL_RECORD_YEARS,
   PRISON_HEALTH_LOSS,
   PRISON_AFFINITY_LOSS,
   JAIL_REPUTATION,
   barredJobCategoryLabel,
+  bribePerMonthAt,
   crimeLabel,
   PrisonState,
   CriminalRecord,
@@ -40,19 +40,38 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
   const [prison, setPrison] = useState<PrisonState | null>(loadPrison);
   const [record, setRecord] = useState<CriminalRecord | null>(loadCriminalRecord);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2500);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2500);
   };
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
+  const bribeUnit = bribePerMonthAt(gameYear, gameMonth);
   const recordActive = hasRecord(record, gameYear, gameMonth);
   const untilText = record ? t('date', { year: Math.floor((record.until - 1) / 12), month: ((record.until - 1) % 12) + 1 }) : '';
 
   /** 打点 months 个月；刑期打点完当即出狱 */
   const bribe = (months: number) => {
-    if (!prison || months <= 0) return;
-    const cost = months * BRIBE_PER_MONTH;
-    if (coins < cost) return showToast(t('toast.noMoney', { cost: money(cost) }));
+    if (!prison || months <= 0) {
+      return;
+    }
+    const cost = months * bribeUnit;
+    if (coins < cost) {
+      return showToast(t('toast.noMoney', { cost: money(cost) }));
+    }
     setCoins((prev) => prev - cost);
     const left = prison.monthsLeft - months;
     if (left <= 0) {
@@ -79,7 +98,7 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
     }
   };
 
-  const allMonths = prison ? bribeMonths(prison, Number.MAX_SAFE_INTEGER) : 0;
+  const allMonths = prison ? bribeMonths(prison, Number.MAX_SAFE_INTEGER, gameYear, gameMonth) : 0;
 
   return (
     <div className="absolute inset-0 bg-[#161822] flex flex-col z-50 animate-in slide-in-from-bottom-4 duration-200 overflow-hidden font-sans text-white">
@@ -118,21 +137,21 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
             <p className="text-[10px] text-gray-400 font-bold">
               {t('restrictions', { health: PRISON_HEALTH_LOSS, affinity: PRISON_AFFINITY_LOSS })}
             </p>
-            <div className="text-[11px] text-amber-300 font-black">{t('bribeRule', { cost: money(BRIBE_PER_MONTH) })}</div>
+            <div className="text-[11px] text-amber-300 font-black">{t('bribeRule', { cost: money(bribeUnit) })}</div>
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 onClick={() => bribe(1)}
-                disabled={coins < BRIBE_PER_MONTH}
+                disabled={coins < bribeUnit}
                 className="bg-[#2b2f42] hover:bg-[#363b53] text-gray-200 text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {t('reduceOne', { cost: money(BRIBE_PER_MONTH) })}
+                {t('reduceOne', { cost: money(bribeUnit) })}
               </button>
               <button
                 onClick={() => bribe(allMonths)}
-                disabled={coins < allMonths * BRIBE_PER_MONTH}
+                disabled={coins < allMonths * bribeUnit}
                 className="bg-gradient-to-b from-[#ffe56c] to-[#f5b822] text-black text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {t('releaseNow', { cost: money(allMonths * BRIBE_PER_MONTH) })}
+                {t('releaseNow', { cost: money(allMonths * bribeUnit) })}
               </button>
             </div>
           </div>

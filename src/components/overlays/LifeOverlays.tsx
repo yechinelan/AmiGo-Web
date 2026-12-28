@@ -65,6 +65,8 @@ export const LifeOverlay: React.FC<{ id: LifeOverlayId }> = ({ id }) => {
           setCoins={setCoins}
           health={health}
           setHealth={setHealth}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
           parentsPay={isRegistered && isMinor(currentAge) && familyClass.parentsPayMedical}
           disease={currentDisease}
           onCureDisease={() => {
