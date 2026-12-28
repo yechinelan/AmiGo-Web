@@ -10,6 +10,11 @@
       "desc": "已開立 {{count}} 家銀行帳戶存款",
       "info": "保本穩健利息"
     },
+    "gold": {
+      "name": "黃金儲藏",
+      "desc": "家族金庫存有 {{grams}} 克足金",
+      "info": "抗通膨 · 免換幣上限"
+    },
     "stocks": {
       "name": "股票持倉",
       "desc": "持有 {{count}} 檔股票持倉市值",
@@ -41,7 +46,7 @@
   "grossAssets": "總資產: ",
   "totalDebt": "總負債: ",
   "liquidityRatio": "流動性比率: ",
-  "distribution": "四大核心資產佔比分布",
+  "distribution": "五大核心資產佔比分布",
   "tapSegment": "點擊分段可檢視明細",
   "netAssets": "淨資產",
   "wan": "{{n}} 萬",
@@ -55,6 +60,10 @@
   "bankTag": "保本利息 · 存貸服務",
   "goBank": "前往銀行",
   "bankInterest": "固定年息計提",
+  "goldAsset": "實物黃金儲藏",
+  "goldTag": "避險硬通貨 · 跨時代保留",
+  "goGold": "黃金櫃台",
+  "goldHedge": "免紙幣換幣上限",
   "stockAsset": "證券股票持倉",
   "stockTag": "權益證券 · 交易市場",
   "goStock": "證券交易",
@@ -64,9 +73,10 @@
   "goHousing": "房產大廳",
   "housingManage": "住房租售管理",
   "breakdownTitle": "各品類資產透視與指標詳情",
-  "categoryCount": "4大資產大類",
+  "categoryCount": "5大資產大類",
   "sharePct": "佔比 {{pct}}%",
   "manageBank": "管理存款帳戶 →",
+  "manageGold": "管理黃金金庫 →",
   "manageStock": "證券買賣調倉 →",
   "manageHousing": "房產地契置業 →",
   "debtTitle": "負債與借貸帳單",

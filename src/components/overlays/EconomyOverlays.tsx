@@ -156,6 +156,8 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           coins={coins}
           bankDeposit={bankDeposit}
           bankLoan={bankLoan}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
           onOpenBank={() => swap('wealthChart', 'bank')}
           onOpenStock={() => swap('wealthChart', 'stock')}
           onOpenHousing={() => swap('wealthChart', 'housing')}

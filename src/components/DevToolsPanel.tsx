@@ -27,6 +27,7 @@ import { loadSlaveStatus } from '../lib/slavery';
 import { loadEducation, type MajorId } from '../lib/education';
 import { loadCompanies } from '../lib/company';
 import { loadFarms } from '../lib/farm';
+import { goldMarketValue, loadGoldHoldings } from '../lib/gold';
 import { loadOrg } from '../lib/org';
 import type { ClassId } from '../lib/lineage';
 import { CURRENCY } from '../data/seasons';
@@ -67,6 +68,8 @@ interface DevToolsPanelProps {
   onTriggerFarmEvent: (kind: 'locust' | 'requisition') => void;
   onJumpToSpringSowing: () => void;
   onClearFarms: () => void;
+  onGrantGold: (grams: number) => void;
+  onClearGold: () => void;
   onClearStage2State: () => void;
   onSetClassForTesting: (classId: ClassId) => void;
   /** 正在快进时剩余的月数（0 = 未在快进） */
@@ -155,6 +158,8 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   onTriggerFarmEvent,
   onJumpToSpringSowing,
   onClearFarms,
+  onGrantGold,
+  onClearGold,
   onClearStage2State,
   onSetClassForTesting,
   fastForwardRemaining,
@@ -251,6 +256,8 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   const eduState = loadEducation();
   const ownedCompaniesCount = loadCompanies().length;
   const ownedFarmsCount = loadFarms().length;
+  const goldHoldings = loadGoldHoldings();
+  const goldValueNow = goldMarketValue(goldHoldings, gameYear, gameMonth);
   const orgIdNow = loadOrg().orgId;
 
   return (
@@ -760,6 +767,47 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
               >
                 清空全部农场与土改档案
               </button>
+            </div>
+
+            <div className={section}>
+              <div className="flex items-center justify-between text-[10px] font-bold text-gray-300">
+                <span>实物黄金调试</span>
+                <span className="font-mono text-amber-300">
+                  {goldHoldings.grams.toLocaleString()}g（≈ {goldValueNow.toLocaleString()} {CURRENCY.symbol}）
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => {
+                    onGrantGold(100);
+                    bumpRefresh();
+                  }}
+                  className={btn}
+                >
+                  金条 +100g
+                </button>
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => {
+                    onGrantGold(1000);
+                    bumpRefresh();
+                  }}
+                  className={btn}
+                >
+                  金砖 +1kg
+                </button>
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => {
+                    onClearGold();
+                    bumpRefresh();
+                  }}
+                  className={btn}
+                >
+                  清空黄金
+                </button>
+              </div>
             </div>
           </>
         )}

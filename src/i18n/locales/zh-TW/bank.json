@@ -20,7 +20,7 @@
     "liquidated": "1920 年帝國覆亡後該俄資銀行已停業清算，無法辦理存取或借貸業務"
   },
   "title": "銀行",
-  "totalAssets": "全域銀行資產 (儲蓄總額 + 現金)",
+  "totalAssets": "全域銀行資產 (儲蓄 + 現金 + 黃金)",
   "openedCount": "已開立 {{opened}} / {{total}} 家銀行",
   "overview": "📊 個人資產全景",
   "cash": "身上現金",
@@ -144,5 +144,56 @@
     "loanInterestCap": "貸款利息（{{amount}} {{symbol}} 無力支付，計入本金）",
     "refund": "理財基金停辦，申購本金退回存款",
     "liquidated": "俄資銀行停業清算"
+  },
+  "gold": {
+    "title": "黃金儲藏櫃台",
+    "summaryLabel": "黃金儲藏",
+    "bannerTitle": "帝國黃金儲藏櫃台",
+    "bannerDesc": "購藏實物足金對沖通膨，跨時代換幣免受單戶紙幣上限截斷，代際傳承完整保留。",
+    "enterVault": "進入金庫",
+    "bannerQuote": "買入 {{buy}} / 回收 {{sell}} {{symbol}}/g",
+    "bannerHolding": "已藏 {{grams}}g · 估值 {{value}} {{symbol}}",
+    "vaultHeader": "家族實物黃金儲藏",
+    "gramUnit": "克足金",
+    "marketValueLabel": "按當期銀行回收價估值：{{value}} {{symbol}}",
+    "backHall": "返回大廳",
+    "avgCost": "持倉均價",
+    "unrealizedPnl": "帳面盈虧",
+    "quoteTitle": "當期黃金掛牌行情",
+    "crisisPremiumBadge": "避險溢價 +{{pct}}%",
+    "spotPrice": "現貨基準",
+    "buyPrice": "買入價 (+{{pct}}%)",
+    "sellPrice": "回收價 (-{{pct}}%)",
+    "hedgeRule": "避險規則：實物黃金不計利息，買賣存在雙向鑄造與回收點差；1920.02 與 1992.06 換幣時按原克重完整保留，不受單戶紙幣換幣上限約束。",
+    "policy": {
+      "nep_limited": "目前處於新經濟政策視窗，國營金庫限時開放實物黃金買賣兌現。",
+      "sell_only_state": "目前時期禁止私人向銀行購入黃金；已藏黃金可繼續深藏跨代保值，或按回收價售予國家金庫變現。"
+    },
+    "quickBuyTitle": "標準規格快捷購藏：",
+    "presets": {
+      "coin_10g": "帝國金幣 (10g)",
+      "bar_100g": "標準金條 (100g)",
+      "ingot_1kg": "皇家大金磚 (1kg)"
+    },
+    "customGramsLabel": "自訂交易克重（克）：",
+    "maxCanBuy": "現金最多可買 {{grams}}g",
+    "gramsPlaceholder": "輸入整數克重",
+    "fillMaxBuy": "最大可買",
+    "fillAllOwned": "全部克重",
+    "buyBtn": "購入足金",
+    "sellBtn": "變現足金",
+    "sellAllBtn": "一鍵全部變現（{{grams}}g → {{amount}} {{symbol}}）",
+    "historyTitle": "黃金買賣明細",
+    "historyEmpty": "暫無黃金交易記錄",
+    "txBuy": "購入足金 {{grams}}g（{{unitPrice}} {{symbol}}/g）",
+    "txSell": "變現足金 {{grams}}g（{{unitPrice}} {{symbol}}/g）",
+    "toast": {
+      "buySuspended": "目前時代櫃台暫停私人購金，僅支援將存量黃金變現",
+      "cashShort": "身上現金不足以購入該克重黃金！",
+      "goldShort": "家族金庫黃金克重不足！",
+      "invalidGrams": "請輸入有效的正整數克重",
+      "bought": "成功購藏 {{grams}}g 實物黃金，支出 {{amount}} {{symbol}}！",
+      "sold": "成功變現 {{grams}}g 實物黃金，回籠 {{amount}} {{symbol}}！"
+    }
   }
 }

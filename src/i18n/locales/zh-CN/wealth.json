@@ -10,6 +10,11 @@
       "desc": "已开立 {{count}} 家银行账户存款",
       "info": "保本稳健利息"
     },
+    "gold": {
+      "name": "黄金储藏",
+      "desc": "家族金库存有 {{grams}} 克足金",
+      "info": "抗通胀 · 免换币上限"
+    },
     "stocks": {
       "name": "股票持仓",
       "desc": "持有 {{count}} 只股票持仓市值",
@@ -41,7 +46,7 @@
   "grossAssets": "总资产: ",
   "totalDebt": "总负债: ",
   "liquidityRatio": "流动性比率: ",
-  "distribution": "四大核心资产占比分布",
+  "distribution": "五大核心资产占比分布",
   "tapSegment": "点击分段可查看明细",
   "netAssets": "净资产",
   "wan": "{{n}} 万",
@@ -55,6 +60,10 @@
   "bankTag": "保本利息 · 存贷服务",
   "goBank": "前往银行",
   "bankInterest": "固定年息计提",
+  "goldAsset": "实物黄金储藏",
+  "goldTag": "避险硬通货 · 跨时代保留",
+  "goGold": "黄金柜台",
+  "goldHedge": "免纸币换币上限",
   "stockAsset": "证券股票持仓",
   "stockTag": "权益证券 · 交易市场",
   "goStock": "证券交易",
@@ -64,9 +73,10 @@
   "goHousing": "房产大厅",
   "housingManage": "住房租售管理",
   "breakdownTitle": "各品类资产透视与指标详情",
-  "categoryCount": "4大资产大类",
+  "categoryCount": "5大资产大类",
   "sharePct": "占比 {{pct}}%",
   "manageBank": "管理存款账户 →",
+  "manageGold": "管理黄金金库 →",
   "manageStock": "证券买卖调仓 →",
   "manageHousing": "房产地契置业 →",
   "debtTitle": "负债与借贷账单",

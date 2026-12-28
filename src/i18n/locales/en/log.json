@@ -1046,6 +1046,14 @@
     "royalRevEnding": {
       "title": "Revolutionary Finale: {{endingLabel}}",
       "desc": "Upon the founding of the Soviet in February 1920, your renunciation and {{merit}} revolutionary merit earned highest honors (+{{rep}} bonus Reputation)."
+    },
+    "goldBought": {
+      "title": "Purchased {{grams}}g Gold Bullion",
+      "desc": "Bought {{grams}}g of fine gold at {{unitPrice}} {{symbol}}/g for {{amount}} {{symbol}}."
+    },
+    "goldSold": {
+      "title": "Sold {{grams}}g Gold Bullion",
+      "desc": "Sold {{grams}}g of fine gold at {{unitPrice}} {{symbol}}/g, receiving {{amount}} {{symbol}}."
     }
   }
 }

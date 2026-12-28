@@ -145,19 +145,21 @@ $$W_t = W_{\text{base}}(y) \cdot g_{\text{grade}} \cdot \alpha_{\text{sector}} \
 
 ## 九、代码架构衔接与 S1 迁移方案
 
-### 1. 赛季隔离与模块复用
+### 1. 连续存档、方案 B 榜单分期与模块复用
 
-- **赛季登记**：在 [seasons.ts](src/data/seasons.ts) 末尾新增 `S2` 定义（`currency: 'soviet_ruble'`、`endGameYear: 1991`、`endGameMonth: 5`），全部 S2 专属机制以 `currentSeason().id === 'S2'` 或 `isSovietSeason` 开关隔离，避免改动 S1 规则与既有测试。
+- **连续存档与按年月动态分派**：开放 `S2` 赛季后不强制删档重开，老玩家既有存档、家族谱系与成就墙完整延续。时代策略与流通货币由 [seasons.ts](src/data/seasons.ts) 的 `eraForDate(year, month)`、`currencyForDate(year, month)` 以及 [eraProfile.ts](src/lib/eraProfile.ts) 的 `eraProfileForDate(year, month)` 按当前存档游戏年月动态分派，实现同一份存档跨越 `1920.02` 与 `1991.06` 的无缝衔接。
+- **方案 B 榜单分期（成就永久保留）**：已在 [season.ts](src/lib/season.ts) 与 [achievements.ts](src/lib/achievements.ts) 中实装。切换赛季时保留 `amigo_achievements`、`amigo_credits_seen` 与 `amigo_gifts_given`（同时为上一赛季留存归档快照），仅重置本赛季推演积分、偷懒标记与测试码标记；`S2` 及后续赛季排行榜仅统计该赛季新增开放的成就（`seasonTrackedAchievements()` 筛选 `minSeason === seasonId`），避免老玩家旧赛季成就时间戳阻断新赛季速通榜。
 - **直接复用现有模块**：继续复用 [monthTick.ts](src/lib/monthTick.ts) 月度结算管线、[education.ts](src/lib/education.ts) 学历成长、[prison.ts](src/lib/prison.ts) 与 [court.ts](src/lib/court.ts) 司法惩戒、[historicalEvents.ts](src/lib/historicalEvents.ts) 时间线归档，以及 [saveSchema.ts](src/lib/saveSchema.ts) 白名单云存档校验。
 - **规划新增模块**：
   - `src/lib/sovietEconomy.ts`：管理 1–6 级工资计算、月度票证池、`blat` 关系值、双轨物价、分房队列积分、政治成分档案与三次币改函数。
   - `src/components/RationMarketModal.tsx`：官价配给商店、黑市渠道与 `blat` 疏通交互界面。
   - 持久化存档键：`amigo_soviet_economy`（符合 `amigo_` 白名单前缀，重置人生自动清理；传承时保留政治档案代际计数、住房分配资格与公债，重置个人 `blat` 与当月票证）。
 
-### 2. S1 向 S2 跨赛季资产迁移规则（待定参数基准）
+### 2. S1 向 S2 跨赛季资产迁移规则（含实物黄金避险豁免）
 
-当玩家从完成 `1920.01` 的 S1 存档迁入 S2 时，建议按以下规则执行一次性结算：
+当玩家从完成 `1920.01` 的 S1 存档迁入 S2 时，由 [eraProfile.ts](src/lib/eraProfile.ts) 中的 `convertTransitionAssets()` 执行一次性结算：
 
-1. **流动现金与存余本国银行存款**：按初期币制统一折算率 `10:1` 换算为苏维埃新卢布，并对单户带入现金设置上限（超出部分转为无息国家建设公债），消除 S1 巨额资产直接破坏 S2 开局节奏。
-2. **房产与企业**：保留一套自住住宅，其余住宅与大型企业按 S1 `1920.02` 规则国有化并记录补偿，避免 S2 开局出现私房收租。
-3. **文化与家族延续**：家族族谱、在世后代、学历、传家宝藏品（标注为「家族文化收藏」）与 `renouncedTitle` 档案完整延续至 S2。
+1. **流动现金与存余本国银行存款**：按初期币制统一折算率 `10:1` 换算为苏维埃新卢布，并对单户直接到账现金设置 `50,000 ₽` 上限（超出部分转为无息国家建设公债），消除 S1 巨额纸币直接破坏 S2 开局节奏。
+2. **实物黄金储备（规避纸币上限）**：已在 [gold.ts](src/lib/gold.ts) 中实装。玩家在 S1 帝国时期于银行黄金储藏柜台购入的实物足金（`amigo_gold_holdings`）免受单户 `50,000 ₽` 纸币上限约束，按原克重完整跨时代保留（1920.02 初期基准折算 `25 ₽/g`），并可规避 `1947 / 1961 / 1991` 三次纸币贬值清洗。在 S2 阶段，除 `1921.03–1928.12` 新经济政策窗口限时开放买卖外，其余计划经济年份禁止私人向银行购金，仅允许按国家回收价售予国库变现，或继续深藏跨代带入 S3 联邦时代。
+3. **房产与企业**：保留一套自住住宅，其余住宅与大型企业按 S1 `1920.02` 规则国有化并记录补偿，避免 S2 开局出现私房收租。
+4. **文化与家族延续**：家族族谱、在世后代、学历、传家宝藏品（标注为「家族文化收藏」）与 `renouncedTitle` 档案完整延续至 S2。

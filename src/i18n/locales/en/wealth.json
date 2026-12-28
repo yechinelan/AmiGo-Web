@@ -10,6 +10,11 @@
       "desc": "Deposits across {{count}} bank accounts",
       "info": "Steady Principal & Interest"
     },
+    "gold": {
+      "name": "Gold Bullion",
+      "desc": "{{grams}}g fine gold held in vault",
+      "info": "Inflation & Reform Hedge"
+    },
     "stocks": {
       "name": "Stock Holdings",
       "desc": "Market value of {{count}} equities",
@@ -41,7 +46,7 @@
   "grossAssets": "Gross Assets: ",
   "totalDebt": "Total Debt: ",
   "liquidityRatio": "Liquidity Ratio: ",
-  "distribution": "Four-Pillar Asset Allocation",
+  "distribution": "Five-Pillar Asset Allocation",
   "tapSegment": "Tap a segment for details",
   "netAssets": "Net Worth",
   "wan": "{{n}}×10k",
@@ -55,6 +60,10 @@
   "bankTag": "Safe Interest · Credit",
   "goBank": "Go to Bank",
   "bankInterest": "Fixed annual interest",
+  "goldAsset": "Physical Gold Bullion",
+  "goldTag": "Hard Asset · Cross-Era Store",
+  "goGold": "Gold Desk",
+  "goldHedge": "Exempt from currency caps",
   "stockAsset": "Equity Portfolio",
   "stockTag": "Securities · Exchange",
   "goStock": "Trade Stocks",
@@ -64,9 +73,10 @@
   "goHousing": "Real Estate",
   "housingManage": "Buy, sell & lease",
   "breakdownTitle": "Asset Class Metrics & Details",
-  "categoryCount": "4 Asset Classes",
+  "categoryCount": "5 Asset Classes",
   "sharePct": "{{pct}}% share",
   "manageBank": "Manage Deposits →",
+  "manageGold": "Manage Gold Vault →",
   "manageStock": "Rebalance Stocks →",
   "manageHousing": "Manage Real Estate →",
   "debtTitle": "Liabilities & Loans",

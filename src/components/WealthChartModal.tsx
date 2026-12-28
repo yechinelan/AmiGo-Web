@@ -25,12 +25,13 @@ import {
 } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
-import { CURRENCY } from '../data/seasons';
+import { currencyForDate } from '../data/seasons';
+import { goldMarketValue, loadGoldHoldings } from '../lib/gold';
 import { useTranslation } from 'react-i18next';
 
 export interface AssetBreakdown {
   name: string;
-  key: 'cash' | 'savings' | 'stocks' | 'housing';
+  key: 'cash' | 'savings' | 'gold' | 'stocks' | 'housing';
   value: number;
   color: string;
   percentage: number;
@@ -44,6 +45,8 @@ export interface WealthChartModalProps {
   coins: number;
   bankDeposit: number;
   bankLoan?: number;
+  gameYear?: number;
+  gameMonth?: number;
   onOpenBank?: () => void;
   onOpenStock?: () => void;
   onOpenHousing?: () => void;
@@ -52,6 +55,7 @@ export interface WealthChartModalProps {
 const COLORS = {
   cash: '#f59e0b',    // 琥珀金 / 现金
   savings: '#3b82f6', // 银行蓝 / 储蓄
+  gold: '#eab308',    // 足金黄 / 黄金储藏
   stocks: '#10b981',  // 股市绿 / 证券
   housing: '#d97706', // 琥珀棕 / 不动产
   debt: '#ef4444',    // 债务红
@@ -62,11 +66,15 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
   coins,
   bankDeposit,
   bankLoan = 0,
+  gameYear = 1870,
+  gameMonth = 1,
   onOpenBank,
   onOpenStock,
   onOpenHousing,
 }) => {
   const { t } = useTranslation('wealth');
+  const activeCurrency = currencyForDate(gameYear, gameMonth);
+  const symbol = activeCurrency.symbol;
   const [activeTab, setActiveTab] = useState<'overview' | 'breakdown' | 'cashflow' | 'analysis'>('overview');
   const [selectedAssetKey, setSelectedAssetKey] = useState<string | null>(null);
 
@@ -151,8 +159,12 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
     }
   } catch (e) {}
 
+  // 4.5 获取实物黄金持仓估值
+  const goldHoldings = loadGoldHoldings();
+  const goldMarketVal = goldMarketValue(goldHoldings, gameYear, gameMonth);
+
   // 5. 计算净资产总额与各项占比
-  const grossAssets = coins + totalDeposit + stockMarketValue + housingMarketValue;
+  const grossAssets = coins + totalDeposit + goldMarketVal + stockMarketValue + housingMarketValue;
   const totalNetWorth = Math.max(0, grossAssets - totalLoan);
   const totalWealthForPct = Math.max(1, grossAssets);
 
@@ -178,6 +190,16 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
       secondaryInfo: t('assets.savings.info'),
     },
     {
+      name: t('assets.gold.name'),
+      key: 'gold',
+      value: goldMarketVal,
+      color: COLORS.gold,
+      percentage: Number(((goldMarketVal / totalWealthForPct) * 100).toFixed(1)),
+      icon: ShieldCheck,
+      desc: t('assets.gold.desc', { grams: goldHoldings.grams.toLocaleString() }),
+      secondaryInfo: t('assets.gold.info'),
+    },
+    {
       name: t('assets.stocks.name'),
       key: 'stocks',
       value: stockMarketValue,
@@ -185,7 +207,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
       percentage: Number(((stockMarketValue / totalWealthForPct) * 100).toFixed(1)),
       icon: TrendingUp,
       desc: t('assets.stocks.desc', { count: holdingStockCount }),
-      secondaryInfo: t(stockProfitLoss >= 0 ? 'assets.stocks.profit' : 'assets.stocks.loss', { amount: stockProfitLoss.toFixed(0), symbol: CURRENCY.symbol }),
+      secondaryInfo: t(stockProfitLoss >= 0 ? 'assets.stocks.profit' : 'assets.stocks.loss', { amount: stockProfitLoss.toFixed(0), symbol }),
     },
     {
       name: t('assets.housing.name'),
@@ -195,9 +217,14 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
       percentage: Number(((housingMarketValue / totalWealthForPct) * 100).toFixed(1)),
       icon: Home,
       desc: t('assets.housing.desc', { count: propertyCount }),
-      secondaryInfo: rentedOutCount > 0 ? t('assets.housing.rented', { count: rentedOutCount, income: monthlyRentalIncome, symbol: CURRENCY.symbol }) : t('assets.housing.notRented'),
+      secondaryInfo: rentedOutCount > 0 ? t('assets.housing.rented', { count: rentedOutCount, income: monthlyRentalIncome, symbol }) : t('assets.housing.notRented'),
     },
   ];
+  const cashItem = rawData[0];
+  const savingsItem = rawData[1];
+  const goldItem = rawData[2];
+  const stocksItem = rawData[3];
+  const housingItem = rawData[4];
 
   // 准备饼图数据（过滤0值或保持结构）
   const chartData = rawData.map((d) => ({
@@ -243,7 +270,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
             <span>{data.name}</span>
           </div>
           <div className="text-amber-300 font-mono font-black text-sm">
-            {data.value.toLocaleString()} {CURRENCY.symbol}
+            {data.value.toLocaleString()} {symbol}
           </div>
           <div className="text-gray-400 text-[11px] font-bold">
             {t('share')}<span className="text-white">{pct}%</span>
@@ -275,8 +302,8 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
         </div>
 
         <div className="flex items-center bg-[#151722] rounded-full px-2.5 py-1 border border-black text-xs font-mono font-black z-10 shadow-[0_2px_0_#000]">
-          <CurrencyIcon size={14} className="text-yellow-400 mr-1" />
-          <span className="text-amber-300">{coins.toLocaleString()} {CURRENCY.symbol}</span>
+          <CurrencyIcon currency={activeCurrency} size={14} className="text-yellow-400 mr-1" />
+          <span className="text-amber-300">{coins.toLocaleString()} {symbol}</span>
         </div>
       </div>
 
@@ -322,12 +349,12 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
             </div>
             <div className="text-2xl sm:text-3xl font-black font-mono text-amber-300 drop-shadow-md flex items-baseline gap-1.5">
               <span>{totalNetWorth.toLocaleString()}</span>
-              <span className="text-sm font-bold text-amber-400/80">{CURRENCY.symbol}</span>
+              <span className="text-sm font-bold text-amber-400/80">{symbol}</span>
             </div>
             <div className="text-[11px] text-gray-400 font-bold flex items-center gap-3">
-              <span>{t('grossAssets')}<strong className="text-white font-mono">{grossAssets.toLocaleString()} {CURRENCY.symbol}</strong></span>
+              <span>{t('grossAssets')}<strong className="text-white font-mono">{grossAssets.toLocaleString()} {symbol}</strong></span>
               {totalLoan > 0 && (
-                <span>{t('totalDebt')}<strong className="text-red-400 font-mono">-{totalLoan.toLocaleString()} {CURRENCY.symbol}</strong></span>
+                <span>{t('totalDebt')}<strong className="text-red-400 font-mono">-{totalLoan.toLocaleString()} {symbol}</strong></span>
               )}
             </div>
           </div>
@@ -397,16 +424,16 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                   </span>
                   <span className="text-sm font-black font-mono text-amber-300">
                     {selectedAssetKey
-                      ? (rawData.find(r => r.key === selectedAssetKey)?.value || 0).toLocaleString() + ` ${CURRENCY.symbol}`
+                      ? (rawData.find(r => r.key === selectedAssetKey)?.value || 0).toLocaleString() + ` ${symbol}`
                       : totalNetWorth >= 1000000
                         ? t('wan', { n: (totalNetWorth / 10000).toFixed(1) })
-                        : totalNetWorth.toLocaleString() + ` ${CURRENCY.symbol}`}
+                        : totalNetWorth.toLocaleString() + ` ${symbol}`}
                   </span>
                 </div>
               </div>
 
               {/* Grid Legend */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full pt-3 border-t border-black/60">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full pt-3 border-t border-black/60">
                 {rawData.map((item) => {
                   const isSelected = selectedAssetKey === item.key;
                   return (
@@ -461,7 +488,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                         <div className="flex items-center gap-1.5">
                           <span className="text-white font-black text-xs">{t('cashAsset')}</span>
                           <span className="text-[10px] bg-amber-400/20 text-amber-300 font-mono font-bold px-1.5 py-0.2 rounded border border-amber-400/30">
-                            {rawData[0].percentage}%
+                            {cashItem.percentage}%
                           </span>
                         </div>
                         <span className="text-[10px] text-gray-400 font-bold">{t('cashTag')}</span>
@@ -471,9 +498,9 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
 
                   <div>
                     <div className="text-xl font-black font-mono text-amber-300">
-                      {coins.toLocaleString()} <span className="text-xs text-amber-400/80">{CURRENCY.symbol}</span>
+                      {coins.toLocaleString()} <span className="text-xs text-amber-400/80">{symbol}</span>
                     </div>
-                    <div className="text-[11px] text-gray-400 mt-0.5">{rawData[0].desc}</div>
+                    <div className="text-[11px] text-gray-400 mt-0.5">{cashItem.desc}</div>
                   </div>
 
                   {/* Allocation Bar */}
@@ -481,12 +508,12 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                     <div className="w-full bg-[#181a24] h-1.5 rounded-full overflow-hidden border border-black/60">
                       <div
                         className="h-full rounded-full bg-amber-400 transition-all duration-500"
-                        style={{ width: `${Math.min(100, rawData[0].percentage)}%` }}
+                        style={{ width: `${Math.min(100, cashItem.percentage)}%` }}
                       />
                     </div>
                     <div className="flex justify-between items-center text-[10px] text-gray-400">
                       <span>{t('cashUse')}</span>
-                      <span className="font-mono text-amber-300 font-bold">{rawData[0].secondaryInfo}</span>
+                      <span className="font-mono text-amber-300 font-bold">{cashItem.secondaryInfo}</span>
                     </div>
                   </div>
                 </div>
@@ -508,7 +535,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                         <div className="flex items-center gap-1.5">
                           <span className="text-white font-black text-xs">{t('bankAsset')}</span>
                           <span className="text-[10px] bg-blue-500/20 text-blue-300 font-mono font-bold px-1.5 py-0.2 rounded border border-blue-500/30">
-                            {rawData[1].percentage}%
+                            {savingsItem.percentage}%
                           </span>
                         </div>
                         <span className="text-[10px] text-blue-300/80 font-bold">{t('bankTag')}</span>
@@ -522,9 +549,9 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
 
                   <div>
                     <div className="text-xl font-black font-mono text-blue-300">
-                      {totalDeposit.toLocaleString()} <span className="text-xs text-blue-400/80">{CURRENCY.symbol}</span>
+                      {totalDeposit.toLocaleString()} <span className="text-xs text-blue-400/80">{symbol}</span>
                     </div>
-                    <div className="text-[11px] text-gray-400 mt-0.5">{rawData[1].desc}</div>
+                    <div className="text-[11px] text-gray-400 mt-0.5">{savingsItem.desc}</div>
                   </div>
 
                   {/* Allocation Bar */}
@@ -532,12 +559,62 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                     <div className="w-full bg-[#181a24] h-1.5 rounded-full overflow-hidden border border-black/60">
                       <div
                         className="h-full rounded-full bg-blue-400 transition-all duration-500"
-                        style={{ width: `${Math.min(100, rawData[1].percentage)}%` }}
+                        style={{ width: `${Math.min(100, savingsItem.percentage)}%` }}
                       />
                     </div>
                     <div className="flex justify-between items-center text-[10px] text-gray-400">
                       <span>{t('bankInterest')}</span>
-                      <span className="font-mono text-blue-300 font-bold">{rawData[1].secondaryInfo}</span>
+                      <span className="font-mono text-blue-300 font-bold">{savingsItem.secondaryInfo}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2.5 Physical Gold Bullion Card */}
+                <div
+                  onClick={() => {
+                    onClose();
+                    if (onOpenBank) onOpenBank();
+                  }}
+                  className="bg-[#222432] hover:bg-[#272a3b] border-2 border-black rounded-2xl p-3.5 shadow-[0_4px_0_#000] relative overflow-hidden flex flex-col justify-between space-y-3 cursor-pointer group transition-all active:translate-y-0.5 hover:border-yellow-400/60"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-yellow-500/20 border-2 border-yellow-500/60 flex items-center justify-center text-yellow-400 shadow-inner group-hover:scale-105 transition-transform">
+                        <ShieldCheck size={18} />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-white font-black text-xs">{t('goldAsset')}</span>
+                          <span className="text-[10px] bg-yellow-500/20 text-yellow-300 font-mono font-bold px-1.5 py-0.2 rounded border border-yellow-500/30">
+                            {goldItem.percentage}%
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-yellow-300/80 font-bold">{t('goldTag')}</span>
+                      </div>
+                    </div>
+                    <span className="text-[10px] bg-yellow-500/20 text-yellow-300 font-bold px-2 py-0.5 rounded-full border border-yellow-500/40 flex items-center gap-1 group-hover:bg-yellow-400 group-hover:text-black transition-all">
+                      <span>{t('goGold')}</span>
+                      <ArrowRight size={10} />
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="text-xl font-black font-mono text-yellow-300">
+                      {goldMarketVal.toLocaleString()} <span className="text-xs text-yellow-400/80">{symbol}</span>
+                    </div>
+                    <div className="text-[11px] text-gray-400 mt-0.5">{goldItem.desc}</div>
+                  </div>
+
+                  <div className="space-y-1 pt-1 border-t border-black/40">
+                    <div className="w-full bg-[#181a24] h-1.5 rounded-full overflow-hidden border border-black/60">
+                      <div
+                        className="h-full rounded-full bg-yellow-400 transition-all duration-500"
+                        style={{ width: `${Math.min(100, goldItem.percentage)}%` }}
+                      />
+                    </div>
+                    <div className="flex justify-between items-center text-[10px] text-gray-400">
+                      <span>{t('goldHedge')}</span>
+                      <span className="font-mono text-yellow-300 font-bold">{goldItem.secondaryInfo}</span>
                     </div>
                   </div>
                 </div>
@@ -559,7 +636,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                         <div className="flex items-center gap-1.5">
                           <span className="text-white font-black text-xs">{t('stockAsset')}</span>
                           <span className="text-[10px] bg-emerald-500/20 text-emerald-300 font-mono font-bold px-1.5 py-0.2 rounded border border-emerald-500/30">
-                            {rawData[2].percentage}%
+                            {stocksItem.percentage}%
                           </span>
                         </div>
                         <span className="text-[10px] text-emerald-300/80 font-bold">{t('stockTag')}</span>
@@ -573,9 +650,9 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
 
                   <div>
                     <div className="text-xl font-black font-mono text-emerald-300">
-                      {stockMarketValue.toLocaleString()} <span className="text-xs text-emerald-400/80">{CURRENCY.symbol}</span>
+                      {stockMarketValue.toLocaleString()} <span className="text-xs text-emerald-400/80">{symbol}</span>
                     </div>
-                    <div className="text-[11px] text-gray-400 mt-0.5">{rawData[2].desc}</div>
+                    <div className="text-[11px] text-gray-400 mt-0.5">{stocksItem.desc}</div>
                   </div>
 
                   {/* Allocation Bar */}
@@ -583,13 +660,13 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                     <div className="w-full bg-[#181a24] h-1.5 rounded-full overflow-hidden border border-black/60">
                       <div
                         className="h-full rounded-full bg-emerald-400 transition-all duration-500"
-                        style={{ width: `${Math.min(100, rawData[2].percentage)}%` }}
+                        style={{ width: `${Math.min(100, stocksItem.percentage)}%` }}
                       />
                     </div>
                     <div className="flex justify-between items-center text-[10px] text-gray-400">
                       <span>{t('stockMarket')}</span>
                       <span className={`font-mono font-bold ${stockProfitLoss >= 0 ? 'text-emerald-300' : 'text-red-400'}`}>
-                        {rawData[2].secondaryInfo}
+                        {stocksItem.secondaryInfo}
                       </span>
                     </div>
                   </div>
@@ -612,7 +689,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                         <div className="flex items-center gap-1.5">
                           <span className="text-white font-black text-xs">{t('housingAsset')}</span>
                           <span className="text-[10px] bg-amber-600/20 text-amber-300 font-mono font-bold px-1.5 py-0.2 rounded border border-amber-600/30">
-                            {rawData[3].percentage}%
+                            {housingItem.percentage}%
                           </span>
                         </div>
                         <span className="text-[10px] text-amber-300/80 font-bold">{t('housingTag')}</span>
@@ -626,9 +703,9 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
 
                   <div>
                     <div className="text-xl font-black font-mono text-amber-300">
-                      {housingMarketValue.toLocaleString()} <span className="text-xs text-amber-400/80">{CURRENCY.symbol}</span>
+                      {housingMarketValue.toLocaleString()} <span className="text-xs text-amber-400/80">{symbol}</span>
                     </div>
-                    <div className="text-[11px] text-gray-400 mt-0.5">{rawData[3].desc}</div>
+                    <div className="text-[11px] text-gray-400 mt-0.5">{housingItem.desc}</div>
                   </div>
 
                   {/* Allocation Bar */}
@@ -636,12 +713,12 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                     <div className="w-full bg-[#181a24] h-1.5 rounded-full overflow-hidden border border-black/60">
                       <div
                         className="h-full rounded-full bg-amber-500 transition-all duration-500"
-                        style={{ width: `${Math.min(100, rawData[3].percentage)}%` }}
+                        style={{ width: `${Math.min(100, housingItem.percentage)}%` }}
                       />
                     </div>
                     <div className="flex justify-between items-center text-[10px] text-gray-400">
                       <span>{t('housingManage')}</span>
-                      <span className="font-mono text-amber-300 font-bold">{rawData[3].secondaryInfo}</span>
+                      <span className="font-mono text-amber-300 font-bold">{housingItem.secondaryInfo}</span>
                     </div>
                   </div>
                 </div>
@@ -680,7 +757,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
 
                     <div className="text-right">
                       <div className="font-mono font-black text-sm" style={{ color: item.color }}>
-                        {item.value.toLocaleString()} {CURRENCY.symbol}
+                        {item.value.toLocaleString()} {symbol}
                       </div>
                       <div className="text-[10px] text-gray-400 font-mono">
                         {t('sharePct', { pct: item.percentage })}
@@ -697,12 +774,12 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
 
                   <div className="flex items-center justify-between text-[10px] text-gray-400 pt-1">
                     <span>{item.secondaryInfo}</span>
-                    {item.key === 'savings' && onOpenBank && (
+                    {(item.key === 'savings' || item.key === 'gold') && onOpenBank && (
                       <button
                         onClick={() => { onClose(); onOpenBank(); }}
-                        className="text-blue-400 font-bold hover:underline cursor-pointer"
+                        className={`${item.key === 'gold' ? 'text-yellow-400' : 'text-blue-400'} font-bold hover:underline cursor-pointer`}
                       >
-                        {t('manageBank')}
+                        {item.key === 'gold' ? t('manageGold') : t('manageBank')}
                       </button>
                     )}
                     {item.key === 'stocks' && onOpenStock && (
@@ -734,7 +811,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                   <span>{t('debtTitle')}</span>
                 </span>
                 <span className="text-[11px] font-mono text-red-400">
-                  {totalLoan > 0 ? t('debtOutstanding', { amount: totalLoan.toLocaleString(), symbol: CURRENCY.symbol }) : t('noDebt')}
+                  {totalLoan > 0 ? t('debtOutstanding', { amount: totalLoan.toLocaleString(), symbol }) : t('noDebt')}
                 </span>
               </div>
 
@@ -742,10 +819,10 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                 <div className="bg-[#2a1b1e] border-2 border-red-900/60 rounded-xl p-3 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-red-200 text-xs font-bold">{t('bankLoan')}</span>
-                    <span className="text-red-400 font-black font-mono text-sm">{totalLoan.toLocaleString()} {CURRENCY.symbol}</span>
+                    <span className="text-red-400 font-black font-mono text-sm">{totalLoan.toLocaleString()} {symbol}</span>
                   </div>
                   <div className="text-[10px] text-red-300/80">
-                    {t('loanInterest', { amount: estimatedLoanInterest, symbol: CURRENCY.symbol })}
+                    {t('loanInterest', { amount: estimatedLoanInterest, symbol })}
                   </div>
                 </div>
               ) : (
@@ -773,7 +850,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                   <span>{t('cashflowTitle')}</span>
                 </span>
                 <span className={`text-[11px] font-mono font-bold ${netMonthlyCashflow >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>
-                  {t('netMonthly', { amount: netMonthlyCashflow >= 0 ? `+${netMonthlyCashflow.toLocaleString()}` : netMonthlyCashflow.toLocaleString(), symbol: CURRENCY.symbol })}
+                  {t('netMonthly', { amount: netMonthlyCashflow >= 0 ? `+${netMonthlyCashflow.toLocaleString()}` : netMonthlyCashflow.toLocaleString(), symbol })}
                 </span>
               </div>
 
@@ -781,23 +858,23 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
               <div className="space-y-2">
                 <div className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
                   <ArrowUpRight size={13} />
-                  <span>{t('inflow', { amount: totalMonthlyInflow.toLocaleString(), symbol: CURRENCY.symbol })}</span>
+                  <span>{t('inflow', { amount: totalMonthlyInflow.toLocaleString(), symbol })}</span>
                 </div>
                 <div className="space-y-1.5">
                   <div className="bg-[#181a24] p-2.5 rounded-xl border border-black/60 flex items-center justify-between text-xs">
                     <span className="text-gray-300 font-bold">{t('salary')}</span>
-                    <span className="text-emerald-300 font-mono font-black">+{baseStipend.toLocaleString()} {CURRENCY.symbol}</span>
+                    <span className="text-emerald-300 font-mono font-black">+{baseStipend.toLocaleString()} {symbol}</span>
                   </div>
                   {monthlyRentalIncome > 0 && (
                     <div className="bg-[#181a24] p-2.5 rounded-xl border border-black/60 flex items-center justify-between text-xs">
                       <span className="text-gray-300 font-bold">{t('rentIncome')}</span>
-                      <span className="text-emerald-300 font-mono font-black">+{monthlyRentalIncome.toLocaleString()} {CURRENCY.symbol}</span>
+                      <span className="text-emerald-300 font-mono font-black">+{monthlyRentalIncome.toLocaleString()} {symbol}</span>
                     </div>
                   )}
                   {estimatedBankInterest > 0 && (
                     <div className="bg-[#181a24] p-2.5 rounded-xl border border-black/60 flex items-center justify-between text-xs">
                       <span className="text-gray-300 font-bold">{t('depositInterest')}</span>
-                      <span className="text-emerald-300 font-mono font-black">+{estimatedBankInterest.toLocaleString()} {CURRENCY.symbol}</span>
+                      <span className="text-emerald-300 font-mono font-black">+{estimatedBankInterest.toLocaleString()} {symbol}</span>
                     </div>
                   )}
                 </div>
@@ -807,24 +884,24 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
               <div className="space-y-2 pt-2 border-t border-black/40">
                 <div className="text-[11px] font-bold text-red-400 flex items-center gap-1">
                   <ArrowDownRight size={13} />
-                  <span>{t('outflow', { amount: totalMonthlyOutflow.toLocaleString(), symbol: CURRENCY.symbol })}</span>
+                  <span>{t('outflow', { amount: totalMonthlyOutflow.toLocaleString(), symbol })}</span>
                 </div>
                 <div className="space-y-1.5">
                   {monthlyRentExpense > 0 ? (
                     <div className="bg-[#181a24] p-2.5 rounded-xl border border-black/60 flex items-center justify-between text-xs">
                       <span className="text-gray-300 font-bold">{t('rentDue')}</span>
-                      <span className="text-red-400 font-mono font-black">-{monthlyRentExpense.toLocaleString()} {CURRENCY.symbol}</span>
+                      <span className="text-red-400 font-mono font-black">-{monthlyRentExpense.toLocaleString()} {symbol}</span>
                     </div>
                   ) : (
                     <div className="bg-[#181a24] p-2.5 rounded-xl border border-black/60 flex items-center justify-between text-xs">
                       <span className="text-gray-400">{t('rentNone')}</span>
-                      <span className="text-gray-400 font-mono font-bold">0 {CURRENCY.symbol}</span>
+                      <span className="text-gray-400 font-mono font-bold">0 {symbol}</span>
                     </div>
                   )}
                   {estimatedLoanInterest > 0 && (
                     <div className="bg-[#181a24] p-2.5 rounded-xl border border-black/60 flex items-center justify-between text-xs">
                       <span className="text-gray-300 font-bold">{t('loanInterestItem')}</span>
-                      <span className="text-red-400 font-mono font-black">-{estimatedLoanInterest.toLocaleString()} {CURRENCY.symbol}</span>
+                      <span className="text-red-400 font-mono font-black">-{estimatedLoanInterest.toLocaleString()} {symbol}</span>
                     </div>
                   )}
                 </div>
@@ -836,7 +913,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                   {t('monthlyChange')}
                 </div>
                 <div className={`text-sm font-mono font-black ${netMonthlyCashflow >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>
-                  {t('perMonth', { amount: netMonthlyCashflow >= 0 ? `+${netMonthlyCashflow.toLocaleString()}` : netMonthlyCashflow.toLocaleString(), symbol: CURRENCY.symbol })}
+                  {t('perMonth', { amount: netMonthlyCashflow >= 0 ? `+${netMonthlyCashflow.toLocaleString()}` : netMonthlyCashflow.toLocaleString(), symbol })}
                 </div>
               </div>
             </div>
@@ -885,12 +962,12 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                       <span>{t('housingExposure')}</span>
                     </span>
                     <span className="text-amber-400 font-mono font-bold">
-                      {housingMarketValue > 0 ? t('propertyCount', { count: propertyCount, pct: rawData[3].percentage }) : t('noProperty')}
+                      {housingMarketValue > 0 ? t('propertyCount', { count: propertyCount, pct: housingItem.percentage }) : t('noProperty')}
                     </span>
                   </div>
                   <p className="text-gray-400 text-[11px] leading-relaxed">
                     {propertyCount > 0
-                      ? t('housingAdvice', { income: monthlyRentalIncome, symbol: CURRENCY.symbol })
+                      ? t('housingAdvice', { income: monthlyRentalIncome, symbol })
                       : t('housingAdviceNone')}
                   </p>
                 </div>
@@ -903,12 +980,12 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
                       <span>{t('equityExposure')}</span>
                     </span>
                     <span className="text-emerald-300 font-mono font-bold">
-                      {stockMarketValue > 0 ? t('stockCount', { count: holdingStockCount, pct: rawData[2].percentage }) : t('emptyPosition')}
+                      {stockMarketValue > 0 ? t('stockCount', { count: holdingStockCount, pct: stocksItem.percentage }) : t('emptyPosition')}
                     </span>
                   </div>
                   <p className="text-gray-400 text-[11px] leading-relaxed">
                     {stockMarketValue > 0
-                      ? t(stockProfitLoss >= 0 ? 'stockAdviceProfit' : 'stockAdviceLoss', { value: stockMarketValue.toLocaleString(), pl: stockProfitLoss.toFixed(0), symbol: CURRENCY.symbol })
+                      ? t(stockProfitLoss >= 0 ? 'stockAdviceProfit' : 'stockAdviceLoss', { value: stockMarketValue.toLocaleString(), pl: stockProfitLoss.toFixed(0), symbol })
                       : t('stockAdviceNone')}
                   </p>
                 </div>
@@ -922,7 +999,7 @@ export const WealthChartModal: React.FC<WealthChartModalProps> = ({
       <div className="bg-[#1f2230] border-t-2 border-black p-3 flex items-center justify-between gap-2 flex-shrink-0">
         <div className="text-gray-400 text-xs font-mono font-bold flex items-center gap-1">
           <span>{t('footerNet')}</span>
-          <span className="text-amber-300 font-black">{totalNetWorth.toLocaleString()} {CURRENCY.symbol}</span>
+          <span className="text-amber-300 font-black">{totalNetWorth.toLocaleString()} {symbol}</span>
         </div>
 
         <div className="flex items-center gap-2">

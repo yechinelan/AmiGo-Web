@@ -32,6 +32,8 @@
 
 单户家庭换币直接到账的流动现金上限为 `2,000 £ₙ`，由 `convertTransitionCash()` 计算；超出上限的折算余额转为 5 年期美元锚定国库券，到期后按年兑付本息。发行初期由阿米诺斯联邦共和国国家银行实施美元区间锚定以稳定物价，1990 年代末逐步过渡至有管理浮动汇率。
 
+- **实物黄金跨时代豁免**：从 S1 帝国或 S2 新经济政策窗口留存至今的家族实物黄金（`amigo_gold_holdings`，详见 [gold.ts](src/lib/gold.ts)）不受单户 `2,000 £ₙ` 纸币上限截断，在 `1992.06` 换币节点由 `convertTransitionAssets()` 按原克重完整保留，并以诺镑美元锚定基准 `11 £ₙ/g`（此后随年均 `1.0%` 通胀上行）计值，同时在 S3 全面恢复银行柜台自由买卖。
+
 ### 2. 私有化券与 1992 土地下放机制
 
 - **全民私有化券**：`1992.06–1995.12` 私有化窗口期间（对应 `isPrivatizationWindowAt()`），每名在世成年公民获发 `1` 份记名私有化券，可用于按面值认购石油天然气、航运港口或旅游业改制企业的原始股，或在二级市场折价转让套现以缓解休克期生活开支。
@@ -166,12 +168,14 @@ $$T_{\text{inc}}(Y) = \sum_{k=1}^{4} \max\bigl(0,\ \min(Y, U_k) - L_k\bigr) \cdo
 | 教育与政治 | 三级学制（`3+3+3`）、君主制与秘密结社 | 扫盲与高校学历、单党干部档案与政治审查 | `6+3+3` 义务教育与统考、两院制 `INOGA` 多党竞选 |
 | 跨赛季延续项 | 家族族谱、传家宝、学历、`renouncedTitle` 记录 | 族谱、传家宝、学历、`blat`、干部与住房档案 | 全部家族文化传承，并兑现《战国传》「献宝」剧情 |
 
-### 2. 已预留的代码骨架与后续模块规划
+### 2. 已实装的基础设施与后续模块规划
 
-为防止三套历史制度在 [monthTick.ts](src/lib/monthTick.ts) 中堆叠大量分支判断并互相污染，本阶段已在代码中完成两处纯类型与配置骨架预留（保持当前 `SEASONS` 仅含 `S1`，不改变 S1 任何运行时逻辑）：
+为防止三套历史制度在 [monthTick.ts](src/lib/monthTick.ts) 中堆叠大量分支判断并支持连续存档无缝过渡，当前仓库已完成以下四项基础架构实装（保持 `SEASONS` 仅含 `S1`，不改变 S1 既有玩法边界）：
 
-1. **[seasons.ts](src/data/seasons.ts)**：新增 `EraId`、`SeasonId`、`SeasonStatus` 类型与 `PLANNED_SEASONS`（登记 `S2` 与 `S3` 的时代、起止年月与货币）、`ALL_SEASONS`、`seasonById()` 及 `isSeasonReleased()` 查询方法；同步在三套语言包（`zh-CN`、`zh-TW`、`en`）的 `common.json` 中补齐 `S2` 与 `S3` 的赛季名称与简介。
-2. **[eraProfile.ts](src/lib/eraProfile.ts)**：定义统一的 `EraProfile` 策略接口、`ERA_PROFILES` 三赛季配置表、`ERA_TRANSITIONS` 跨时代结转规则，以及 `eraProfileForSeason()`、`activeEraProfile()`、`isPrivateBusinessOpenAt()`、`isPrivatizationWindowAt()`、`convertTransitionCash()` 等无副作用解析函数。后续开发 S2 与 S3 时，[monthTick.ts](src/lib/monthTick.ts) 与界面弹窗统一按当前 `EraProfile` 分派子系统，复用同一套月结主管道、族谱与云存档校验框架。
+1. **[seasons.ts](src/data/seasons.ts) 与 [CurrencyIcon.tsx](src/components/CurrencyIcon.tsx)**：登记 `EraId`、`SeasonId`、`SeasonStatus` 与 `PLANNED_SEASONS`（含 `S2` 与 `S3` 元数据及三语名称简介）；新增按存档游戏年月动态分派的 `eraForDate(year, month)` 与 `currencyForDate(year, month)`，并支持 `CurrencyIcon` 按显式 `currency` 属性渲染对应时代货币图标。
+2. **[eraProfile.ts](src/lib/eraProfile.ts)**：提供统一的 `EraProfile` 策略接口、`ERA_PROFILES` 三赛季配置表、`ERA_TRANSITIONS` 跨时代结转规则，以及 `eraProfileForDate()`、`eraProfileForSeason()`、`activeEraProfile()`、`isPrivateBusinessOpenAt()`、`isPrivatizationWindowAt()`、`convertTransitionCash()` 与包含黄金豁免的 `convertTransitionAssets()`。
+3. **[season.ts](src/lib/season.ts) 与 [achievements.ts](src/lib/achievements.ts)（方案 B 连续存档与榜单分期）**：换赛季时永久保留老玩家的成就墙、致谢播放记录与累计赠礼，仅重置当季推演积分、偷懒与测试码标记；通过 `seasonTrackedAchievements()` 将 `S2+` 赛季积分榜与速通榜限定为该赛季新增开放成就，避免旧成就时间戳阻断新赛季速通。
+4. **[gold.ts](src/lib/gold.ts) 与 [GoldVaultPanel.tsx](src/components/bank/GoldVaultPanel.tsx)**：实装完整的实物黄金储藏与跨时代避险体系，贯通 S1 帝国、S2 苏维埃（NEP 限时买卖 / 计划期仅许向国库变现）与 S3 联邦（全面恢复自由买卖）。
 
 ### 3. S3 专属存档规划
 

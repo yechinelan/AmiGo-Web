@@ -1,8 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, Landmark, Wallet, Building, TrendingUp, ChevronRight, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, Landmark, Wallet, Building, TrendingUp, ChevronRight, AlertTriangle, Coins, ShieldCheck } from 'lucide-react';
 import { addLifeLog } from '../lib/lifeLog';
 import { BANK_LIST, BankAccounts, LOAN_INCOME_MULTIPLE, calculateLoanLimit, loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent, loanRateFor, formatRate, bankText, rateEventText, bankTxText, isBankLiquidated } from '../lib/bank';
-import { CURRENCY } from '../data/seasons';
+import { currencyForDate } from '../data/seasons';
+import {
+  GoldHoldings,
+  goldBuyPricePerGram,
+  goldCrisisPremium,
+  goldMarketValue,
+  goldSellPricePerGram,
+  loadGoldHoldings,
+} from '../lib/gold';
+import { GoldVaultPanel } from './bank/GoldVaultPanel';
 import { useTranslation } from 'react-i18next';
 
 // 银行：各银行账户存取款、贷款与利率
@@ -38,7 +47,11 @@ export const BankModal = ({
   annualIncome?: number;
 }) => {
   const { t } = useTranslation('bank');
+  const activeCurrency = currencyForDate(gameYear, gameMonth);
+  const currencySymbol = activeCurrency.symbol;
   const [selectedBankId, setSelectedBankId] = useState<string | null>(null);
+  const [showGoldVault, setShowGoldVault] = useState(false);
+  const [goldHoldings, setGoldHoldings] = useState<GoldHoldings>(() => loadGoldHoldings());
   const [activeTab, setActiveTab] = useState<'deposit' | 'investment' | 'loan' | 'history'>('deposit');
   const [amountInput, setAmountInput] = useState('');
   const [loanAmountInput, setLoanAmountInput] = useState('');
@@ -90,7 +103,7 @@ export const BankModal = ({
       return;
     }
     if (coins < bank.openFee) {
-      showToast(t('toast.openFeeShort', { fee: bank.openFee.toLocaleString(), symbol: CURRENCY.symbol }));
+      showToast(t('toast.openFeeShort', { fee: bank.openFee.toLocaleString(), symbol: currencySymbol }));
       return;
     }
 
@@ -181,7 +194,7 @@ export const BankModal = ({
     };
     saveAccounts(updated);
     setAmountInput('');
-    showToast(t('toast.deposited', { amount: val.toLocaleString(), symbol: CURRENCY.symbol }));
+    showToast(t('toast.deposited', { amount: val.toLocaleString(), symbol: currencySymbol }));
   };
 
   // 取款处理
@@ -226,7 +239,7 @@ export const BankModal = ({
     saveAccounts(updated);
     setCoins(prev => prev + val);
     setAmountInput('');
-    showToast(t('toast.withdrawn', { amount: val.toLocaleString(), symbol: CURRENCY.symbol }));
+    showToast(t('toast.withdrawn', { amount: val.toLocaleString(), symbol: currencySymbol }));
   };
 
   const currentLoanLimit = currentBank ? calculateLoanLimit(currentBank, accounts, annualIncome) : null;
@@ -245,7 +258,7 @@ export const BankModal = ({
       return;
     }
     if (currentAccount.loan + loanAmount > currentBank.maxLoan) {
-      showToast(t('toast.overLimit', { limit: currentBank.maxLoan.toLocaleString(), symbol: CURRENCY.symbol }));
+      showToast(t('toast.overLimit', { limit: currentBank.maxLoan.toLocaleString(), symbol: currencySymbol }));
       return;
     }
     if (currentLoanLimit.incomeCap <= 0) {
@@ -258,7 +271,7 @@ export const BankModal = ({
           multiple: LOAN_INCOME_MULTIPLE,
           cap: currentLoanLimit.incomeCap.toLocaleString(),
           remaining: currentLoanLimit.incomeRemaining.toLocaleString(),
-          symbol: CURRENCY.symbol,
+          symbol: currencySymbol,
         }),
       );
       return;
@@ -288,12 +301,12 @@ export const BankModal = ({
     setCoins(prev => prev + loanAmount);
     setLoanAmountInput('');
     if (loanAmount >= 100000) {
-      addLifeLog('财富', `向${currentBank.shortName}贷款`, `借入 ${loanAmount.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
+      addLifeLog('财富', `向${currentBank.shortName}贷款`, `借入 ${loanAmount.toLocaleString()} ${currencySymbol}。`, undefined, {
         key: 'bankLoan',
-        params: { bank: currentBank.shortName, bankId: currentBank.id, amount: loanAmount.toLocaleString(), symbol: CURRENCY.symbol },
+        params: { bank: currentBank.shortName, bankId: currentBank.id, amount: loanAmount.toLocaleString(), symbol: currencySymbol },
       });
     }
-    showToast(t('toast.loaned', { amount: loanAmount.toLocaleString(), symbol: CURRENCY.symbol }));
+    showToast(t('toast.loaned', { amount: loanAmount.toLocaleString(), symbol: currencySymbol }));
   };
 
   // 归还贷款
@@ -343,14 +356,18 @@ export const BankModal = ({
     };
     saveAccounts(updated);
     setAmountInput('');
-    showToast(t('toast.repaid', { amount: repayVal.toLocaleString(), symbol: CURRENCY.symbol }));
+    showToast(t('toast.repaid', { amount: repayVal.toLocaleString(), symbol: currencySymbol }));
   };
 
-  // 计算多账户总资产
+  // 计算多账户总资产与实物黄金估值
   const accountList = Object.values(accounts) as BankAccountData[];
   const totalDepositAll = accountList.reduce((acc, curr) => acc + (curr.opened ? curr.deposit : 0), 0);
   const totalLoanAll = accountList.reduce((acc, curr) => acc + (curr.opened ? curr.loan : 0), 0);
   const openedBankCount = accountList.filter(a => a.opened).length;
+  const goldValueAll = goldMarketValue(goldHoldings, gameYear, gameMonth);
+  const goldBuyUnit = goldBuyPricePerGram(gameYear, gameMonth);
+  const goldSellUnit = goldSellPricePerGram(gameYear, gameMonth);
+  const goldPremium = goldCrisisPremium(gameYear, gameMonth);
 
   return (
     <div className="absolute inset-0 bg-[#252632] flex flex-col z-50 animate-in slide-in-from-bottom-4 duration-200 overflow-hidden text-white">
@@ -364,7 +381,7 @@ export const BankModal = ({
       <div className="relative w-full h-16 bg-[#181a24] border-b-2 border-black shadow-[0_4px_10px_rgba(0,0,0,0.5)] z-20 flex items-center justify-between px-4 flex-shrink-0">
         {/* 左侧返回/切换按钮 */}
         <button
-          onClick={selectedBankId ? () => setSelectedBankId(null) : onClose}
+          onClick={showGoldVault ? () => setShowGoldVault(false) : selectedBankId ? () => setSelectedBankId(null) : onClose}
           className="p-2 bg-[#2d2f3d] hover:bg-[#383b4e] border-2 border-black rounded-xl active:translate-y-0.5 shadow-[0_2px_0_#000] cursor-pointer text-white flex items-center justify-center transition-all z-10"
         >
           <ChevronLeft size={20} className="text-white drop-shadow" strokeWidth={3} />
@@ -373,9 +390,13 @@ export const BankModal = ({
         {/* 中央银行金库牌匾 */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-12">
           <div className="bg-[#232635] border-2 border-amber-500/70 px-4 py-1.5 rounded-xl shadow-[0_3px_0_#000] flex items-center gap-2 max-w-[85%]">
-            <Landmark size={18} className="text-amber-400 flex-shrink-0" />
+            {showGoldVault ? (
+              <Coins size={18} className="text-yellow-400 flex-shrink-0" />
+            ) : (
+              <Landmark size={18} className="text-amber-400 flex-shrink-0" />
+            )}
             <span className="text-amber-300 text-xs sm:text-sm font-black tracking-wider truncate">
-              {currentBankText ? currentBankText.shortName : t('title')}
+              {showGoldVault ? t('gold.title') : currentBankText ? currentBankText.shortName : t('title')}
             </span>
           </div>
         </div>
@@ -386,9 +407,18 @@ export const BankModal = ({
 
       {/* 主体区 */}
       <div className="flex-1 overflow-y-auto pb-6 pt-5 px-4 space-y-4">
-
-        {/* 1. 银行选择大厅视图 (当未选择具体银行时) */}
-        {!selectedBankId ? (
+        {showGoldVault ? (
+          <GoldVaultPanel
+            coins={coins}
+            setCoins={setCoins}
+            gameYear={gameYear}
+            gameMonth={gameMonth}
+            holdings={goldHoldings}
+            onUpdateHoldings={setGoldHoldings}
+            onToast={showToast}
+            onBackToHall={() => setShowGoldVault(false)}
+          />
+        ) : !selectedBankId ? (
           <div className="space-y-4">
             {/* 总体资产卡片 */}
             <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-4 shadow-[0_4px_0_#000] relative">
@@ -398,7 +428,7 @@ export const BankModal = ({
                     <Wallet size={14} /> {t('totalAssets')}
                   </div>
                   <div className="text-white font-black text-2xl mt-1 tracking-wider font-mono">
-                    {(coins + totalDepositAll).toLocaleString()} <span className="text-sm font-bold text-yellow-400">{CURRENCY.symbol}</span>
+                    {(coins + totalDepositAll + goldValueAll).toLocaleString()} <span className="text-sm font-bold text-yellow-400">{currencySymbol}</span>
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
@@ -416,18 +446,68 @@ export const BankModal = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-700/80 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-gray-700/80 text-xs">
                 <div className="bg-[#21232e] p-2 rounded-xl border border-black">
                   <span className="text-gray-400 text-[10px] block font-bold">{t('cash')}</span>
-                  <span className="text-yellow-400 font-black font-mono text-xs">{coins.toLocaleString()} {CURRENCY.symbol}</span>
+                  <span className="text-yellow-400 font-black font-mono text-xs">{coins.toLocaleString()} {currencySymbol}</span>
                 </div>
                 <div className="bg-[#21232e] p-2 rounded-xl border border-black">
                   <span className="text-gray-400 text-[10px] block font-bold">{t('depositTotal')}</span>
-                  <span className="text-emerald-400 font-black font-mono text-xs">{totalDepositAll.toLocaleString()} {CURRENCY.symbol}</span>
+                  <span className="text-emerald-400 font-black font-mono text-xs">{totalDepositAll.toLocaleString()} {currencySymbol}</span>
+                </div>
+                <div className="bg-[#21232e] p-2 rounded-xl border border-black">
+                  <span className="text-gray-400 text-[10px] block font-bold">{t('gold.summaryLabel')}</span>
+                  <span className="text-amber-300 font-black font-mono text-xs">
+                    {goldHoldings.grams.toLocaleString()}g · {goldValueAll.toLocaleString()} {currencySymbol}
+                  </span>
                 </div>
                 <div className="bg-[#21232e] p-2 rounded-xl border border-black">
                   <span className="text-gray-400 text-[10px] block font-bold">{t('loanTotal')}</span>
-                  <span className="text-red-400 font-black font-mono text-xs">{totalLoanAll.toLocaleString()} {CURRENCY.symbol}</span>
+                  <span className="text-red-400 font-black font-mono text-xs">{totalLoanAll.toLocaleString()} {currencySymbol}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 实物黄金储藏柜台入口卡 */}
+            <div className="bg-gradient-to-r from-[#362e1e] to-[#28241d] border-2 border-amber-500/80 rounded-2xl p-4 shadow-[0_4px_0_#000] space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Coins size={16} className="text-yellow-400 shrink-0" />
+                    <h3 className="text-amber-200 font-black text-sm">{t('gold.bannerTitle')}</h3>
+                    {goldPremium > 1 && (
+                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/60">
+                        {t('gold.crisisPremiumBadge', { pct: Math.round((goldPremium - 1) * 100) })}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-amber-100/80 text-[11px] font-bold leading-relaxed flex items-center gap-1">
+                    <ShieldCheck size={13} className="text-emerald-400 shrink-0" />
+                    <span>{t('gold.bannerDesc')}</span>
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowGoldVault(true)}
+                  className="bg-amber-400 hover:bg-yellow-300 text-black font-black text-xs px-3.5 py-1.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer flex items-center gap-1 active:translate-y-0.5 shrink-0"
+                >
+                  <span>{t('gold.enterVault')}</span>
+                  <ChevronRight size={14} />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-amber-500/30 text-[11px] font-mono font-bold">
+                <div className="text-amber-200/90">
+                  {t('gold.bannerQuote', {
+                    buy: goldBuyUnit.toLocaleString(),
+                    sell: goldSellUnit.toLocaleString(),
+                    symbol: currencySymbol,
+                  })}
+                </div>
+                <div className="text-right text-yellow-300">
+                  {t('gold.bannerHolding', {
+                    grams: goldHoldings.grams.toLocaleString(),
+                    value: goldValueAll.toLocaleString(),
+                    symbol: currencySymbol,
+                  })}
                 </div>
               </div>
             </div>
@@ -521,7 +601,7 @@ export const BankModal = ({
                           onClick={() => handleOpenAccount(bank)}
                           className="bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs px-3.5 py-1.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer active:translate-y-0.5"
                         >
-                          {bank.openFee === 0 ? t('openFree') : t('openFee', { fee: (bank.openFee / 1000).toFixed(0), symbol: CURRENCY.symbol })}
+                          {bank.openFee === 0 ? t('openFree') : t('openFee', { fee: (bank.openFee / 1000).toFixed(0), symbol: currencySymbol })}
                         </button>
                       )}
                     </div>
@@ -529,10 +609,10 @@ export const BankModal = ({
                     {isOpened && (
                       <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] bg-[#21232e] p-2 rounded-xl border border-black">
                         <div className="text-gray-300">
-                          {t('depositBalance')}<span className="text-emerald-400 font-mono font-bold">{acc.deposit.toLocaleString()} {CURRENCY.symbol}</span>
+                          {t('depositBalance')}<span className="text-emerald-400 font-mono font-bold">{acc.deposit.toLocaleString()} {currencySymbol}</span>
                         </div>
                         <div className="text-gray-300">
-                          {t('loanBalance')}<span className="text-red-400 font-mono font-bold">{acc.loan.toLocaleString()} {CURRENCY.symbol}</span>
+                          {t('loanBalance')}<span className="text-red-400 font-mono font-bold">{acc.loan.toLocaleString()} {currencySymbol}</span>
                         </div>
                       </div>
                     )}
@@ -567,13 +647,13 @@ export const BankModal = ({
                 <div className="bg-[#21232e] p-2 rounded-xl border border-black">
                   <span className="text-gray-300 text-[10px] block font-bold">{t('termDeposit')}</span>
                   <span className="text-emerald-400 font-black font-mono text-sm">
-                    {currentAccount?.deposit.toLocaleString()} {CURRENCY.symbol}
+                    {currentAccount?.deposit.toLocaleString()} {currencySymbol}
                   </span>
                 </div>
                 <div className="bg-[#21232e] p-2 rounded-xl border border-black">
                   <span className="text-gray-300 text-[10px] block font-bold">{t('bankLoan')}</span>
                   <span className="text-red-400 font-black font-mono text-sm">
-                    {currentAccount?.loan.toLocaleString()} {CURRENCY.symbol}
+                    {currentAccount?.loan.toLocaleString()} {currencySymbol}
                   </span>
                 </div>
               </div>
@@ -640,7 +720,7 @@ export const BankModal = ({
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs text-gray-300 font-bold">
                     <span>{t('amount')}</span>
-                    <span className="text-amber-300">{t('cashOnHand', { coins: coins.toLocaleString(), symbol: CURRENCY.symbol })}</span>
+                    <span className="text-amber-300">{t('cashOnHand', { coins: coins.toLocaleString(), symbol: currencySymbol })}</span>
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -694,7 +774,7 @@ export const BankModal = ({
                 <div className="bg-[#21232e] p-3 rounded-xl border border-black space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-gray-400 font-bold">{t('borrowed')}</span>
-                    <span className="text-red-400 font-black font-mono">{currentAccount?.loan.toLocaleString()} {CURRENCY.symbol}</span>
+                    <span className="text-red-400 font-black font-mono">{currentAccount?.loan.toLocaleString()} {currencySymbol}</span>
                   </div>
                   {currentBank && (
                     <div className="flex justify-between text-xs">
@@ -711,16 +791,16 @@ export const BankModal = ({
                   <div className="flex justify-between text-xs">
                     <span className="text-gray-400 font-bold">{t('remainingLimit')}</span>
                     <span className="text-emerald-400 font-black font-mono">
-                      {(currentLoanLimit?.available ?? 0).toLocaleString()} {CURRENCY.symbol}
+                      {(currentLoanLimit?.available ?? 0).toLocaleString()} {currencySymbol}
                     </span>
                   </div>
                   {currentLoanLimit && (
                     <div className="flex justify-between text-[11px] text-gray-400">
                       <span className="font-bold">
-                        {t('incomeCapLabel', { multiple: LOAN_INCOME_MULTIPLE, income: annualIncome.toLocaleString(), symbol: CURRENCY.symbol })}
+                        {t('incomeCapLabel', { multiple: LOAN_INCOME_MULTIPLE, income: annualIncome.toLocaleString(), symbol: currencySymbol })}
                       </span>
                       <span className="text-amber-300 font-mono font-bold">
-                        {currentLoanLimit.incomeRemaining.toLocaleString()} / {currentLoanLimit.incomeCap.toLocaleString()} {CURRENCY.symbol}
+                        {currentLoanLimit.incomeRemaining.toLocaleString()} / {currentLoanLimit.incomeCap.toLocaleString()} {currencySymbol}
                       </span>
                     </div>
                   )}
@@ -735,7 +815,7 @@ export const BankModal = ({
                         onClick={() => handleApplyLoan(amt)}
                         className="bg-amber-400 hover:bg-amber-300 text-black font-black text-xs py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer"
                       >
-                        {t('loanAmount', { n: amt / 10000, symbol: CURRENCY.symbol })}
+                        {t('loanAmount', { n: amt / 10000, symbol: currencySymbol })}
                       </button>
                     ))}
                   </div>
@@ -810,7 +890,7 @@ export const BankModal = ({
                           tx.amount > 0 ? 'text-emerald-400' : tx.amount < 0 ? 'text-red-400' : 'text-gray-400'
                         }`}
                       >
-                        {tx.amount > 0 ? `+${tx.amount.toLocaleString()}` : tx.amount.toLocaleString()} {CURRENCY.symbol}
+                        {tx.amount > 0 ? `+${tx.amount.toLocaleString()}` : tx.amount.toLocaleString()} {currencySymbol}
                       </div>
                     </div>
                     );

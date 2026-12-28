@@ -1046,6 +1046,14 @@
     "royalRevEnding": {
       "title": "革命終章：{{endingLabel}}",
       "desc": "1920 年 2 月阿蘇建政，憑藉昔日棄爵投義與累計革命功勳（{{merit}} 分），獲新政權授勳嘉獎（追加聲望 +{{rep}}）。"
+    },
+    "goldBought": {
+      "title": "購藏實物黃金 {{grams}} 克",
+      "desc": "按每克 {{unitPrice}} {{symbol}} 購入足金 {{grams}} 克，耗資 {{amount}} {{symbol}}。"
+    },
+    "goldSold": {
+      "title": "變現實物黃金 {{grams}} 克",
+      "desc": "按每克 {{unitPrice}} {{symbol}} 出售足金 {{grams}} 克，回籠現金 {{amount}} {{symbol}}。"
     }
   }
 }

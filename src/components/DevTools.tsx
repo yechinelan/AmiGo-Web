@@ -50,6 +50,7 @@ import {
   saveFarmMeta,
   saveFarms,
 } from '../lib/farm';
+import { EMPTY_GOLD_HOLDINGS, grantGoldForTesting, loadGoldHoldings, saveGoldHoldings } from '../lib/gold';
 import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
 import {
   EMPTY_ROYAL_REV_STATE,
@@ -235,6 +236,14 @@ export const DevTools: React.FC = () => {
         saveFarms([]);
         saveFarmMeta(EMPTY_FARM_META);
         showToast('🛠️ 已清空全部家族农场与土改档案');
+      }}
+      onGrantGold={(grams) => {
+        const next = saveGoldHoldings(grantGoldForTesting(loadGoldHoldings(), grams, gameYear, gameMonth));
+        showToast(`🛠️ 已注入实物黄金 +${grams.toLocaleString()}g（当前共 ${next.grams.toLocaleString()}g）`);
+      }}
+      onClearGold={() => {
+        saveGoldHoldings(EMPTY_GOLD_HOLDINGS);
+        showToast('🛠️ 已清空家族金库实物黄金持仓');
       }}
       onClearStage2State={() => {
         saveEducation(EMPTY_EDUCATION_STATE);
