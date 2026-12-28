@@ -5,6 +5,8 @@ import { JOB_POSITIONS, jobText } from '../JobModal';
 import type { ProfileModalProps } from '../ProfileModal';
 import { CURRENCY } from '../../data/seasons';
 import { CLOTHING_COUPON_USES } from '../../lib/clothingCoupon';
+import { educationSummaryText, loadEducation } from '../../lib/education';
+import { loadOrg, orgById, orgText } from '../../lib/org';
 import { useTranslation } from 'react-i18next';
 
 // 「名片资料」标签页：身份履历、特质与声望（含慈善捐款）、特权光环
@@ -23,6 +25,8 @@ interface InfoTabProps extends Pick<ProfileModalProps, 'originLabel' | 'playerTr
 
 export const InfoTab = ({ originLabel, currentJob, propertySummary, playerTraits, reputation, onDonate, showToast, couponLeft, couponRedeemed }: InfoTabProps) => {
   const { t } = useTranslation('profile');
+  const eduSummary = educationSummaryText(loadEducation());
+  const currentOrgDef = orgById(loadOrg().orgId);
   return (
     <div className="space-y-3">
       <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-4 shadow-[0_4px_0_#000]">
@@ -35,9 +39,17 @@ export const InfoTab = ({ originLabel, currentJob, propertySummary, playerTraits
             <span className="text-gray-400">{t('info.origin')}</span>
             <span className="text-white font-black">{originLabel || t('info.defaultOrigin')}</span>
           </div>
-          <div className="flex justify-between items-center bg-[#21232e] p-2.5 rounded-xl border border-black">
-            <span className="text-gray-400">{t('info.school')}</span>
-            <span className="text-gray-500 font-black">{t('info.noSchool')}</span>
+          <div className="flex justify-between items-center gap-2 bg-[#21232e] p-2.5 rounded-xl border border-black">
+            <span className="text-gray-400 shrink-0">{t('info.school')}</span>
+            <span className={eduSummary ? 'text-sky-300 font-black text-right' : 'text-gray-500 font-black'}>
+              {eduSummary || t('info.noSchool')}
+            </span>
+          </div>
+          <div className="flex justify-between items-center gap-2 bg-[#21232e] p-2.5 rounded-xl border border-black">
+            <span className="text-gray-400 shrink-0">{t('info.org')}</span>
+            <span className={currentOrgDef ? 'text-purple-300 font-black text-right' : 'text-gray-500 font-black'}>
+              {currentOrgDef ? orgText(currentOrgDef).name : t('info.noOrg')}
+            </span>
           </div>
           <div className="flex justify-between items-center bg-[#21232e] p-2.5 rounded-xl border border-black">
             <span className="text-gray-400">{t('info.job')}</span>

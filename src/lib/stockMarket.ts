@@ -4,6 +4,7 @@ import { relationLabel } from './kinship';
 import { kinOccupationLabel } from './familyDisplay';
 import { currentRateEvent } from './bank';
 import { cpiMultiplier } from './cpi';
+import { hasFinanceDegree, type EducationState } from './education';
 
 const SECTOR_KEY_MAP: Record<string, string> = {
   '重工': 'heavy',
@@ -593,10 +594,15 @@ export interface FinanceBackgroundInput {
   playerName: string;
   /** 家族成员（含配偶、子嗣）的姓名与职业 */
   familyMembers: Array<{ name: string; relation: string; occupation: string }>;
+  /** 当家人的教育与专业背景（高等金融学毕业可直接开户） */
+  education?: EducationState;
 }
 
-/** 返回满足条件的说明（例如「你曾任交易所代理经纪人」），不满足返回 null */
+/** 返回满足条件的说明（例如「你曾任交易所代理经纪人」或高等金融学毕业），不满足返回 null */
 export const findFinanceBackground = (input: FinanceBackgroundInput, jobTitleOf: (id: string) => string | undefined): string | null => {
+  if (hasFinanceDegree(input.education)) {
+    return i18n.t('stock:financeBg.degree', { name: input.playerName });
+  }
   const financeJob = input.jobIds.find((id) => FINANCE_JOB_IDS.includes(id));
   if (financeJob) {
     return i18n.t('stock:financeBg.self', { name: input.playerName, job: jobTitleOf(financeJob) ?? financeJob });

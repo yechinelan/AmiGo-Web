@@ -8,7 +8,9 @@
     "hired": "恭喜！順利簽署用工合約，入職「{{department}}」的【{{job}}】！",
     "resigned": "已辦理離職手續，目前處於自由待業狀態",
     "enslaved": "身負奴籍，僅可從事標註允許的基礎體力勞役",
-    "needReputation": "聲望不足：該崗位要求聲望達到 {{min}}"
+    "needReputation": "聲望不足：該崗位要求聲望達到 {{min}}",
+    "needKnowledge": "學識不足：該職位要求學識達到 {{min}}（對口高等專業可免檢）",
+    "enrolledHigher": "攻讀高等學府期間不可兼任正式工作，請先畢業或休學"
   },
   "license": "執照",
   "back": "返回",

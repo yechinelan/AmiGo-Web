@@ -8,15 +8,39 @@ export interface StockNewsTabProps {
   newsFeed: StockNewsItem[];
   stocks: StockItem[];
   tradingDay: number;
+  chamberTip?: { stockId: string; stockName: string; code: string; direction: 'up' | 'down' } | null;
   onSelectStock: (stock: StockItem) => void;
 }
 
 /** 证券交易所盘面快讯流 */
-export const StockNewsTab: React.FC<StockNewsTabProps> = ({ newsFeed, stocks, tradingDay, onSelectStock }) => {
+export const StockNewsTab: React.FC<StockNewsTabProps> = ({ newsFeed, stocks, tradingDay, chamberTip, onSelectStock }) => {
   const { t } = useTranslation('stock');
+  const tipStock = chamberTip ? stocks.find((s) => s.id === chamberTip.stockId) : null;
 
   return (
     <div className="bg-[#181b2a] border-2 border-black rounded-2xl p-3.5 shadow-[0_4px_0_#000] space-y-3 max-w-2xl mx-auto">
+      {chamberTip && (
+        <div className="bg-amber-950/50 border-2 border-amber-400/70 rounded-xl p-3 space-y-1.5">
+          <div className="text-amber-300 font-black text-xs">{t('chamberTip.title')}</div>
+          <p className="text-amber-100 text-[11px] font-bold leading-relaxed">
+            {t(chamberTip.direction === 'up' ? 'chamberTip.up' : 'chamberTip.down', {
+              name: tipStock ? stockText(tipStock).name : chamberTip.stockName,
+              code: chamberTip.code,
+            })}
+          </p>
+          {tipStock && (
+            <div className="flex justify-end">
+              <button
+                onClick={() => onSelectStock(tipStock)}
+                className="text-[10px] text-amber-300 hover:text-amber-200 font-black flex items-center gap-1 cursor-pointer"
+              >
+                <span>{t('chamberTip.viewStock')}</span>
+                <ArrowRight size={11} />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
       <div className="text-white font-black text-xs border-b border-gray-800 pb-2 flex items-center justify-between">
         <span className="flex items-center gap-1.5">
           <Newspaper size={15} className="text-amber-400" />

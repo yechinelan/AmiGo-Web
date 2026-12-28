@@ -8,7 +8,9 @@
     "hired": "Congratulations! Contract signed for [{{job}}] at \"{{department}}\"!",
     "resigned": "Resignation completed — you are now unemployed",
     "enslaved": "While enslaved, only basic manual labor jobs are permitted",
-    "needReputation": "Insufficient reputation: requires at least {{min}}"
+    "needReputation": "Insufficient reputation: requires at least {{min}}",
+    "needKnowledge": "Insufficient knowledge: requires at least {{min}} (waived for matching university major)",
+    "enrolledHigher": "Cannot hold a formal job while enrolled in university"
   },
   "license": "License",
   "back": "Back",

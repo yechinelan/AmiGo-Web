@@ -27,6 +27,8 @@ import {
 } from './historicalEvents';
 import { SIM_EVENTS, simEventParams } from './simEvents';
 import { enrichCourtLifeLogParams, inferLegacyLifeLogI18n, migrateLifeLogEntries } from './lifeLogMigration';
+import { majorLabel, schoolById, schoolText, type MajorId } from './education';
+import { orgById, orgText } from './org';
 
 export { inferLegacyLifeLogI18n, migrateLifeLogEntries } from './lifeLogMigration';
 
@@ -288,6 +290,23 @@ export const resolveLifeLogText = (
       const lei = LEISURES.find((l) => l.id === params.leisureId);
       if (lei) {
         params.venue = leisureText(lei).name;
+      }
+    }
+    if (typeof params.schoolId === 'string' && params.schoolId) {
+      const school = schoolById(params.schoolId);
+      if (school) {
+        params.school = schoolText(school).name;
+      }
+      if (params.stage === 'higher' && typeof params.major === 'string' && params.major) {
+        params.majorSuffix = i18n.t('education:majorParen', { major: majorLabel(params.major as MajorId) });
+      } else {
+        params.majorSuffix = '';
+      }
+    }
+    if (typeof params.orgId === 'string' && params.orgId) {
+      const org = orgById(params.orgId);
+      if (org) {
+        params.name = orgText(org).name;
       }
     }
     const i18nAny = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => unknown;

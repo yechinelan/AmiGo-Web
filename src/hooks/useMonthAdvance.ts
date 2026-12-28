@@ -18,6 +18,10 @@ import { loadLicenses, loadVehicles, loadCoachman, saveCoachman } from '../lib/v
 import { loadRetainers, saveRetainers } from '../lib/retainers';
 import { loadTaxState, saveTaxState } from '../lib/tax';
 import { loadSlaveStatus, saveSlaveStatus } from '../lib/slavery';
+import { loadEducation, saveEducation } from '../lib/education';
+import { loadCompanies, saveCompanies } from '../lib/company';
+import { loadOrg, saveOrg } from '../lib/org';
+import { addCase, appealCase, loadCases, saveCases } from '../lib/court';
 import { loadPrison, savePrison, saveCriminalRecord, isInPrison } from '../lib/prison';
 import { readChildJob, CHILD_JOB_KEY } from '../lib/lineage';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
@@ -168,6 +172,9 @@ export const useMonthAdvance = ({
       retainers: loadRetainers(),
       taxState: loadTaxState(),
       slaveStatus: loadSlaveStatus(),
+      education: loadEducation(),
+      companies: loadCompanies(),
+      orgState: loadOrg(),
     });
 
     if (r.horseStable) {
@@ -181,6 +188,23 @@ export const useMonthAdvance = ({
     }
     if (r.slaveStatus) {
       saveSlaveStatus(r.slaveStatus);
+    }
+    if (r.education) {
+      saveEducation(r.education);
+    }
+    if (r.companies) {
+      saveCompanies(r.companies);
+    }
+    if (r.orgState) {
+      saveOrg(r.orgState);
+    }
+    if (r.orgArrested) {
+      saveCases(addCase(loadCases(), appealCase(r.orgArrested.crime, nextY, nextM)));
+      try {
+        localStorage.removeItem(CHILD_JOB_KEY);
+      } catch (err) {
+        console.warn('[月份推进] 秘密结社被捕清理童工存档失败', err);
+      }
     }
 
     r.logs.forEach((entry) => addLifeLog(...entry));

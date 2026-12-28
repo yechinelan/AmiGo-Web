@@ -49,10 +49,12 @@ export interface StockModalProps {
   coins: number;
   setCoins: React.Dispatch<React.SetStateAction<number>>;
   financeBackground: string | null;
+  /** 帝国总商会会员专属本月内部情报 */
+  chamberTip?: { stockId: string; stockName: string; code: string; direction: 'up' | 'down' } | null;
 }
 
 /** 帝国证券交易所弹窗：协调开户检查、行情浏览、个股交易、持仓、快讯与成交记录 */
-export const StockModal: React.FC<StockModalProps> = ({ onClose, coins, setCoins, financeBackground }) => {
+export const StockModal: React.FC<StockModalProps> = ({ onClose, coins, setCoins, financeBackground, chamberTip }) => {
   const { t, i18n } = useTranslation('stock');
 
   const [accountOpened, setAccountOpened] = useState<boolean>(() => {
@@ -464,7 +466,7 @@ export const StockModal: React.FC<StockModalProps> = ({ onClose, coins, setCoins
             onClosePosition={handleSell}
           />
         ) : activeTab === 'news' ? (
-          <StockNewsTab newsFeed={newsFeed} stocks={stocks} tradingDay={tradingDay} onSelectStock={setSelectedStock} />
+          <StockNewsTab newsFeed={newsFeed} stocks={stocks} tradingDay={tradingDay} chamberTip={chamberTip} onSelectStock={setSelectedStock} />
         ) : (
           <StockLogsTab tradeLogs={tradeLogs} />
         )}

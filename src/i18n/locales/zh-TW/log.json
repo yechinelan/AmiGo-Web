@@ -887,6 +887,74 @@
     "slaveEscapedFail": {
       "title": "逃亡失敗受刑",
       "desc": "逃跑途中被抓回鞭笞，健康 -{{loss}}，半年內嚴加看管。"
+    },
+    "eduGraduated": {
+      "title": "畢業於{{school}}",
+      "desc": "順利完成{{school}}{{majorSuffix}}學業，學識達到 {{knowledge}}。"
+    },
+    "eduAuditorLiteracy": {
+      "title": "旁聽成才：習得識字",
+      "desc": "做童工之餘堅持在學堂窗外旁聽，終於通曉讀寫算術，獲得「識字」學歷。"
+    },
+    "eduDroppedUnpaid": {
+      "title": "因欠繳學費休學",
+      "desc": "連續 {{months}} 個月無力支付{{school}}學費，被迫暫時休學。"
+    },
+    "companyFounded": {
+      "title": "創辦企業：{{name}}",
+      "desc": "出資 {{cost}} 創辦「{{name}}」，開啟家族實業經營。"
+    },
+    "companySold": {
+      "title": "盤出企業：{{name}}",
+      "desc": "轉讓「{{name}}」，收回現金 {{amount}}。"
+    },
+    "companyStrike": {
+      "title": "產業罷工：{{name}}",
+      "desc": "受時局罷工潮波及，{{name}}停產 {{months}} 個月。"
+    },
+    "companySlaveRevolt": {
+      "title": "奴工騷動：{{name}}",
+      "desc": "動亂年份{{name}}爆發奴工騷動，停產 2 個月並受損。"
+    },
+    "companyBankrupt": {
+      "title": "產業倒閉：{{name}}",
+      "desc": "經營難以為繼，{{name}}宣告倒閉清算，收回殘值 {{recovery}} {{symbol}}。"
+    },
+    "companyNationalized1920": {
+      "title": "企業國有化清算",
+      "desc": "1920 年 2 月政權更迭，名下 {{count}} 家大型工商企業收歸國有，獲發贖買補償 {{comp}} {{symbol}}。"
+    },
+    "orgJoined": {
+      "title": "加入{{name}}",
+      "desc": "正式成為「{{name}}」成員。"
+    },
+    "orgLeft": {
+      "title": "退出{{name}}",
+      "desc": "辦理退會手續，脫離「{{name}}」。"
+    },
+    "orgDonated": {
+      "title": "捐助{{name}}",
+      "desc": "向「{{name}}」自願捐助活動經費 {{amount}}。"
+    },
+    "orgDissolved1920": {
+      "title": "組織解散：{{name}}",
+      "desc": "1920 年 2 月帝國覆亡，{{name}}隨之解散。"
+    },
+    "orgBolshevikMerit": {
+      "title": "革命功勳",
+      "desc": "阿米諾斯蘇維埃建立，你作為布爾什維克支部成員榮獲表彰，聲望 +{{rep}}。"
+    },
+    "orgExpelled": {
+      "title": "退會：{{name}}",
+      "desc": "連續拖欠會費，已被{{name}}除名。"
+    },
+    "orgGuardSaved": {
+      "title": "死士掩護脫險",
+      "desc": "憲兵突襲{{name}}聯絡點，忠心死士捨身斷後掩護你成功脫身。"
+    },
+    "orgArrested": {
+      "title": "參與秘密結社被捕",
+      "desc": "參與{{name}}地下活動遭憲兵查獲，判處入獄 {{months}} 個月。"
     }
   }
 }

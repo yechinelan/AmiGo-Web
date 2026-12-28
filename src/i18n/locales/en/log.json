@@ -887,6 +887,74 @@
     "slaveEscapedFail": {
       "title": "Escape Attempt Failed",
       "desc": "Caught fleeing and whipped (-{{loss}} health); kept under strict lockdown for 6 months."
+    },
+    "eduGraduated": {
+      "title": "Graduated from {{school}}",
+      "desc": "Completed studies at {{school}}{{majorSuffix}}, reaching Knowledge {{knowledge}}."
+    },
+    "eduAuditorLiteracy": {
+      "title": "Self-Taught Literacy",
+      "desc": "Audited classes outside the schoolhouse while working as a child laborer and earned Primary literacy."
+    },
+    "eduDroppedUnpaid": {
+      "title": "Withdrawn for Unpaid Tuition",
+      "desc": "Unable to pay tuition at {{school}} for {{months}} consecutive months and had to withdraw."
+    },
+    "companyFounded": {
+      "title": "Founded Enterprise: {{name}}",
+      "desc": "Invested {{cost}} to establish {{name}}."
+    },
+    "companySold": {
+      "title": "Sold Enterprise: {{name}}",
+      "desc": "Transferred ownership of {{name}} and recovered {{amount}}."
+    },
+    "companyStrike": {
+      "title": "Enterprise Strike: {{name}}",
+      "desc": "Workers went on strike at {{name}}, halting production for {{months}} months."
+    },
+    "companySlaveRevolt": {
+      "title": "Slave Unrest: {{name}}",
+      "desc": "Slave unrest erupted at {{name}} during turmoil, halting output for 2 months."
+    },
+    "companyBankrupt": {
+      "title": "Enterprise Bankrupt: {{name}}",
+      "desc": "{{name}} failed and was liquidated, recovering {{recovery}} {{symbol}}."
+    },
+    "companyNationalized1920": {
+      "title": "Enterprises Nationalized",
+      "desc": "During the 1920.02 regime change, {{count}} large private enterprises were nationalized with {{comp}} {{symbol}} buyout compensation."
+    },
+    "orgJoined": {
+      "title": "Joined {{name}}",
+      "desc": "Became an official member of {{name}}."
+    },
+    "orgLeft": {
+      "title": "Left {{name}}",
+      "desc": "Resigned membership from {{name}}."
+    },
+    "orgDonated": {
+      "title": "Donated to {{name}}",
+      "desc": "Voluntarily donated {{amount}} to support {{name}}."
+    },
+    "orgDissolved1920": {
+      "title": "Organization Dissolved: {{name}}",
+      "desc": "{{name}} dissolved following the fall of the Empire in February 1920."
+    },
+    "orgBolshevikMerit": {
+      "title": "Revolutionary Merit",
+      "desc": "Recognized as a Bolshevik branch member upon the founding of the Soviet (+{{rep}} Reputation)."
+    },
+    "orgExpelled": {
+      "title": "Expelled from {{name}}",
+      "desc": "Expelled from {{name}} after falling behind on monthly dues."
+    },
+    "orgGuardSaved": {
+      "title": "Saved by Sworn Guard",
+      "desc": "Gendarmes raided a {{name}} hideout; a loyal sworn guard held them off so you escaped."
+    },
+    "orgArrested": {
+      "title": "Arrested for Secret Society Activity",
+      "desc": "Apprehended by gendarmes for underground activity with {{name}} and jailed for {{months}} months."
     }
   }
 }

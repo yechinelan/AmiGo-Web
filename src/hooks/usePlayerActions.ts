@@ -17,6 +17,7 @@ import { addCase, appealCase, loadCases, saveCases, suitCase } from '../lib/cour
 import { JAIL_REPUTATION, crimeLabel, savePrison, saveCriminalRecord, recordOnRelease, sentenceTo, isInPrison } from '../lib/prison';
 import { CHILD_JOB_KEY } from '../lib/lineage';
 import { consumeSwornGuard, loadRetainers, saveRetainers } from '../lib/retainers';
+import { loadOrg } from '../lib/org';
 import { addLifeLog } from '../lib/lifeLog';
 import { CURRENT_JOB_KEY } from '../components/JobModal';
 import { CURRENCY } from '../data/seasons';
@@ -106,6 +107,7 @@ export const usePlayerActions = ({
         inPrison: false,
         inMilitaryService: Boolean(militaryService),
         privateTroops: currentRetainers.privateTroops,
+        orgId: loadOrg().orgId,
       };
       const options = historicalOptionsFor(histDef, ctx);
       const option = options[optionIndex];

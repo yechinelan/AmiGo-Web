@@ -102,8 +102,15 @@
   "logDetail": "{{shares}} 股 · 單價 {{price}} {{symbol}} · {{time}}",
   "summaryItem": "{{name}} {{shares}} 股",
   "financeBg": {
+    "degree": "{{name}}（你）畢業於高等金融學專業",
     "self": "{{name}}（你）曾任「{{job}}」",
     "member": "{{relation}} {{name}} 從事「{{occupation}}」"
+  },
+  "chamberTip": {
+    "title": "帝國總商會 · 本月內部情報",
+    "up": "商會管道傳言：【{{name}}（{{code}}）】當前估值偏低，具備逢低吸納空間。",
+    "down": "商會管道傳言：【{{name}}（{{code}}）】短期漲幅偏高，須防大戶獲利回吐。",
+    "viewStock": "檢視標的"
   },
   "sectors": {
     "heavy": "重工",

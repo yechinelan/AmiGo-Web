@@ -3,6 +3,12 @@ import i18n from '../i18n';
 import { MIN_WORK_AGE } from './monthly';
 import { LicenseId, meetsLicense } from './vehicles';
 import { barredByRecord } from './prison';
+import {
+  MAJOR_SALARY_MULTIPLIER,
+  hasCompletedMajor,
+  type EducationState,
+  type MajorId,
+} from './education';
 
 /** 正式岗位定义 */
 export interface JobPosition {
@@ -22,6 +28,10 @@ export interface JobPosition {
   healthCost?: number;
   /** 应聘所需最低声望门槛 */
   minReputation?: number;
+  /** 应聘所需最低学识门槛（传入学历状态时生效；对口高等专业毕业可免检） */
+  minKnowledge?: number;
+  /** 对口高等学府专业（毕业后月薪享 1.15 倍专业津贴） */
+  preferredMajor?: MajorId;
   /** 奴籍角色是否允许从事该基础体力劳役 */
   slaveAllowed?: boolean;
 }
@@ -66,6 +76,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     category: '金融文职',
     department: '帝国涉外洋务局',
     dailySalary: 120,
+    minKnowledge: 30,
+    preferredMajor: 'language',
     reqSkill: '俄语流利 · 学识≥30',
     iconName: 'Compass',
     badge: '外交文职',
@@ -94,6 +106,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     department: '边境帝国关税局',
     dailySalary: 145,
     minReputation: 10,
+    minKnowledge: 20,
     reqSkill: '心细如发 · 声望≥10',
     iconName: 'FileText',
     badge: '海关财政',
@@ -108,6 +121,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     department: '帝国证券交易所',
     dailySalary: 250,
     minReputation: 20,
+    minKnowledge: 35,
+    preferredMajor: 'finance',
     reqSkill: '敏锐嗅觉 · 声望≥20',
     iconName: 'TrendingUp',
     badge: '高薪金融',
@@ -164,6 +179,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     category: '教育医疗',
     department: '布津综合医院',
     dailySalary: 85,
+    minKnowledge: 20,
+    preferredMajor: 'medicine',
     reqSkill: '护理常识 · 心细体贴',
     iconName: 'Zap',
     badge: '医疗卫生',
@@ -178,6 +195,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     department: '松花江水力发电总厂',
     dailySalary: 190,
     minReputation: 10,
+    minKnowledge: 35,
+    preferredMajor: 'engineering',
     reqSkill: '机械工程 · 声望≥10',
     iconName: 'Cpu',
     badge: '电力技术',
@@ -192,6 +211,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     department: '皇家同文翻译学堂',
     dailySalary: 165,
     minReputation: 15,
+    minKnowledge: 35,
+    preferredMajor: 'language',
     reqSkill: '俄语精通 · 声望≥15',
     iconName: 'GraduationCap',
     badge: '名门授业',
@@ -205,6 +226,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     category: '工业制造',
     department: '帝国远东日报社印刷厂',
     dailySalary: 64,
+    minKnowledge: 20,
     reqSkill: '手速敏捷 · 识字无误',
     iconName: 'FileText',
     badge: '报纸出版',
@@ -233,6 +255,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     department: '海峡远洋航运工会',
     dailySalary: 340,
     minReputation: 35,
+    minKnowledge: 40,
+    preferredMajor: 'engineering',
     reqSkill: '航海观测 · 声望≥35',
     iconName: 'Anchor',
     badge: '高级航海',
@@ -247,6 +271,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     department: '远东最高律政师公会',
     dailySalary: 280,
     minReputation: 30,
+    minKnowledge: 45,
+    preferredMajor: 'law',
     reqSkill: '精通法律 · 声望≥30',
     iconName: 'Scale',
     badge: '高端诉讼',
@@ -275,6 +301,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     category: '金融文职',
     department: '市政档案文书馆',
     dailySalary: 55,
+    minKnowledge: 20,
     reqSkill: '字迹工整 · 耐性极佳',
     iconName: 'FileText',
     badge: '基础文员',
@@ -288,6 +315,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     category: '教育医疗',
     department: '白山崇文书院',
     dailySalary: 130,
+    minKnowledge: 25,
     reqSkill: '经史通晓 · 学识≥25',
     iconName: 'GraduationCap',
     badge: '传统教头',
@@ -680,14 +708,20 @@ export interface JobApplicationContext {
   reputation?: number;
   /** 当家人当前阶层（奴籍仅允许从事基础劳役岗位） */
   classId?: string;
+  /** 当家人教育与学识状态（传入时校验学识门槛与高等学府在读互斥） */
+  education?: EducationState;
 }
 
 /** 应聘资格校验结果 */
 export type JobApplicationCheck =
   | { ok: true }
-  | { ok: false; reason: 'too_young' | 'already_in' | 'in_prison' | 'in_military' | 'barred' | 'enslaved' }
+  | {
+      ok: false;
+      reason: 'too_young' | 'already_in' | 'in_prison' | 'in_military' | 'barred' | 'enslaved' | 'enrolled_higher';
+    }
   | { ok: false; reason: 'need_license'; licenseId: LicenseId }
-  | { ok: false; reason: 'need_reputation'; minReputation: number };
+  | { ok: false; reason: 'need_reputation'; minReputation: number }
+  | { ok: false; reason: 'need_knowledge'; minKnowledge: number };
 
 /** 校验玩家当前是否满足应聘指定岗位的全部条件 */
 export const checkJobApplication = (job: JobPosition, ctx: JobApplicationContext): JobApplicationCheck => {
@@ -703,6 +737,9 @@ export const checkJobApplication = (job: JobPosition, ctx: JobApplicationContext
   if (ctx.inMilitaryService) {
     return { ok: false, reason: 'in_military' };
   }
+  if (ctx.education?.enrollment?.stage === 'higher') {
+    return { ok: false, reason: 'enrolled_higher' };
+  }
   if (ctx.classId === 'slave' && !job.slaveAllowed) {
     return { ok: false, reason: 'enslaved' };
   }
@@ -712,10 +749,27 @@ export const checkJobApplication = (job: JobPosition, ctx: JobApplicationContext
   if (job.minReputation && ctx.reputation !== undefined && ctx.reputation < job.minReputation) {
     return { ok: false, reason: 'need_reputation', minReputation: job.minReputation };
   }
+  if (job.minKnowledge && ctx.education !== undefined) {
+    const majorBypass = Boolean(job.preferredMajor && hasCompletedMajor(ctx.education, job.preferredMajor));
+    if (!majorBypass && ctx.education.knowledge < job.minKnowledge) {
+      return { ok: false, reason: 'need_knowledge', minKnowledge: job.minKnowledge };
+    }
+  }
   if (!meetsLicense(job, ctx.ownedLicenses)) {
     return { ok: false, reason: 'need_license', licenseId: job.requiresLicense! };
   }
   return { ok: true };
+};
+
+/** 计算高等学府对口专业毕业带来的岗位薪酬倍率 */
+export const jobMajorSalaryMultiplier = (
+  job: Pick<JobPosition, 'preferredMajor'> | null | undefined,
+  education?: EducationState | null,
+): number => {
+  if (job?.preferredMajor && hasCompletedMajor(education, job.preferredMajor)) {
+    return MAJOR_SALARY_MULTIPLIER;
+  }
+  return 1;
 };
 
 /** 将新入职岗位加入履历列表顶部（保持去重） */

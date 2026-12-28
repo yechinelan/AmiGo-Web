@@ -102,8 +102,15 @@
   "logDetail": "{{shares}} 股 · 单价 {{price}} {{symbol}} · {{time}}",
   "summaryItem": "{{name}} {{shares}} 股",
   "financeBg": {
+    "degree": "{{name}}（你）毕业于高等金融学专业",
     "self": "{{name}}（你）曾任「{{job}}」",
     "member": "{{relation}} {{name}} 从事「{{occupation}}」"
+  },
+  "chamberTip": {
+    "title": "帝国总商会 · 本月内部情报",
+    "up": "商会渠道传言：【{{name}}（{{code}}）】当前估值偏低，具备逢低吸纳空间。",
+    "down": "商会渠道传言：【{{name}}（{{code}}）】短期涨幅偏高，须防大户获利回吐。",
+    "viewStock": "查看标的"
   },
   "sectors": {
     "heavy": "重工",

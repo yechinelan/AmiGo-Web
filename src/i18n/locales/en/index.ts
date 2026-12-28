@@ -38,5 +38,8 @@ import horseracing from './horseracing.json';
 import tax from './tax.json';
 import cost from './cost.json';
 import retainers from './retainers.json';
+import education from './education.json';
+import company from './company.json';
+import org from './org.json';
 
-export const en = { common, auth, nav, log, funct, role, simple, sim, family, app, game, profile, season, auction, shop, bank, wealth, stock, housing, license, immigration, job, visa, succession, welfare, court, prison, leisure, gender, calendar, marriage, birth, hospital, feed, movement, horseracing, tax, cost, retainers } satisfies typeof zhCN;
+export const en = { common, auth, nav, log, funct, role, simple, sim, family, app, game, profile, season, auction, shop, bank, wealth, stock, housing, license, immigration, job, visa, succession, welfare, court, prison, leisure, gender, calendar, marriage, birth, hospital, feed, movement, horseracing, tax, cost, retainers, education, company, org } satisfies typeof zhCN;

@@ -38,6 +38,9 @@ import {
 } from '../lib/retainers';
 import { loadTaxState, saveTaxState, type TaxState } from '../lib/tax';
 import { cpiIndex } from '../lib/cpi';
+import { EMPTY_EDUCATION_STATE, loadEducation, saveEducation, type MajorId } from '../lib/education';
+import { foundCompany, loadCompanies, saveCompanies } from '../lib/company';
+import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
 
 const SCRIPTURE_HEIRLOOM_GRANTS: ReadonlyArray<{ id: string; eventId: string }> = [
   { id: 'zhanguo_shuyi', eventId: 'zhanguo_shuyi_find' },
@@ -163,6 +166,37 @@ export const DevTools: React.FC = () => {
         )
       }
       onClearRetainers={() => mutateRetainers(() => EMPTY_RETAINERS, '🛠️ 已清空全部奴仆、私兵与死士')}
+      onGrantDegree={(major: MajorId) => {
+        const prev = loadEducation();
+        const schoolId = major === 'finance' ? 'moscow_commercial_inst' : 'moscow_imperial_univ';
+        saveEducation({
+          ...prev,
+          level: 'higher',
+          knowledge: Math.max(50, prev.knowledge),
+          almaMaterId: schoolId,
+          major,
+          completedMajors: prev.completedMajors.includes(major) ? prev.completedMajors : [...prev.completedMajors, major],
+          enrollment: null,
+        });
+        showToast(`🛠️ 已设为高等学府（${major === 'finance' ? '金融学' : '医学'}）毕业，学识 ≥ 50`);
+      }}
+      onAddKnowledge={(delta: number) => {
+        const prev = loadEducation();
+        const nextK = Math.min(100, prev.knowledge + delta);
+        saveEducation({ ...prev, knowledge: nextK });
+        showToast(`🛠️ 当前学识已调整至 ${nextK}`);
+      }}
+      onGrantTradingHouse={() => {
+        const res = foundCompany(loadCompanies(), 'trading_house', gameYear, gameMonth, derived.familyOrigin.surname);
+        saveCompanies(res.companies);
+        showToast(`🛠️ 已赠予 1 家「${res.created.name}」`);
+      }}
+      onClearStage2State={() => {
+        saveEducation(EMPTY_EDUCATION_STATE);
+        saveCompanies([]);
+        saveOrg(EMPTY_ORG_STATE);
+        showToast('🛠️ 已清空学历、名下企业与社团政党状态');
+      }}
       onSetClassForTesting={(targetClassId) =>
         setFamilyClassForTesting(
           targetClassId,

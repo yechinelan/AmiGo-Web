@@ -102,8 +102,15 @@
   "logDetail": "{{shares}} sh · @ {{price}} {{symbol}} · {{time}}",
   "summaryItem": "{{name}} ×{{shares}}",
   "financeBg": {
+    "degree": "{{name}} (You) graduated with a Finance degree",
     "self": "{{name}} (You) previously served as \"{{job}}\"",
     "member": "{{relation}} {{name}} works as \"{{occupation}}\""
+  },
+  "chamberTip": {
+    "title": "Imperial Chamber · Monthly Insider Tip",
+    "up": "Chamber desk whisper: [{{name}} ({{code}})] looks undervalued with room to accumulate.",
+    "down": "Chamber desk whisper: [{{name}} ({{code}})] looks stretched after recent gains; watch for profit-taking.",
+    "viewStock": "Inspect Stock"
   },
   "sectors": {
     "heavy": "Heavy Ind.",

@@ -31,7 +31,10 @@ export type OverlayId =
   | 'auction'
   | 'tax'
   | 'cost'
-  | 'retainers';
+  | 'retainers'
+  | 'education'
+  | 'company'
+  | 'org';
 
 /** 打开弹窗：已打开的移到最上层 */
 export const pushOverlay = (stack: OverlayId[], id: OverlayId): OverlayId[] => [...stack.filter((x) => x !== id), id];

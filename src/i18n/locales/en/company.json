@@ -1,0 +1,81 @@
+{
+  "title": "Enterprise Affairs",
+  "notRegistered": "Complete birth registration before founding or managing enterprises.",
+  "tabs": {
+    "owned": "Owned",
+    "found": "Found New"
+  },
+  "summary": {
+    "count": "Family Enterprises: {{count}}",
+    "valuation": "Liquidation Value: {{amount}}",
+    "chamberActive": "Imperial Chamber Member: +5% enterprise profits",
+    "sovietNotice": "New large private enterprises are banned in the Soviet era; workshops operate as free craft co-ops."
+  },
+  "emptyOwned": "No enterprises owned yet. Open the Found New tab to invest capital.",
+  "ownedCard": {
+    "founded": "Founded {{year}}.{{month}}",
+    "capital": "Capital {{amount}}",
+    "totalProfit": "Cumulative Net {{amount}}",
+    "shutdown": "Halted ({{months}} mos left)",
+    "running": "Operating",
+    "laborLabel": "Labor Mode",
+    "laborFree": "Free Wage Labor",
+    "laborSlave": "Slave Labor (+20% profit)",
+    "managerLabel": "Kin Manager (+2% yield · +1 affinity/mo)",
+    "managerNone": "None Assigned",
+    "sellBtn": "Sell (+{{amount}})"
+  },
+  "foundCard": {
+    "capital": "Capital {{amount}}",
+    "yield": "Base Yield {{pct}}%/yr",
+    "failRisk": "Failure Risk {{pct}}%/yr",
+    "ownedCount": "Owned {{count}} / {{max}}",
+    "warBonus": "1914-1916 War Orders +{{pct}}%",
+    "russianTax": "1878-1919 Russian Tariff -{{pct}}%",
+    "strikeRisk": "1878 / 1905 Strike Shutdown Risk (Free Labor)",
+    "nationalize1920": "Nationalized in 1920.02 (10% buyout)",
+    "survive1920": "Continues as craft co-op after 1920",
+    "foundBtn": "Found Enterprise"
+  },
+  "reasons": {
+    "unregistered": "Birth registration required",
+    "underage": "Must be at least 18 years old",
+    "enslaved": "Enslaved individuals cannot own enterprises",
+    "in_prison": "Cannot found enterprises while imprisoned",
+    "in_military": "Cannot found enterprises during military service",
+    "soviet_banned": "Large private enterprises banned in the Soviet era",
+    "cap_reached": "Maximum count reached for this enterprise type",
+    "insufficient_cash": "Insufficient cash ({{amount}} needed)"
+  },
+  "toast": {
+    "founded": "Founded {{name}} for {{cost}}",
+    "sold": "Sold {{name}} for {{amount}}",
+    "laborSlave": "{{name}} switched to slave labor (Reputation {{rep}})",
+    "laborFree": "{{name}} switched to free wage labor",
+    "laborSovietBlocked": "Slave labor is prohibited in the Soviet era",
+    "managerSet": "Assigned {{manager}} to manage {{name}}",
+    "managerCleared": "Removed kin manager from {{name}}"
+  },
+  "notes": {
+    "strike": "🪧 Strikes hit {{name}}, halting output for {{months}} months",
+    "revoltSuppressed": "🛡️ Private troops suppressed slave unrest at {{name}}",
+    "slaveRevolt": "🔥 Slave unrest broke out at {{name}}, halting output for 2 months",
+    "bankrupt": "📉 {{name}} went bankrupt; recovered {{recovery}}",
+    "dividend": "Enterprise profits +{{amount}}",
+    "nationalized1920": "🏭 {{count}} large enterprises nationalized; compensation +{{comp}}"
+  },
+  "types": {
+    "workshop": {
+      "name": "Craft Workshop (Carpets & Copper)",
+      "desc": "Weaves Caronian rugs and copperware with low startup cost, takes wartime uniform orders, and survives 1920 as a craft co-op."
+    },
+    "trading_house": {
+      "name": "Tinghe Port Trading House",
+      "desc": "Operates Caspian trade transit with higher returns; pressured by Russian tariffs from 1878; 5+ private troops halve bankruptcy risk."
+    },
+    "textile_mill": {
+      "name": "Steam Textile Mill",
+      "desc": "Capital-intensive steam mill with steady returns and lucrative WW1 uniform contracts, but vulnerable to 1878 and 1905 strikes."
+    }
+  }
+}

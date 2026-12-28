@@ -1,0 +1,165 @@
+{
+  "title": "Education & Academies",
+  "majorParen": " ({{major}})",
+  "notRegistered": "Complete birth registration before enrolling in schools.",
+  "levels": {
+    "none": "None",
+    "primary": "Literate",
+    "secondary": "Secondary",
+    "higher": "Higher"
+  },
+  "majors": {
+    "finance": "Finance",
+    "law": "Law",
+    "medicine": "Medicine",
+    "engineering": "Engineering",
+    "language": "Languages"
+  },
+  "majorPerks": {
+    "finance": "Unlocks Stock Exchange account; +15% Broker salary",
+    "law": "Bypasses Barrister knowledge check; +15% Barrister salary",
+    "medicine": "20% off all hospital care; +15% Medical Assistant salary",
+    "engineering": "Bypasses Engineer & Navigator checks; +15% salary",
+    "language": "Bypasses Translator & Tutor checks; +15% salary"
+  },
+  "tabs": {
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "higher": "University"
+  },
+  "status": {
+    "cardTitle": "Diploma & Knowledge",
+    "level": "Current Level",
+    "knowledge": "Knowledge",
+    "almaMater": "Alma Mater",
+    "noneAlmaMater": "None",
+    "completedMajors": "Completed Majors",
+    "enrolledTitle": "Enrolled: {{school}}{{major}}",
+    "progress": "Progress {{done}} / {{total}} months",
+    "unpaidWarn": "Unpaid tuition streak: {{count}} / {{limit}} months",
+    "dropBtn": "Withdraw",
+    "auditorTitle": "Child Worker Auditing: {{done}} / {{total}}",
+    "auditorDesc": "Working as a child laborer grants a 20% monthly chance to audit classes; 6 sessions earn Primary literacy."
+  },
+  "schoolCard": {
+    "tier": "Tier {{tier}}",
+    "abroad": "Passport Required",
+    "local": "Domestic",
+    "tuitionMonthly": "Tuition {{amount}}/mo",
+    "parentPaid": "Paid by Parents",
+    "societyDiscount": "10% Society Discount",
+    "duration": "{{years}} yrs ({{months}} mos)",
+    "healthBonus": "+{{bonus}} Health on Graduation",
+    "chooseMajor": "Choose Major:",
+    "enrollBtn": "Enroll",
+    "enrolledBadge": "Enrolled",
+    "notFounded": "Opens in {{year}}",
+    "openVisa": "Get Passport"
+  },
+  "reasons": {
+    "unregistered": "Birth registration required",
+    "enslaved": "Enslaved individuals cannot enroll",
+    "beggar_no_primary": "Beggars cannot enroll directly (audit classes while child working)",
+    "in_prison": "Cannot enroll while imprisoned",
+    "in_military": "Cannot enroll during military service",
+    "already_enrolled": "Already enrolled in a school",
+    "not_founded": "This institution has not opened yet",
+    "age_range": "Age outside admission range",
+    "need_prereq": "Requires prior diploma or sufficient knowledge",
+    "need_reputation": "Elite school requires Reputation >= {{needed}}",
+    "need_passport": "Study abroad requires an Imperial Passport",
+    "need_major": "Select a major first",
+    "already_graduated_stage": "Already completed this stage or major",
+    "has_job": "Resign from formal job before attending university",
+    "has_child_job": "Quit child labor before attending school",
+    "insufficient_cash": "Insufficient cash for first month tuition ({{amount}} needed)"
+  },
+  "toast": {
+    "enrolled": "Enrolled at {{school}}{{major}}",
+    "dropped": "Withdrew from school; knowledge and diplomas kept"
+  },
+  "notes": {
+    "auditorGraduated": "📚 Audited your way to literacy! Knowledge reached 20",
+    "auditorProgress": "📖 Learned by auditing outside class ({{done}}/{{total}})",
+    "droppedUnpaid": "⚠️ Dropped from {{school}} due to unpaid tuition",
+    "tuitionUnpaid": "⚠️ Cannot pay tuition {{amount}} {{symbol}} ({{count}}/{{limit}} unpaid)",
+    "graduated": "🎓 Graduated from {{school}}{{major}}",
+    "tuitionPaid": "Tuition -{{amount}}"
+  },
+  "summary": {
+    "enrolled": "Studying: {{school}}{{major}} ({{done}}/{{total}} mos · Knowledge {{knowledge}})",
+    "graduated": "{{level}}{{school}} (Knowledge {{knowledge}})"
+  },
+  "schools": {
+    "amino_temple_school": {
+      "name": "Amino Temple School",
+      "location": "Domestic · Enlightenment Network",
+      "desc": "Primary school run by Amino Temple teaching Aminian literacy and daily arithmetic."
+    },
+    "orthodox_parish_school": {
+      "name": "Orthodox Parish School",
+      "location": "Domestic · Russian Parish",
+      "desc": "Church-run primary school offering basic Russian reading, writing, and arithmetic."
+    },
+    "ibuin_christian_school": {
+      "name": "Ibuin Christian School",
+      "location": "Domestic · Ibuin",
+      "desc": "Modern secondary school founded in 1901 by Daviday teaching sciences and foreign languages."
+    },
+    "tashkent_gymnasium": {
+      "name": "Tashkent Boys Gymnasium",
+      "location": "Russian Turkestan · Tashkent",
+      "desc": "Nearby Russian classical gymnasium preparing graduates for imperial universities."
+    },
+    "kazan_first_gymnasium": {
+      "name": "Kazan First Gymnasium",
+      "location": "Russia · Kazan",
+      "desc": "Prestigious gymnasium founded in 1758 with renowned scholars and alumni."
+    },
+    "orenburg_cadet_school": {
+      "name": "Orenburg Cadet School",
+      "location": "Russia · Orenburg",
+      "desc": "Frontier military academy combining rigorous physical drill and math (+5 Health on graduation)."
+    },
+    "ibuin_baptist_univ": {
+      "name": "Ibuin Baptist University",
+      "location": "Domestic · Ibuin",
+      "desc": "Domestic higher academy offering Languages and Law with affordable tuition and no passport needed."
+    },
+    "kazan_imperial_univ": {
+      "name": "Imperial Kazan University",
+      "location": "Russia · Kazan",
+      "desc": "Renowned Volga university celebrated across Central Asia for Languages, Law, and Medicine."
+    },
+    "spb_mining_inst": {
+      "name": "St. Petersburg Mining Institute",
+      "location": "Russia · St. Petersburg",
+      "desc": "Premier imperial engineering college specializing in mining, machinery, and steam power."
+    },
+    "moscow_commercial_inst": {
+      "name": "Moscow Commercial Institute",
+      "location": "Russia · Moscow",
+      "desc": "Modern business academy dedicated to banking, accounting, credit, and securities markets."
+    },
+    "moscow_imperial_univ": {
+      "name": "Imperial Moscow University",
+      "location": "Russia · Moscow",
+      "desc": "Top Russian comprehensive university excelling in Medicine, Law, and Finance."
+    },
+    "spb_imperial_univ": {
+      "name": "Imperial St. Petersburg University",
+      "location": "Russia · St. Petersburg",
+      "desc": "Capital flagship university leading in diplomatic languages, imperial law, and finance."
+    },
+    "eth_zurich": {
+      "name": "ETH Zurich",
+      "location": "Switzerland · Zurich",
+      "desc": "Continental Europe's premier polytechnic renowned for hydropower and precision engineering."
+    },
+    "lse_london": {
+      "name": "London School of Economics",
+      "location": "United Kingdom · London",
+      "desc": "World-class institution on the Thames specializing in finance, international trade, and law."
+    }
+  }
+}

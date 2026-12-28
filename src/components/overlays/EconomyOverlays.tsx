@@ -7,8 +7,10 @@ import { loadOwnedProperties } from '../../lib/housing';
 import { CHILD_LABOR_MAX_AGE, readChildJob } from '../../lib/lineage';
 import { BASE_STIPEND, monthlySalary } from '../../lib/monthly';
 import { isInPrison } from '../../lib/prison';
-import { findFinanceBackground } from '../../lib/stockMarket';
+import { findFinanceBackground, loadMarket } from '../../lib/stockMarket';
 import { salaryMultiplier } from '../../lib/traits';
+import { loadEducation } from '../../lib/education';
+import { chamberInsiderTip, isSecretSocietyMember, loadOrg } from '../../lib/org';
 import { BankModal } from '../BankModal';
 import { StockModal } from '../StockModal';
 import { WealthChartModal } from '../WealthChartModal';
@@ -21,6 +23,9 @@ import { AuctionModal } from '../AuctionModal';
 import { TaxModal } from '../TaxModal';
 import { CostModal } from '../CostModal';
 import { RetainersModal } from '../RetainersModal';
+import { EducationModal } from '../EducationModal';
+import { CompanyModal } from '../CompanyModal';
+import { OrgModal } from '../OrgModal';
 
 export type EconomyOverlayId =
   | 'bank'
@@ -34,7 +39,10 @@ export type EconomyOverlayId =
   | 'auction'
   | 'tax'
   | 'cost'
-  | 'retainers';
+  | 'retainers'
+  | 'education'
+  | 'company'
+  | 'org';
 
 /**
  * 经济、资产、职业与出行相关全屏弹窗渲染器。
@@ -59,7 +67,7 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
     playerTraits,
   } = game.state;
   const { setCoins, setHealth, setBankDeposit, setBankLoan, setFamily } = game.setters;
-  const { currentAge, familyClass, familyMembersView } = derived;
+  const { currentAge, familyClass, familyOrigin, familyMembersView } = derived;
   const { open, close, swap } = overlays;
   const auctionActions = useAuctionActions(game);
 
@@ -112,17 +120,24 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           annualIncome={computeAnnualLoanIncome()}
         />
       );
-    case 'stock':
+    case 'stock': {
+      const orgState = loadOrg();
+      const chamberTip =
+        orgState.orgId === 'chamber'
+          ? chamberInsiderTip(loadMarket().stocks, gameYear, gameMonth)
+          : null;
       return (
         <StockModal
           onClose={() => close('stock')}
           coins={coins}
           setCoins={setCoins}
+          chamberTip={chamberTip}
           financeBackground={findFinanceBackground(
             {
               jobIds: readJobHistoryIds(),
               playerName,
               familyMembers: familyMembersView.filter((m) => !m.isPlayer && m.status !== '已故'),
+              education: loadEducation(),
             },
             (jobId) => {
               const job = JOB_POSITIONS.find((x) => x.id === jobId);
@@ -131,6 +146,7 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           )}
         />
       );
+    }
     case 'wealthChart':
       return (
         <WealthChartModal
@@ -280,9 +296,60 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           classId={familyClass.id}
           gameYear={gameYear}
           gameMonth={gameMonth}
-          secretSocietyInvited={secretSocietyInvited}
+          secretSocietyInvited={secretSocietyInvited || isSecretSocietyMember(loadOrg().orgId)}
           family={family}
           setFamily={setFamily}
+        />
+      );
+    case 'education': {
+      const hasLivingParent = familyMembersView.some((m) => m.kin === 'parent' && !m.isPlayer && m.status !== '已故');
+      return (
+        <EducationModal
+          onClose={() => close('education')}
+          coins={coins}
+          isRegistered={isRegistered}
+          age={currentAge}
+          classId={familyClass.id}
+          reputation={reputation}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
+          inMilitaryService={Boolean(militaryService)}
+          hasLivingParent={hasLivingParent}
+          onOpenVisa={() => swap('education', 'visa')}
+        />
+      );
+    }
+    case 'company':
+      return (
+        <CompanyModal
+          onClose={() => close('company')}
+          coins={coins}
+          setCoins={setCoins}
+          changeReputation={actions.changeReputation}
+          isRegistered={isRegistered}
+          age={currentAge}
+          classId={familyClass.id}
+          surname={familyOrigin.surname}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
+          inMilitaryService={Boolean(militaryService)}
+          familyMembers={familyMembersView}
+        />
+      );
+    case 'org':
+      return (
+        <OrgModal
+          onClose={() => close('org')}
+          coins={coins}
+          setCoins={setCoins}
+          changeReputation={actions.changeReputation}
+          isRegistered={isRegistered}
+          age={currentAge}
+          classId={familyClass.id}
+          reputation={reputation}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
+          secretSocietyInvited={secretSocietyInvited}
         />
       );
   }

@@ -24,6 +24,9 @@ import { addCase, appealCase, loadCases, saveCases, suitCase, NOBLE_CLASH_CRIME 
 import { loadRetainers } from '../lib/retainers';
 import { loadTaxState } from '../lib/tax';
 import { loadSlaveStatus } from '../lib/slavery';
+import { loadEducation, type MajorId } from '../lib/education';
+import { loadCompanies } from '../lib/company';
+import { loadOrg } from '../lib/org';
 import type { ClassId } from '../lib/lineage';
 import { CURRENCY } from '../data/seasons';
 
@@ -56,6 +59,10 @@ interface DevToolsPanelProps {
     swornGuards?: number;
   }) => void;
   onClearRetainers: () => void;
+  onGrantDegree: (major: MajorId) => void;
+  onAddKnowledge: (delta: number) => void;
+  onGrantTradingHouse: () => void;
+  onClearStage2State: () => void;
   onSetClassForTesting: (classId: ClassId) => void;
   /** 正在快进时剩余的月数（0 = 未在快进） */
   fastForwardRemaining: number;
@@ -132,6 +139,10 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   onJumpToYearEnd,
   onAdjustRetainers,
   onClearRetainers,
+  onGrantDegree,
+  onAddKnowledge,
+  onGrantTradingHouse,
+  onClearStage2State,
   onSetClassForTesting,
   fastForwardRemaining,
   onFastForward,
@@ -221,6 +232,9 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
   const retainers = loadRetainers();
   const taxState = loadTaxState();
   const slaveStatus = loadSlaveStatus();
+  const eduState = loadEducation();
+  const ownedCompaniesCount = loadCompanies().length;
+  const orgIdNow = loadOrg().orgId;
 
   return (
     <div className="absolute left-2 right-2 sm:left-auto sm:right-3 bottom-[76px] z-[90] sm:w-[356px] max-h-[calc(100%-92px)] bg-[#1b1c25] border-2 border-fuchsia-500 rounded-2xl shadow-[0_8px_28px_rgba(0,0,0,0.9)] text-white flex flex-col overflow-hidden">
@@ -583,6 +597,67 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({
                   清空私装
                 </button>
               </div>
+            </div>
+
+            <div className={section}>
+              <div className="flex items-center justify-between text-[10px] font-bold text-gray-300">
+                <span>教育 · 企业 · 社团</span>
+                <span className="font-mono text-sky-300">
+                  学识 {eduState.knowledge} · 企业 {ownedCompaniesCount} · {orgIdNow ?? '无社团'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => {
+                    onGrantDegree('finance');
+                    bumpRefresh();
+                  }}
+                  className={btn}
+                >
+                  高等金融毕业
+                </button>
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => {
+                    onGrantDegree('medicine');
+                    bumpRefresh();
+                  }}
+                  className={btn}
+                >
+                  高等医学毕业
+                </button>
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => {
+                    onAddKnowledge(20);
+                    bumpRefresh();
+                  }}
+                  className={btn}
+                >
+                  学识 +20
+                </button>
+                <button
+                  disabled={!isRegistered}
+                  onClick={() => {
+                    onGrantTradingHouse();
+                    bumpRefresh();
+                  }}
+                  className={btn}
+                >
+                  赠送商行 +1
+                </button>
+              </div>
+              <button
+                disabled={!isRegistered}
+                onClick={() => {
+                  onClearStage2State();
+                  bumpRefresh();
+                }}
+                className={`${btn} w-full`}
+              >
+                清空学历、企业与社团
+              </button>
             </div>
           </>
         )}

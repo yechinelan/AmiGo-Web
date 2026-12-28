@@ -1,0 +1,86 @@
+{
+  "title": "社团政党",
+  "notRegistered": "请先完成出生登记后再加入社团或政党。",
+  "current": {
+    "title": "当前所属组织",
+    "none": "当前未加入任何社团或政党（同一时间仅可加入 1 个组织）",
+    "since": "入会于 {{year}}.{{month}}",
+    "dues": "月会费 {{amount}}",
+    "freeDues": "免会费（支持自愿捐助）",
+    "donated": "累计捐助 {{amount}}",
+    "leaveBtn": "退出组织",
+    "donateTitle": "自愿捐助活动经费（每月首次捐助增声望）：",
+    "donateBtn": "捐助 {{amount}}（声望 +{{rep}}）",
+    "donatedThisMonth": "本月已获捐助声望，继续捐助不重复增声望"
+  },
+  "directoryTitle": "帝国及时代社团政党名录",
+  "card": {
+    "dues": "月会费 {{amount}}",
+    "free": "免会费",
+    "minYear": "{{year}} 年起成立",
+    "minAge": "年满 {{age}} 岁",
+    "arrestRisk": "帝国时期每月 1% 查捕风险",
+    "empireOnly": "1920.02 帝国覆亡后解散",
+    "legalSoviet": "1920.02 后合法免捕",
+    "invitedBadge": "已获秘密结社引荐资格",
+    "joinBtn": "申请加入",
+    "joinedBadge": "当前成员"
+  },
+  "reasons": {
+    "unregistered": "尚未完成出生登记",
+    "already_member": "同一时间仅可加入 1 个组织，请先退出当前组织",
+    "in_prison": "狱中服刑期间不可入会",
+    "too_early": "该组织尚未成立",
+    "too_young": "未达到最低入会年龄",
+    "dissolved": "该旧帝国组织已于 1920.02 解散",
+    "enslaved": "奴籍不可加入该组织",
+    "need_merchant": "仅限富商、贵族与皇族加入",
+    "need_secondary": "需具中学及以上学历或学识 ≥ 35",
+    "need_reputation_or_invite": "需获 1878 引荐资格或声望 ≥ 15",
+    "nobility_barred": "贵族与皇族无法加入布尔什维克支部"
+  },
+  "toast": {
+    "joined": "已正式加入「{{name}}」",
+    "left": "已退出「{{name}}」",
+    "donatedRep": "向「{{name}}」捐助 {{amount}}，声望 +{{rep}}",
+    "donatedPlain": "向「{{name}}」捐助 {{amount}}（本月已获捐助声望）",
+    "donateNoCash": "现金不足，需 {{amount}}"
+  },
+  "notes": {
+    "dissolved1920": "🏛️ 帝国覆亡，「{{name}}」解散",
+    "bolshevikMerit": "🚩 革命功勋：布尔什维克成员声望 +{{rep}}",
+    "expelled": "⚠️ 连续欠缴会费，已被「{{name}}」除名",
+    "duesUnpaid": "⚠️ 拖欠「{{name}}」本月会费",
+    "chamberRep": "🏛️ 帝国总商会年度礼遇：声望 +2",
+    "societyKnowledge": "🔬 北城格致学会年度讲演：学识 +2",
+    "arrestGuardSaved": "⚔️ 宪兵突袭结社联络点，死士舍身掩护脱险",
+    "arrested": "⛓️ 参与「{{name}}」遭宪兵查捕，入狱 {{months}} 个月"
+  },
+  "orgs": {
+    "chamber": {
+      "name": "帝国总商会",
+      "desc": "由北城与厅和港巨贾联手组成的商界同业总会，把持航运商路与资本讯息。",
+      "perks": "每年 1 月声望 +2；名下企业分红 +5%；交易所显示本月商会内部情报。"
+    },
+    "society": {
+      "name": "北城格致学会",
+      "desc": "集结学者、医士与工程师的学术团体，定期举办译书沙龙与近代科学讲演。",
+      "perks": "每年 1 月学识 +2；攻读高等学府学费享九折。"
+    },
+    "eagle_society": {
+      "name": "阿米诺斯神鹰会",
+      "desc": "活跃于东方诸省的秘密反俄结社，曾策动神鹰军起义，获 1878 引荐资格可免声望直接入会。",
+      "perks": "历史大事件反俄冒险成功率 +20%；解锁中产招募死士资格；每月 1% 遭宪兵查捕风险。"
+    },
+    "enlightenment_league": {
+      "name": "启明者同盟",
+      "desc": "依托西部阿米诺寺与经学院网络的地下爱国结社，由神职人员与开明商绅共同维系。",
+      "perks": "历史大事件反俄冒险成功率 +20%；解锁中产招募死士资格；每月 1% 遭宪兵查捕风险。"
+    },
+    "bolshevik": {
+      "name": "布尔什维克阿米诺斯支部",
+      "desc": "1917 年动荡之际由工人代表与革命者组建的地下支部，主张推翻旧帝国建立人民苏维埃。",
+      "perks": "1917 年选「支持工人苏维埃」额外声望 +10；1920.02 建政获革命功勋声望 +8 且合法免捕。"
+    }
+  }
+}

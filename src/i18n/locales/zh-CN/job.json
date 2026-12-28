@@ -8,7 +8,9 @@
     "hired": "恭喜！顺利签署用工合同，入职「{{department}}」的【{{job}}】！",
     "resigned": "已办理离职手续，目前处于自由待业状态",
     "enslaved": "身负奴籍，仅可从事标注允许的基础体力劳役",
-    "needReputation": "声望不足：该岗位要求声望达到 {{min}}"
+    "needReputation": "声望不足：该岗位要求声望达到 {{min}}",
+    "needKnowledge": "学识不足：该岗位要求学识达到 {{min}}（对口高等专业可免检）",
+    "enrolledHigher": "攻读高等学府期间不可兼任正式工作，请先毕业或休学"
   },
   "license": "执照",
   "back": "返回",

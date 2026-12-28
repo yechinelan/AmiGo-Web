@@ -2,6 +2,7 @@ import { CURRENCY } from '../data/seasons';
 import i18n from '../i18n';
 import { SCORE_RISK_FAILURE, SCORE_RISK_SUCCESS, SCORE_SAFE } from './simEvents';
 import { loadStored, saveStored } from './storage';
+import { BOLSHEVIK_1917_BONUS_REP, orgHistoricalRiskBonus, type OrgId } from './org';
 
 /** 阿米诺斯苏维埃时期起始年份与月份（1920 年 2 月帝国覆亡） */
 export const SOVIET_ERA_YEAR = 1920;
@@ -80,6 +81,8 @@ export interface HistoricalOptionContext {
   inMilitaryService?: boolean;
   /** 家族在编私兵人数（提升武装起义与自保选项成功率并减轻查抄损失） */
   privateTroops?: number;
+  /** 当前所属社团/政党 ID（秘密结社提升反俄冒险成功率，布尔什维克加成 1917 苏维埃立场） */
+  orgId?: OrgId | null;
 }
 
 /** 历史大事件单个抉择项 */
@@ -467,7 +470,8 @@ export const resolveHistoricalOption = (
   switch (def.id) {
     case 'gnatis_1878':
       if (optionId === 'march') {
-        if (rng() < 0.5) {
+        const orgBonus = orgHistoricalRiskBonus(ctx.orgId);
+        if (rng() < Math.min(0.9, 0.5 + orgBonus)) {
           return {
             optionId,
             outcomeVariant: 'success',
@@ -542,7 +546,8 @@ export const resolveHistoricalOption = (
     case 'eagle_uprising_1880':
       if (optionId === 'join_army') {
         const troopBonus = Math.min(0.25, Math.max(0, ctx.privateTroops ?? 0) * 0.025);
-        if (rng() < 0.3 + troopBonus) {
+        const orgBonus = orgHistoricalRiskBonus(ctx.orgId);
+        if (rng() < Math.min(0.9, 0.3 + troopBonus + orgBonus)) {
           return {
             optionId,
             outcomeVariant: 'success',
@@ -624,7 +629,8 @@ export const resolveHistoricalOption = (
     case 'revolution_1905':
       if (optionId === 'join_revolt') {
         const troopBonus = Math.min(0.25, Math.max(0, ctx.privateTroops ?? 0) * 0.025);
-        if (rng() < 0.2 + troopBonus) {
+        const orgBonus = orgHistoricalRiskBonus(ctx.orgId);
+        if (rng() < Math.min(0.9, 0.2 + troopBonus + orgBonus)) {
           return {
             optionId,
             outcomeVariant: 'success',
@@ -723,15 +729,20 @@ export const resolveHistoricalOption = (
         };
       }
       if (optionId === 'support_soviet') {
+        const extra = ctx.orgId === 'bolshevik' ? BOLSHEVIK_1917_BONUS_REP : 0;
+        const rep = 3 + extra;
         return {
           optionId,
           outcomeVariant: 'safe',
           coins: 0,
           health: 0,
-          reputation: 3,
+          reputation: rep,
           score: SCORE_SAFE,
           succeeded: null,
-          text: '你声援工人苏维埃主张变革，在底层工农中赢得声望 +3。',
+          text:
+            extra > 0
+              ? `你作为布尔什维克支部成员公开发声支持工人苏维埃，在工农与革命者中赢得声望 +${rep}。`
+              : '你声援工人苏维埃主张变革，在底层工农中赢得声望 +3。',
         };
       }
       return {

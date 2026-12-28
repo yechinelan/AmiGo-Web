@@ -13,7 +13,7 @@ import {
 } from '../lib/guardianship';
 import { loadOwnedProperties, mergeInheritedProperties, saveOwnedProperties } from '../lib/housing';
 import { VISA_KEYS } from '../lib/visa';
-import { CHILD_JOB_KEY } from '../lib/lineage';
+import { CHILD_JOB_KEY, classById } from '../lib/lineage';
 import { addLifeLog, readLifeLog, clearLifeLog } from '../lib/lifeLog';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
 import { LICENSES_KEY } from '../lib/vehicles';
@@ -24,6 +24,8 @@ import { loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent } f
 import { settleEstateSuccession } from '../lib/estateTax';
 import { loadTaxState, saveTaxState } from '../lib/tax';
 import { DEFAULT_SLAVE_STATUS, loadSlaveStatus, saveSlaveStatus } from '../lib/slavery';
+import { inferHeirEducation, saveEducation } from '../lib/education';
+import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
 import { CURRENT_JOB_KEY, JOB_HISTORY_KEY } from '../components/JobModal';
 import type { Game } from './useGameState';
 import { CURRENCY } from '../data/seasons';
@@ -147,6 +149,9 @@ export const useSuccession = ({ game, currentAge, playerOccupation, setShowSucce
     } else {
       saveSlaveStatus(DEFAULT_SLAVE_STATUS);
     }
+    // 学历按新继承人年龄与阶层补算；社团政党为个人归属清空；名下企业属家族资产自动保留
+    saveEducation(inferHeirEducation(heir.age, classById(getOrigin(nextFamily).classId).id));
+    saveOrg(EMPTY_ORG_STATE);
 
     // 未成年继承：现金与存款的一半交由监护人托管；有个人监护人时继承房产也托管至 18 岁交接，无个人监护人时房产直接归继承人
     let guardianshipLog: { title: string; desc: string; i18nKey: string; params: Record<string, string | number> } | null = null;

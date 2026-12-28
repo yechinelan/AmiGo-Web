@@ -128,6 +128,12 @@ export interface FunctTabProps {
   onOpenJob?: () => void;
   onOpenTax?: () => void;
   onOpenCost?: () => void;
+  /** 企业事务（作坊、商行与纺织工厂，第 67.3 题） */
+  onOpenCompany?: () => void;
+  /** 教育学府（学堂、中学与高等学府，第 37–43 题） */
+  onOpenEducation?: () => void;
+  /** 社团政党（商会、学会、秘密结社与布尔什维克支部，第 67.8 题） */
+  onOpenOrg?: () => void;
   /** 社会福利（帝国时期为教会救济，第 67.5 题） */
   onOpenWelfare?: () => void;
   /** 驾照管理（马车 / 汽车执照，第 67.4 题） */
@@ -155,6 +161,9 @@ export const FunctTab: React.FC<FunctTabProps> = ({
   onOpenJob,
   onOpenTax,
   onOpenCost,
+  onOpenCompany,
+  onOpenEducation,
+  onOpenOrg,
   onOpenWelfare,
   onOpenLicense,
   onOpenLeisure,
@@ -184,6 +193,9 @@ export const FunctTab: React.FC<FunctTabProps> = ({
     job: onOpenJob,
     tax: onOpenTax,
     cost: onOpenCost,
+    company: onOpenCompany,
+    education: onOpenEducation,
+    org: onOpenOrg,
     hospital: onOpenHospital,
     welfare: onOpenWelfare,
     license: onOpenLicense,

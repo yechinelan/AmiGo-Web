@@ -1,0 +1,81 @@
+{
+  "title": "企業事務",
+  "notRegistered": "請先完成出生登記後再創辦與管理企業。",
+  "tabs": {
+    "owned": "名下產業",
+    "found": "創辦產業"
+  },
+  "summary": {
+    "count": "家族名下企業：{{count}} 家",
+    "valuation": "變現估值：{{amount}}",
+    "chamberActive": "帝國總商會會員：名下企業分紅 +5%",
+    "sovietNotice": "阿蘇時期禁止新辦大中型私營商行與工廠，既有手工作坊按自由雇工合作社經營。"
+  },
+  "emptyOwned": "家族名下暫無企業，可前往「創辦產業」投入資本開啟實業。",
+  "ownedCard": {
+    "founded": "創辦於 {{year}}.{{month}}",
+    "capital": "投入資本 {{amount}}",
+    "totalProfit": "累計淨盈虧 {{amount}}",
+    "shutdown": "停產中（剩餘 {{months}} 個月）",
+    "running": "正常營運",
+    "laborLabel": "用工模式",
+    "laborFree": "自由雇工",
+    "laborSlave": "蓄奴工坊（淨利 +20%）",
+    "managerLabel": "家人管事（年化 +2% · 好感 +1/月）",
+    "managerNone": "暫不委派",
+    "sellBtn": "盤出轉讓（+{{amount}}）"
+  },
+  "foundCard": {
+    "capital": "創辦資本 {{amount}}",
+    "yield": "基準年化 {{pct}}%",
+    "failRisk": "年倒閉率 {{pct}}%",
+    "ownedCount": "已持有 {{count}} / {{max}}",
+    "warBonus": "1914–1916 戰時訂單 +{{pct}}%",
+    "russianTax": "1878–1919 俄國邊貿重稅 -{{pct}}%",
+    "strikeRisk": "1878 / 1905 自由用工易遇罷工停產",
+    "nationalize1920": "1920.02 帝國覆亡時國有化（10% 贖買）",
+    "survive1920": "1920 年後保留為手工業合作社",
+    "foundBtn": "出資創辦"
+  },
+  "reasons": {
+    "unregistered": "尚未完成出生登記",
+    "underage": "須年滿 18 歲方可創辦企業",
+    "enslaved": "奴籍不可創辦私營企業",
+    "in_prison": "獄中服刑期間不可創辦企業",
+    "in_military": "前線服役期間不可創辦企業",
+    "soviet_banned": "阿蘇時期不允許新辦大中型私營工商企業",
+    "cap_reached": "同類企業持有數量已達上限",
+    "insufficient_cash": "現金不足，需 {{amount}}"
+  },
+  "toast": {
+    "founded": "已出資 {{cost}} 創辦「{{name}}」",
+    "sold": "已盤出「{{name}}」，收回資金 {{amount}}",
+    "laborSlave": "「{{name}}」已轉為蓄奴工坊（聲望 {{rep}}）",
+    "laborFree": "「{{name}}」已轉為自由雇工",
+    "laborSovietBlocked": "阿蘇時期禁止實行蓄奴用工",
+    "managerSet": "已委派 {{manager}} 擔任「{{name}}」管事",
+    "managerCleared": "已撤回「{{name}}」的家人管事"
+  },
+  "notes": {
+    "strike": "🪧 罷工潮波及「{{name}}」，停產 {{months}} 個月",
+    "revoltSuppressed": "🛡️ 私兵及時鎮壓了「{{name}}」的奴工騷動",
+    "slaveRevolt": "🔥 「{{name}}」爆發奴工騷動，停產 2 個月",
+    "bankrupt": "📉 「{{name}}」倒閉清算，收回殘值 {{recovery}}",
+    "dividend": "企業分紅 +{{amount}}",
+    "nationalized1920": "🏭 {{count}} 家大型私營企業收歸國有，補償 +{{comp}}"
+  },
+  "types": {
+    "workshop": {
+      "name": "手工作坊（地毯·銅器）",
+      "desc": "織造卡羅尼亞地毯與鏨刻銅器，投入門檻親民，戰時兼接軍需縫補訂單，1920 年後可轉為手工業合作社。"
+    },
+    "trading_house": {
+      "name": "廳和港商行",
+      "desc": "經營廳和港至裏海商路轉運，回報較高但 1878 年起受俄國重稅擠壓；在編私兵達 5 人可護衛商隊令倒閉風險減半。"
+    },
+    "textile_mill": {
+      "name": "蒸汽紡織工廠",
+      "desc": "重資本蒸汽織布大廠，經營穩健且一戰軍服訂單利潤豐厚，但在 1878、1905 年易遇罷工停產。"
+    }
+  }
+}

@@ -16,6 +16,9 @@ import { NAME_CHANGE_ACCOUNT_KEYS } from '../utils/sensitiveWords';
 import { EMPTY_RETAINERS, saveRetainers } from '../lib/retainers';
 import { EMPTY_TAX_STATE, saveTaxState } from '../lib/tax';
 import { DEFAULT_SLAVE_STATUS, saveSlaveStatus } from '../lib/slavery';
+import { EMPTY_EDUCATION_STATE, saveEducation } from '../lib/education';
+import { saveCompanies } from '../lib/company';
+import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
 
 // 重置人生时保留的存档键（账号级数据，不属于某一段人生）
 // 赛季进度、服饰、7 折券与改名冻结违规记录属于账号，系统设置属于设备，重置人生均保留
@@ -114,6 +117,9 @@ export const useLifeCycle = ({
     saveRetainers(EMPTY_RETAINERS);
     saveTaxState(EMPTY_TAX_STATE);
     saveSlaveStatus(DEFAULT_SLAVE_STATUS);
+    saveEducation(EMPTY_EDUCATION_STATE);
+    saveCompanies([]);
+    saveOrg(EMPTY_ORG_STATE);
     setIsRegistered(true);
     setGender(generatedGender);
     setBirthRegisteredYear(gameYear);

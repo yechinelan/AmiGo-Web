@@ -7,6 +7,7 @@ import { familiesActiveIn, CLASS_LABELS } from '../data/fixedFamilies';
 import { loadVehicles, vehiclesValue } from './vehicles';
 import { loadStableState, stableValue } from '../features/horse-racing/horseStable';
 import { privateTroopInfluenceBonus } from './retainers';
+import { companiesValue, loadCompanies } from './company';
 
 export const WEIGHTS = { cohesion: 0.3, wealth: 0.4, influence: 0.3 };
 /** 财力满分对应的资产（10 亿 ₽） */
@@ -93,5 +94,6 @@ export const familyNetWorth = (cash: number, deposit: number, loan: number, held
   const stockValue = Array.isArray(holdings)
     ? holdings.reduce((s, h) => s + (h.shares || 0) * ((Array.isArray(stocks) ? stocks.find((x) => x.id === h.stockId)?.price : undefined) ?? h.avgCost ?? 0), 0)
     : 0;
-  return Math.max(0, cash + deposit - loan + propertyValue + carValue + stockValue + held + heirloomValue + kinIncome * KIN_INCOME_MONTHS);
+  const companyVal = companiesValue(loadCompanies());
+  return Math.max(0, cash + deposit - loan + propertyValue + carValue + stockValue + companyVal + held + heirloomValue + kinIncome * KIN_INCOME_MONTHS);
 };

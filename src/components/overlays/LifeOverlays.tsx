@@ -4,6 +4,7 @@ import { useGameApp } from '../../contexts/GameAppContext';
 import { antibodyNames, diseaseLabel } from '../../lib/disease';
 import { unlockAchievement } from '../../lib/achievements';
 import { isMinor } from '../../lib/monthly';
+import { MEDICINE_HOSPITAL_DISCOUNT, hasMedicineDegree, loadEducation } from '../../lib/education';
 import { BirthModal } from '../BirthModal';
 import { CalendarModal } from '../CalendarModal';
 import { HospitalModal } from '../HospitalModal';
@@ -68,6 +69,7 @@ export const LifeOverlay: React.FC<{ id: LifeOverlayId }> = ({ id }) => {
           gameYear={gameYear}
           gameMonth={gameMonth}
           parentsPay={isRegistered && isMinor(currentAge) && familyClass.parentsPayMedical}
+          extraDiscount={hasMedicineDegree(loadEducation()) ? MEDICINE_HOSPITAL_DISCOUNT : 1}
           disease={currentDisease}
           onCureDisease={() => {
             if (currentDisease && antibodyActions.gainRecoveryImmunity(currentDisease.id)) {

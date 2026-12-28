@@ -413,6 +413,8 @@ describe('1920.02 帝国覆亡与阿苏初期变革', () => {
       disarmedTroops: 0,
       dispersedGuards: 0,
       selfEmancipated: false,
+      nationalizedCompanies: 0,
+      nationalizationCompensation: 0,
     });
     expect(r.bankAccounts.russia_invest.deposit).toBe(0);
     expect(r.bankAccounts.russia_invest.loan).toBe(0);
