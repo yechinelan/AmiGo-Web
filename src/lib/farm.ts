@@ -54,8 +54,8 @@ export const COTTON_SUPPLY_BUFF_MONTHS = 3;
 export const WOOL_WORKSHOP_PROFIT_BONUS = 0.06;
 export const WOOL_SUPPLY_BUFF_MONTHS = 6;
 
-export const PERMANENT_WORKER_BASE_WAGE = 850;
-export const SEASONAL_WORKER_BASE_WAGE = 900;
+export const PERMANENT_WORKER_BASE_WAGE = 500;
+export const SEASONAL_WORKER_BASE_WAGE = 550;
 export const WW1_SEASONAL_WAGE_MULTIPLIER = 1.4;
 export const MAX_FARM_HELPERS = 2;
 export const MAX_STEAM_TRACTORS = 2;
@@ -98,6 +98,8 @@ export interface FarmTierDef {
   name: string;
   basePrice: number;
   plotCount: number;
+  /** 单地块相对自耕小农田的耕作面积倍率（同比例折算单块播种农资、畜牧养护与收获产值） */
+  acreageScale: number;
   baseMonthlyUpkeep: number;
   canBuildWinery: boolean;
   allowsCottonWithoutIrrigation: boolean;
@@ -225,6 +227,7 @@ export const FARM_TIERS: readonly FarmTierDef[] = [
     name: '城郊自耕小农田',
     basePrice: 18_000,
     plotCount: 4,
+    acreageScale: 1,
     baseMonthlyUpkeep: 90,
     canBuildWinery: false,
     allowsCottonWithoutIrrigation: false,
@@ -236,7 +239,8 @@ export const FARM_TIERS: readonly FarmTierDef[] = [
     name: '河谷乡绅田庄',
     basePrice: 140_000,
     plotCount: 8,
-    baseMonthlyUpkeep: 650,
+    acreageScale: 3,
+    baseMonthlyUpkeep: 450,
     canBuildWinery: true,
     allowsCottonWithoutIrrigation: true,
     reform1920Mode: 'trim_to_4',
@@ -247,7 +251,8 @@ export const FARM_TIERS: readonly FarmTierDef[] = [
     name: '领主大片农庄',
     basePrice: 680_000,
     plotCount: 14,
-    baseMonthlyUpkeep: 3_000,
+    acreageScale: 5,
+    baseMonthlyUpkeep: 1_800,
     canBuildWinery: true,
     allowsCottonWithoutIrrigation: true,
     reform1920Mode: 'nationalize',
@@ -616,10 +621,14 @@ export const farmFacilitiesBaseCost = (facilities: FarmFacilities): number => {
   return total;
 };
 
-/** 计算单地块播种或建栏在当前年月的农资投入 */
-export const farmCropInputCostAt = (cropId: CropId, year = 1870, month = 1): number => {
+/** 计算单地块播种或建栏在当前年月的农资投入（按农庄档位单块耕作面积倍率折算） */
+export const farmCropInputCostAt = (cropId: CropId, year = 1870, month = 1, tierId?: FarmTierId): number => {
   const def = cropById(cropId);
-  return def ? adjustForCpi(def.baseInput, year, month) : 0;
+  if (!def) {
+    return 0;
+  }
+  const scale = tierId ? (farmTierById(tierId)?.acreageScale ?? 1) : 1;
+  return adjustForCpi(Math.round(def.baseInput * scale), year, month);
 };
 
 /** 判断指定年份是否处于战乱或军事动荡期（1880–1881 或 1914–1919） */
@@ -936,7 +945,7 @@ export const canPlantCrop = (
   if (crop.requiresIrrigationOrManor && !tier.allowsCottonWithoutIrrigation && !farm.facilities.irrigation) {
     return { ok: false, reason: 'needs_irrigation' };
   }
-  const cost = farmCropInputCostAt(cropId, year, month);
+  const cost = farmCropInputCostAt(cropId, year, month, farm.tierId);
   if (coins < cost) {
     return { ok: false, reason: 'insufficient_cash', needed: cost };
   }
@@ -956,7 +965,7 @@ export const plantPlot = (
   if (!target || !target.plots[plotIndex] || target.plots[plotIndex].cropId !== null) {
     return { farms: [...owned], cost: 0, planted: false };
   }
-  const cost = farmCropInputCostAt(cropId, year, month);
+  const cost = farmCropInputCostAt(cropId, year, month, target.tierId);
   const farms = owned.map((f) => {
     if (f.uid !== uid) {
       return f;
@@ -1534,6 +1543,7 @@ export const settleMonthlyFarms = (
       adjustForCpi(farmFacilitiesBaseCost(farm.facilities), year, month) * FARM_FACILITY_MONTHLY_DEPRECIATION,
     );
     const tractorFuel = farm.facilities.steamTractors * adjustForCpi(STEAM_TRACTOR_BASE_FUEL, year, month);
+    const acreageScale = tier.acreageScale;
     let plotUpkeep = 0;
     for (const plot of farm.plots) {
       if (!plot.cropId) {
@@ -1544,10 +1554,10 @@ export const settleMonthlyFarms = (
         continue;
       }
       if (crop.monthlyUpkeep) {
-        plotUpkeep += adjustForCpi(crop.monthlyUpkeep, year, month);
+        plotUpkeep += adjustForCpi(Math.round(crop.monthlyUpkeep * acreageScale), year, month);
       }
       if (crop.quarterlyUpkeep && month % 3 === 0) {
-        plotUpkeep += adjustForCpi(crop.quarterlyUpkeep, year, month);
+        plotUpkeep += adjustForCpi(Math.round(crop.quarterlyUpkeep * acreageScale), year, month);
       }
     }
 
@@ -1788,7 +1798,9 @@ export const settleMonthlyFarms = (
 
       const finalBaseValue = Math.max(
         1,
-        Math.round(harvestBaseValue * fertMult * damageMult * labor.yieldFactor * techMult * fieldMult * dryerMult),
+        Math.round(
+          harvestBaseValue * acreageScale * fertMult * damageMult * labor.yieldFactor * techMult * fieldMult * dryerMult,
+        ),
       );
 
       // 触发作物专属联动

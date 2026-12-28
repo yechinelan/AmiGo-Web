@@ -8,6 +8,7 @@ import { DEPENDENT_CHILD_MAX_AGE, calculateLivingCost } from '../lib/livingCost'
 import { ageAt, childLifespan, FamilyMemberView, FamilyState } from '../lib/family';
 import { loadRetainers, monthlyRetainerCosts } from '../lib/retainers';
 import { activeFarmLinkages, loadFarms } from '../lib/farm';
+import { loadEducation } from '../lib/education';
 import { CurrencyIcon } from './CurrencyIcon';
 
 /** 物价指数与月度生活账单弹窗属性 */
@@ -52,6 +53,7 @@ export const CostModal: React.FC<CostModalProps> = ({
   const retainers = loadRetainers();
   const retainerCost = monthlyRetainerCosts(retainers, gameYear, gameMonth);
   const farmLinkages = activeFarmLinkages(loadFarms());
+  const education = loadEducation();
   const hasLivingParent = familyMembers.some((m) => m.kin === 'parent' && !m.isPlayer && m.status !== '已故');
   const spouseMember = familyMembers.find((m) => m.id === 'spouse' && m.status !== '已故');
   const minorChildrenCount = family.children.filter((c) => {
@@ -71,6 +73,7 @@ export const CostModal: React.FC<CostModalProps> = ({
     domesticSlaves: retainers.domesticSlaves,
     hiredServants: retainers.hiredServants,
     farmGrainDiscountRate: farmLinkages.grainLivingDiscountRate,
+    enrolledHigher: education.enrollment?.stage === 'higher',
   });
 
   const width = 320;

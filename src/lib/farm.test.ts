@@ -621,6 +621,73 @@ describe('农事灾害交互、1920 土地改革、传承与 20 年稳健收益�
     expect(annualized).toBeLessThan(0.3);
   });
 
+  it('河谷田庄与领主大片农庄按规模正常雇工轮作 20 年实现稳定正向回报', () => {
+    for (const cfg of [
+      { tier: 'manor_farm' as const, perm: 2, peak: 2, cap: 180_000 },
+      { tier: 'great_estate' as const, perm: 3, peak: 3, cap: 720_000 },
+    ]) {
+      let farms = buyFarm([], cfg.tier, 1870, 1, '瓦伦丁').farms;
+      const uid = farms[0].uid;
+      farms = buildFacility(farms, uid, 'irrigation', 1870, 1).farms;
+      farms = buildFacility(farms, uid, 'granary', 1870, 1).farms;
+      farms = buildFacility(farms, uid, 'wineryDryer', 1870, 1).farms;
+      farms = setFarmPermanentWorkers(farms, uid, cfg.perm);
+      let spent = 0;
+      let cashFlow = 0;
+      for (let i = 0; i < 240; i += 1) {
+        const y = 1870 + Math.floor(i / 12);
+        const m = (i % 12) + 1;
+        const isPeak = m === 3 || m === 4 || m === 9 || m === 10;
+        farms = setFarmSeasonalWorkers(farms, uid, isPeak ? cfg.peak : 0, m);
+        const half = Math.floor(farms[0].plots.length / 2);
+        for (const plot of farms[0].plots) {
+          if (plot.cropId !== null) {
+            continue;
+          }
+          if (plot.index >= half) {
+            const p = plantPlot(farms, uid, plot.index, 'cattle', y, m);
+            if (p.planted) {
+              spent += p.cost;
+              farms = p.farms;
+            }
+          } else if (m === 3 || m === 4) {
+            const crop = plot.fertility < 55 ? 'alfalfa' : plot.index % 2 === 0 ? 'spring_wheat' : 'cotton';
+            const p = plantPlot(farms, uid, plot.index, crop, y, m);
+            if (p.planted) {
+              spent += p.cost;
+              farms = p.farms;
+            }
+          }
+        }
+        const tick = settleMonthlyFarms(
+          {
+            farms,
+            year: y,
+            month: m,
+            cash: 5_000_000,
+            playerEmployed: false,
+            playerHealth: 90,
+            inPrison: false,
+            inMilitaryService: false,
+            hasRoyalEstate: cfg.tier === 'great_estate',
+            estateSlaves: 0,
+            privateTroops: 0,
+            hasTechBackground: false,
+            eligibleKinIds: new Set(),
+          },
+          QUIET_RNG,
+        );
+        farms = tick.farms;
+        cashFlow += tick.netCashDelta;
+      }
+      const net = cashFlow - spent;
+      const annualized = net / 20 / cfg.cap;
+      expect(net).toBeGreaterThan(0);
+      expect(annualized).toBeGreaterThan(0.06);
+      expect(annualized).toBeLessThan(0.35);
+    }
+  });
+
   it('农场三语元数据在英文模式下无中文泄漏', async () => {
     await changeLanguage('en');
     const cjk = /[\u4e00-\u9fff]/;

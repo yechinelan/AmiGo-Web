@@ -93,7 +93,7 @@ export interface Coachman {
   name: string;
 }
 /** 雇佣车夫的基准月薪（1870 年，按物价指数折算） */
-export const HIRED_COACHMAN_WAGE = 1_200;
+export const HIRED_COACHMAN_WAGE = 850;
 /** 买奴隶：一次性身价、每月基础口粮、声望变化 */
 export const SLAVE_PRICE = 12_000;
 export const SLAVE_FOOD = 300;
@@ -102,9 +102,9 @@ export const SLAVE_REPUTATION = -3;
 export const FREE_SLAVE_REPUTATION = 1;
 /** 帝国灭亡的年份起不能再买奴隶（精确节点为 1920.02） */
 export const SLAVE_TRADE_ENDS = 1920;
-/** 买来的车夫每月逃跑概率：平时、历史大事件期间、欠口粮的月份 */
-export const SLAVE_ESCAPE_CHANCE = 0.02;
-export const SLAVE_ESCAPE_CHANCE_EVENT = 0.1;
+/** 买来的车夫每月逃跑概率：平时 0.5%、历史大事件期间 5%、欠口粮月份 30% */
+export const SLAVE_ESCAPE_CHANCE = 0.005;
+export const SLAVE_ESCAPE_CHANCE_EVENT = 0.05;
 export const SLAVE_ESCAPE_CHANCE_UNFED = 0.3;
 
 // ---------- 马场 ----------

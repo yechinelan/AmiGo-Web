@@ -199,7 +199,7 @@
     "allowance": "零花 +{{amount}}",
     "noAllowance": "沒有零花（父母已故或好感度不足 30%）",
     "upkeepPaid": "居家開銷 -{{amount}}",
-    "upkeepArrears": "⚠️ 欠下居家開銷 {{added}}（累計 {{total}}）",
+    "upkeepArrears": "⚠️ 欠下居家開銷 {{added}}（累計 {{total}}，請留足現鈔或從銀行提現補繳）",
     "upkeepCold": "⚠️ 交不起居家開銷，住處沒有取暖照明",
     "repossessed": "⚠️ 「{{title}}」欠費超過 {{months}} 個月，已被收回",
     "defaultProperty": "房產",

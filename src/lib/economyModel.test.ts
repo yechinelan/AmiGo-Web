@@ -157,9 +157,52 @@ describe('阶层生活费与家庭抚养费', () => {
       hiredServants: 1,
     });
     expect(adultWithoutStaff.totalCost).toBe(22_000 + Math.round(22_000 * 0.35) + Math.round(22_000 * 0.4));
-    expect(adultWithStaff.serviceDiscountRate).toBeCloseTo(0.34, 4);
+    expect(adultWithStaff.serviceDiscountRate).toBeCloseTo(0.39, 4);
     expect(adultWithStaff.totalCost).toBeLessThan(adultWithoutStaff.totalCost);
     expect(marriageCostForClass('noble', 1870, 1)).toBeGreaterThan(marriageCostForClass('commoner', 1870, 1));
+
+    // 25 岁以下全职高等学府在读且有在世父母时免除成人生活费；满 25 岁不再免除
+    const student19 = calculateLivingCost({
+      classId: 'middle',
+      age: 19,
+      year: 1880,
+      month: 2,
+      hasLivingParent: true,
+      hasSpouse: false,
+      spouseEmployed: false,
+      minorChildrenCount: 0,
+      enrolledHigher: true,
+    });
+    expect(student19.coveredByParents).toBe(true);
+    expect(student19.totalCost).toBe(0);
+
+    const student25 = calculateLivingCost({
+      classId: 'middle',
+      age: 25,
+      year: 1886,
+      month: 2,
+      hasLivingParent: true,
+      hasSpouse: false,
+      spouseEmployed: false,
+      minorChildrenCount: 0,
+      enrolledHigher: true,
+    });
+    expect(student25.coveredByParents).toBe(false);
+    expect(student25.totalCost).toBeGreaterThan(0);
+
+    // 富商雇佣自由仆从（15% 抵扣）的月度抵扣额高于仆从基准月薪，形成正向降本激励
+    const merchantWithServant = calculateLivingCost({
+      classId: 'merchant',
+      age: 28,
+      year: 1870,
+      month: 1,
+      hasLivingParent: false,
+      hasSpouse: false,
+      spouseEmployed: false,
+      minorChildrenCount: 0,
+      hiredServants: 1,
+    });
+    expect(merchantWithServant.serviceDiscountAmount).toBeGreaterThan(700);
   });
 
   it('无力支付体面生活费时扣除声望，极端赤贫额外损耗健康', () => {

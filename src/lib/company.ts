@@ -91,7 +91,7 @@ export const COMPANY_DEFS: readonly CompanyDef[] = [
     baseCapital: 220_000,
     maxCount: 2,
     annualYield: 0.14,
-    annualFailureChance: 0.06,
+    annualFailureChance: 0.03,
     warBonus: 0,
     strikeAffected: false,
     russianTaxPenalty: 0.035,

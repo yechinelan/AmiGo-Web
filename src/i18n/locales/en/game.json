@@ -199,7 +199,7 @@
     "allowance": "Allowance +{{amount}}",
     "noAllowance": "No allowance (parents deceased or affinity < 30%)",
     "upkeepPaid": "Home upkeep -{{amount}}",
-    "upkeepArrears": "⚠️ Upkeep arrears +{{added}} (total {{total}})",
+    "upkeepArrears": "⚠️ Upkeep arrears +{{added}} (total {{total}}; keep cash on hand or withdraw from bank to settle)",
     "upkeepCold": "⚠️ Unpaid home upkeep — no heating or lighting",
     "repossessed": "⚠️ \"{{title}}\" overdue > {{months}} mo and foreclosed",
     "defaultProperty": "Property",

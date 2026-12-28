@@ -53,7 +53,7 @@ export const DOMESTIC_SLAVE_CAP: Record<ClassId, number> = {
 };
 
 /** 雇佣自由仆从月薪与上限（中产及以上可雇） */
-export const HIRED_SERVANT_WAGE = 1_200;
+export const HIRED_SERVANT_WAGE = 700;
 export const HIRED_SERVANT_CAP: Record<ClassId, number> = {
   slave: 0,
   beggar: 0,
@@ -68,7 +68,7 @@ export const HIRED_SERVANT_CAP: Record<ClassId, number> = {
 /** 马场/庄园奴工身价、上限及收益参数 */
 export const ESTATE_SLAVE_PRICE = 12_000;
 export const ESTATE_SLAVE_CAP = 3;
-export const ESTATE_SLAVE_RANCH_BONUS = 0.12;
+export const ESTATE_SLAVE_RANCH_BONUS = 0.25;
 export const ESTATE_SLAVE_UPKEEP_DISCOUNT = 0.15;
 
 /** 私兵招募费（1900 年前旧式武装 / 1900 年起洋枪装备）、月饷与各阶层上限 */

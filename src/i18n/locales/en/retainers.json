@@ -20,7 +20,7 @@
   },
   "servant": {
     "title": "Hired Free Servants ({{count}}/{{cap}})",
-    "desc": "Wage {{wage}}/mo; cuts class living costs by 10% each with zero reputation loss or escape risk."
+    "desc": "Wage {{wage}}/mo; cuts class living costs by 15% each with zero reputation loss or escape risk."
   },
   "estate": {
     "title": "Ranch / Estate Slaves ({{count}}/{{cap}})",

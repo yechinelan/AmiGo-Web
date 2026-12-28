@@ -12,7 +12,7 @@ export const CLASS_LIVING_COST: Record<ClassId, number> = {
   commoner: 450,
   modest: 1_100,
   middle: 2_800,
-  merchant: 8_000,
+  merchant: 5_000,
   noble: 22_000,
   royal: 65_000,
 };
@@ -38,12 +38,15 @@ export const MINOR_CHILD_COST_RATIO = 0.2;
 /** 计入家庭抚养费的未成年子女年龄上限（不含） */
 export const DEPENDENT_CHILD_MAX_AGE = 16;
 
+/** 全职高等学府在读期间仍由在世父母承担基本生活费的年龄上限（不含） */
+export const STUDENT_DEPENDENT_MAX_AGE = 25;
+
 /** 家奴每人抵扣的体面生活费比例及上限 */
 export const DOMESTIC_SLAVE_COST_DISCOUNT = 0.12;
 export const DOMESTIC_SLAVE_MAX_DISCOUNT = 0.48;
 /** 自由雇佣仆从每人抵扣的体面生活费比例及上限 */
-export const HIRED_SERVANT_COST_DISCOUNT = 0.1;
-export const HIRED_SERVANT_MAX_DISCOUNT = 0.3;
+export const HIRED_SERVANT_COST_DISCOUNT = 0.15;
+export const HIRED_SERVANT_MAX_DISCOUNT = 0.45;
 /** 家奴与仆从合计最高抵扣比例（保留最低刚性开销） */
 export const TOTAL_SERVICE_MAX_DISCOUNT = 0.6;
 
@@ -76,6 +79,8 @@ export interface LivingCostInput {
   hiredServants?: number;
   /** 自有农场主粮口粮抵扣比例（最高 25%） */
   farmGrainDiscountRate?: number;
+  /** 是否正处于全职高等学府在读（未满 25 岁且有在世父母时由父母承担基础生活费） */
+  enrolledHigher?: boolean;
 }
 
 /** 月度生活成本拆解结果 */
@@ -110,8 +115,9 @@ export const calculateLivingCost = (input: LivingCostInput): LivingCostBreakdown
     };
   }
 
-  // 未满 18 岁且有在世父母照料的孩童，基础生活费由父母承担
-  if (input.age < ADULT_AGE && input.hasLivingParent) {
+  // 未满 18 岁或 25 岁以下全职高等学府在读、且有在世父母照料时，基础生活费由父母承担
+  const dependentStudent = Boolean(input.enrolledHigher) && input.age < STUDENT_DEPENDENT_MAX_AGE;
+  if ((input.age < ADULT_AGE || dependentStudent) && input.hasLivingParent) {
     return {
       baseCost: 0,
       spouseCost: 0,

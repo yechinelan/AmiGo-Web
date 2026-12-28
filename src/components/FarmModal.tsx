@@ -590,7 +590,8 @@ export const FarmModal: React.FC<FarmModalProps> = ({
                   {FARM_CROPS.map((crop) => {
                     const check = canPlantCrop(activeFarm, plantingPlotIndex, crop.id, coins, gameYear, gameMonth);
                     const loc = farmCropText(crop);
-                    const cost = farmCropInputCostAt(crop.id, gameYear, gameMonth);
+                    const cost = farmCropInputCostAt(crop.id, gameYear, gameMonth, activeFarm.tierId);
+                    const yieldBase = Math.round(crop.baseYield * (farmTierById(activeFarm.tierId)?.acreageScale ?? 1));
                     return (
                       <div
                         key={crop.id}
@@ -607,7 +608,7 @@ export const FarmModal: React.FC<FarmModalProps> = ({
                           </div>
                           <p className="text-[10px] text-gray-400 leading-snug">{loc.desc}</p>
                           <div className="text-[10px] font-mono text-amber-300">
-                            {t('ui.costLabel', { cost: money(cost) })} · {t('ui.yieldLabel', { yield: money(crop.baseYield) })}
+                            {t('ui.costLabel', { cost: money(cost) })} · {t('ui.yieldLabel', { yield: money(yieldBase) })}
                           </div>
                         </div>
                         <button

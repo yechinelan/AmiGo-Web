@@ -120,8 +120,8 @@ describe('车夫', () => {
   it('买来的车夫平时少逃跑，动乱年份与断粮时更容易逃', () => {
     const slave = { kind: 'slave' as const, name: '伊万' };
     const fed = coachmanCost(slave, TURMOIL);
-    expect(settleGarage({ vehicles: [], licenses: [], coachman: slave, cash: fed, year: CALM }, always(0.05)).coachman).toBe(slave);
-    expect(settleGarage({ vehicles: [], licenses: [], coachman: slave, cash: fed, year: TURMOIL }, always(0.05)).coachman).toBeNull();
+    expect(settleGarage({ vehicles: [], licenses: [], coachman: slave, cash: fed, year: CALM }, always(0.04)).coachman).toBe(slave);
+    expect(settleGarage({ vehicles: [], licenses: [], coachman: slave, cash: fed, year: TURMOIL }, always(0.04)).coachman).toBeNull();
     expect(settleGarage({ vehicles: [], licenses: [], coachman: slave, cash: 0, year: CALM }, always(0.2)).coachman).toBeNull();
   });
 });

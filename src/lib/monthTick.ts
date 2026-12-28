@@ -548,6 +548,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
         domesticSlaves: activeRetainers.domesticSlaves,
         hiredServants: activeRetainers.hiredServants,
         farmGrainDiscountRate: farmLinkages?.grainLivingDiscountRate ?? 0,
+        enrolledHigher: input.education?.enrollment?.stage === 'higher',
       },
       livingCash,
     );
