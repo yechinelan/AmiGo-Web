@@ -9,12 +9,15 @@ vi.mock('../data/seasons', async (importOriginal) => ({ ...(await importOriginal
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe('切换到诺镑赛季', () => {
-  it('货币图标换成英镑样式', async () => {
+  it('货币图标换成英镑样式，并支持通过 currency 属性显式指定其他时代货币图标', async () => {
     const { CurrencyIcon } = await import('./CurrencyIcon');
     const el = document.createElement('div');
     const root = createRoot(el);
     act(() => root.render(createElement(CurrencyIcon, { size: 12 })));
     expect(el.querySelector('svg')?.getAttribute('class')).toContain('pound-sterling');
+
+    act(() => root.render(createElement(CurrencyIcon, { size: 12, currency: CURRENCIES.imperial_ruble })));
+    expect(el.querySelector('svg')?.getAttribute('class')).toContain('russian-ruble');
     act(() => root.unmount());
   });
 

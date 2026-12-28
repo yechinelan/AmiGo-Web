@@ -1,8 +1,20 @@
-// 赛季（第 55 题）：大版本更新（更改底层逻辑、新增玩法、过渡到阿苏 / 新联邦版本）时在末尾新增一个赛季。
-// 新增赛季后，上一赛季自动变为「以往赛季」；玩家本赛季的成就、积分、速通计时从头开始。
-// 每个赛季指定一种货币（第 75 题，见 currencies.ts）：帝国赛季用卢布，阿苏赛季用苏维埃卢布，联邦赛季用诺镑。
+// 赛季（第 55 题）：大版本更新（更改底层逻辑、新增玩法、开放阿苏 / 联邦后续年代）时在末尾新增一个赛季。
+// 新增赛季采用连续存档模式（方案 B）：老玩家既有存档与成就墙完整保留，新赛季榜单仅统计新赛季新增成就与积分。
+// 货币既可按赛季配置读取（CURRENCY），也可按当前存档所处游戏年月通过 currencyForDate(year, month) 动态分派。
 
 import { CURRENCIES, CurrencyDef, CurrencyId } from './currencies';
+
+/** 阿米诺斯苏维埃时代起始年月（1920.02 帝国覆亡） */
+export const SOVIET_ERA_START_YEAR = 1920;
+export const SOVIET_ERA_START_MONTH = 2;
+
+/** 阿米诺斯联邦共和国时代起始年月（1991.05.30《独立宪章》签署后次月起切入） */
+export const FEDERAL_ERA_START_YEAR = 1991;
+export const FEDERAL_ERA_START_MONTH = 6;
+
+/** 联邦诺镑（ANP）正式发行换币年月（1991.06–1992.05 为独立过渡通胀年） */
+export const NOB_POUND_START_YEAR = 1992;
+export const NOB_POUND_START_MONTH = 6;
 
 /** 游戏覆盖的三大历史时代标识，用于分派时代策略配置 */
 export type EraId = 'imperial' | 'soviet' | 'federal';
@@ -105,3 +117,29 @@ export const seasonById = (id: string): SeasonDef | undefined => ALL_SEASONS.fin
 
 /** 判断指定赛季是否已正式开放 */
 export const isSeasonReleased = (id: string): boolean => SEASONS.some((season) => season.id === id);
+
+const toYearMonthNumber = (year: number, month: number): number => year * 12 + (month - 1);
+
+/** 按存档所处游戏年月判定所属历史时代（用于连续存档跨时代分派） */
+export const eraForDate = (year: number, month = 1): EraId => {
+  const current = toYearMonthNumber(year, month);
+  if (current >= toYearMonthNumber(FEDERAL_ERA_START_YEAR, FEDERAL_ERA_START_MONTH)) {
+    return 'federal';
+  }
+  if (current >= toYearMonthNumber(SOVIET_ERA_START_YEAR, SOVIET_ERA_START_MONTH)) {
+    return 'soviet';
+  }
+  return 'imperial';
+};
+
+/** 按存档所处游戏年月判定法定流通货币（1991.06–1992.05 过渡年仍用苏维埃卢布，1992.06 起改用诺镑） */
+export const currencyForDate = (year: number, month = 1): CurrencyDef => {
+  const current = toYearMonthNumber(year, month);
+  if (current >= toYearMonthNumber(NOB_POUND_START_YEAR, NOB_POUND_START_MONTH)) {
+    return CURRENCIES.nob_pound;
+  }
+  if (current >= toYearMonthNumber(SOVIET_ERA_START_YEAR, SOVIET_ERA_START_MONTH)) {
+    return CURRENCIES.soviet_ruble;
+  }
+  return CURRENCIES.imperial_ruble;
+};

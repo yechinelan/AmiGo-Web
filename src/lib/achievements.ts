@@ -139,9 +139,21 @@ export const isSeasonReached = (minSeason: string | undefined, seasonId: string 
   return parseSeasonRank(seasonId) >= parseSeasonRank(minSeason);
 };
 
-/** 返回指定赛季生效的全部成就定义（排除尚未开放的未来赛季成就） */
+/** 返回指定赛季生效的全部成就定义（排除尚未开放的未来赛季成就，用于成就墙与全成就校验） */
 export const activeAchievementsForSeason = (seasonId: string = currentSeason().id): AchievementDef[] =>
   ACHIEVEMENTS.filter((a) => isSeasonReached(a.minSeason, seasonId));
+
+/**
+ * 返回指定赛季排行榜与速通榜计分的成就集合（方案 B：成就保留、榜单分期）。
+ * S1 统计所有 S1 生效成就；S2 及后续赛季仅统计该赛季新增开放的成就（minSeason === seasonId），
+ * 避免老玩家在旧赛季已解锁的成就因时间早于新赛季起始时间而无法计入新赛季速通榜。
+ */
+export const seasonTrackedAchievements = (seasonId: string = currentSeason().id): AchievementDef[] => {
+  if (parseSeasonRank(seasonId) <= 1) {
+    return activeAchievementsForSeason(seasonId);
+  }
+  return ACHIEVEMENTS.filter((a) => a.minSeason === seasonId);
+};
 
 /** 判断某项成就在当前或指定赛季是否可解锁 */
 export const isAchievementActiveInSeason = (id: string, seasonId: string = currentSeason().id): boolean => {

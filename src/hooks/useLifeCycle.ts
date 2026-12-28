@@ -19,6 +19,7 @@ import { DEFAULT_SLAVE_STATUS, saveSlaveStatus } from '../lib/slavery';
 import { EMPTY_EDUCATION_STATE, saveEducation } from '../lib/education';
 import { saveCompanies } from '../lib/company';
 import { EMPTY_FARM_META, saveFarmMeta, saveFarms } from '../lib/farm';
+import { EMPTY_GOLD_HOLDINGS, saveGoldHoldings } from '../lib/gold';
 import { EMPTY_ORG_STATE, saveOrg } from '../lib/org';
 import { EMPTY_ROYAL_REV_STATE, saveRoyalRevolution } from '../lib/royalRevolution';
 
@@ -123,6 +124,7 @@ export const useLifeCycle = ({
     saveCompanies([]);
     saveFarms([]);
     saveFarmMeta(EMPTY_FARM_META);
+    saveGoldHoldings(EMPTY_GOLD_HOLDINGS);
     saveOrg(EMPTY_ORG_STATE);
     saveRoyalRevolution(EMPTY_ROYAL_REV_STATE);
     setIsRegistered(true);

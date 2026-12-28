@@ -5,7 +5,9 @@ import {
   CURRENCY,
   PLANNED_SEASONS,
   SEASONS,
+  currencyForDate,
   currentSeason,
+  eraForDate,
   isSeasonReleased,
   pastSeasons,
   seasonById,
@@ -14,7 +16,9 @@ import { DEFAULT_LANGUAGE, changeLanguage, seasonText } from '../i18n';
 import {
   ERA_PROFILES,
   activeEraProfile,
+  convertTransitionAssets,
   convertTransitionCash,
+  eraProfileForDate,
   eraProfileForEra,
   eraProfileForSeason,
   isPrivateBusinessOpenAt,
@@ -112,7 +116,25 @@ describe('跨时代现金阶梯换币与上限结转', () => {
     expect(convertTransitionCash(450_000, rule)).toEqual({ convertedCash: 2_000, bondOverflow: 200 });
   });
 
-  it('S1 切入 S2 时按统一比例折算并截断超额现金至国家建设公债', () => {
+  it('按存档游戏年月动态分派时代、流通货币与时代策略（支持连续存档无缝跨代）', () => {
+    expect(eraForDate(1870, 1)).toBe('imperial');
+    expect(eraForDate(1920, 1)).toBe('imperial');
+    expect(eraForDate(1920, 2)).toBe('soviet');
+    expect(eraForDate(1991, 5)).toBe('soviet');
+    expect(eraForDate(1991, 6)).toBe('federal');
+    expect(eraForDate(2025, 1)).toBe('federal');
+
+    expect(currencyForDate(1920, 1).id).toBe('imperial_ruble');
+    expect(currencyForDate(1920, 2).id).toBe('soviet_ruble');
+    expect(currencyForDate(1992, 5).id).toBe('soviet_ruble');
+    expect(currencyForDate(1992, 6).id).toBe('nob_pound');
+
+    expect(eraProfileForDate(1900, 6).era).toBe('imperial');
+    expect(eraProfileForDate(1955, 8).era).toBe('soviet');
+    expect(eraProfileForDate(1995, 10).era).toBe('federal');
+  });
+
+  it('S1 切入 S2 时按统一比例折算并截断超额现金至国家建设公债，实物黄金完整豁免上限', () => {
     const rule = transitionRuleBetween('imperial', 'soviet');
     expect(rule).toBeDefined();
     if (!rule) {
@@ -121,5 +143,29 @@ describe('跨时代现金阶梯换币与上限结转', () => {
 
     expect(convertTransitionCash(120_000, rule)).toEqual({ convertedCash: 12_000, bondOverflow: 0 });
     expect(convertTransitionCash(900_000, rule)).toEqual({ convertedCash: 50_000, bondOverflow: 40_000 });
+
+    const withGold = convertTransitionAssets({ sourceCash: 500_000, goldGrams: 1_500 }, rule);
+    expect(withGold).toEqual({
+      convertedCash: 50_000,
+      bondOverflow: 0,
+      preservedGoldGrams: 1_500,
+      goldValueInTarget: 37_500,
+    });
+  });
+
+  it('S2 切入 S3 时实物黄金按原克重完整保留，规避 2,000 诺镑单户纸币上限', () => {
+    const rule = transitionRuleBetween('soviet', 'federal');
+    expect(rule).toBeDefined();
+    if (!rule) {
+      return;
+    }
+
+    const withGold = convertTransitionAssets({ sourceCash: 450_000, goldGrams: 1_000 }, rule);
+    expect(withGold).toEqual({
+      convertedCash: 2_000,
+      bondOverflow: 200,
+      preservedGoldGrams: 1_000,
+      goldValueInTarget: 11_000,
+    });
   });
 });

@@ -9,6 +9,7 @@ import { loadStableState, stableValue } from '../features/horse-racing/horseStab
 import { privateTroopInfluenceBonus } from './retainers';
 import { companiesValue, loadCompanies } from './company';
 import { farmsValue, loadFarms } from './farm';
+import { goldMarketValue, loadGoldHoldings } from './gold';
 
 export const WEIGHTS = { cohesion: 0.3, wealth: 0.4, influence: 0.3 };
 /** 财力满分对应的资产（10 亿 ₽） */
@@ -106,5 +107,6 @@ export const familyNetWorth = (
     : 0;
   const companyVal = companiesValue(loadCompanies());
   const farmVal = farmsValue(loadFarms(), year, month);
-  return Math.max(0, cash + deposit - loan + propertyValue + carValue + stockValue + companyVal + farmVal + held + heirloomValue + kinIncome * KIN_INCOME_MONTHS);
+  const goldVal = goldMarketValue(loadGoldHoldings(), year, month);
+  return Math.max(0, cash + deposit - loan + propertyValue + carValue + stockValue + companyVal + farmVal + goldVal + held + heirloomValue + kinIncome * KIN_INCOME_MONTHS);
 };

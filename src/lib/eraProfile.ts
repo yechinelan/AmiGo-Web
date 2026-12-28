@@ -1,5 +1,5 @@
 import type { CurrencyId } from '../data/currencies';
-import { currentSeason, seasonById, type EraId, type SeasonId } from '../data/seasons';
+import { currentSeason, eraForDate, seasonById, type EraId, type SeasonId } from '../data/seasons';
 
 /** 物价形成机制：单轨市场、官价与黑市双轨配给、大宗商品周期市场 */
 export type MarketPricingMode = 'single_market' | 'dual_track_ration' | 'commodity_cycle';
@@ -82,6 +82,10 @@ export interface EraTransitionRule {
   triggerMonth: number;
   cashConversionTiers: readonly CashConversionTier[];
   cashCapTarget: number;
+  /** 实物黄金是否免受纸币单户换币上限约束，原克重跨时代保留 */
+  goldPreserved: boolean;
+  /** 实物黄金在目标时代流通货币下的换币基准单价（每克） */
+  goldTargetPricePerGram: number;
   grantsPrivatizationVoucher: boolean;
   grantsDistributedFarmland: boolean;
 }
@@ -90,6 +94,12 @@ export interface EraTransitionRule {
 export interface TransitionCashSettlement {
   convertedCash: number;
   bondOverflow: number;
+}
+
+/** 跨时代现金与实物黄金合并结转结果：实物黄金按原克重保留，不受现金单户上限截断 */
+export interface TransitionAssetSettlement extends TransitionCashSettlement {
+  preservedGoldGrams: number;
+  goldValueInTarget: number;
 }
 
 /** 三赛季统一策略配置接口，供月度结算与各模块按时代分派规则，隔离跨赛季逻辑耦合 */
@@ -220,6 +230,8 @@ export const ERA_TRANSITIONS: readonly EraTransitionRule[] = [
     triggerMonth: 2,
     cashConversionTiers: [{ maxSourceAmount: null, sourcePerTarget: 10 }],
     cashCapTarget: 50_000,
+    goldPreserved: true,
+    goldTargetPricePerGram: 25,
     grantsPrivatizationVoucher: false,
     grantsDistributedFarmland: false,
   },
@@ -234,6 +246,8 @@ export const ERA_TRANSITIONS: readonly EraTransitionRule[] = [
       { maxSourceAmount: null, sourcePerTarget: 250 },
     ],
     cashCapTarget: 2_000,
+    goldPreserved: true,
+    goldTargetPricePerGram: 11,
     grantsPrivatizationVoucher: true,
     grantsDistributedFarmland: true,
   },
@@ -251,6 +265,9 @@ const isWithinWindow = (window: YearMonthWindow | undefined, year: number, month
 
 /** 按时代标识获取对应的策略配置 */
 export const eraProfileForEra = (era: EraId): EraProfile => ERA_PROFILES[era];
+
+/** 按存档所处游戏年月解析对应的时代策略配置（连续存档动态分派） */
+export const eraProfileForDate = (year: number, month = 1): EraProfile => eraProfileForEra(eraForDate(year, month));
 
 /** 按赛季标识解析策略配置；未知赛季回退至当前生效赛季对应时代 */
 export const eraProfileForSeason = (seasonId: string = currentSeason().id): EraProfile => {
@@ -302,4 +319,21 @@ export const convertTransitionCash = (sourceAmount: number, rule: EraTransitionR
   const convertedCash = Math.min(flooredTarget, rule.cashCapTarget);
   const bondOverflow = Math.max(0, flooredTarget - convertedCash);
   return { convertedCash, bondOverflow };
+};
+
+/** 合并结算跨时代纸币与实物黄金：纸币适用阶梯比例与单户上限，实物黄金按原克重完整跨时代保留 */
+export const convertTransitionAssets = (
+  assets: { sourceCash: number; goldGrams: number },
+  rule: EraTransitionRule,
+): TransitionAssetSettlement => {
+  const cashSettlement = convertTransitionCash(assets.sourceCash, rule);
+  const validGrams =
+    rule.goldPreserved && Number.isFinite(assets.goldGrams) && assets.goldGrams > 0
+      ? Math.floor(assets.goldGrams)
+      : 0;
+  return {
+    ...cashSettlement,
+    preservedGoldGrams: validGrams,
+    goldValueInTarget: Math.round(validGrams * rule.goldTargetPricePerGram),
+  };
 };
