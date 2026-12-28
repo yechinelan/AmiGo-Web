@@ -2,7 +2,7 @@
 
 > 来源：2026-11-14 通读代码时发现。按严重程度排序。未完成功能（TODO）见 [README.md](README.md) 第五节。
 >
-> **修复进度**：共 31 条，已修复 27 条。部分修复：#6（世界观用词仍在政治词库）、#23（赛季成绩仍可在限速内伪造）。未解决：#15（重置人生可绕过改名冻结）、#27（B 站排行榜无法在服务器端核验）。#6、#15、#27 需要产品决定。
+> **修复进度**：共 31 条，已修复 29 条。部分修复：#23（赛季成绩仍可在限速内伪造）。未解决：#27（B 站排行榜无法在服务器端核验）。#27 需要产品决定。
 > 已修复项通过 `npm run lint` 与 `npm run build` 验证；#23–#26 另有自动化测试（`npm test`）覆盖，其余条目暂无。**尚未在浏览器中逐条手动回归测试**。
 > 下方的行号是发现时的位置，修复后可能已偏移。
 
@@ -53,7 +53,7 @@
 - **修复思路**：`onLoginSuccess` 中同时 `setAuthUser(user)`。
 
 ### 6. 敏感词误判，可能误冻结改名 90 天
-- **状态**：🟡 部分修复（剩余部分待决定）：含拉丁字母的词改为整词匹配（`Augustus`、`Russell` 不再误判，`US`、`我是US`、`U.S.` 仍拦截）。`帝国`、`皇帝`、`皇上`、`人民` 仍在政治词库中，是否移出需词库维护者决定。
+- **状态**：✅ 已修复：含拉丁字母的词改为整词匹配（`Augustus`、`Russell` 不再误判，`US`、`我是US`、`U.S.` 仍拦截）；已将世界观常用词 `帝国`、`皇帝`、`皇上`、`人民` 移出政治词库（有回归测试 `sensitiveWords.test.ts`）。
 - **位置**：[src/utils/sensitiveWords.ts:36-44](src/utils/sensitiveWords.ts#L36-L44)、匹配逻辑 [src/utils/sensitiveWords.ts:131-152](src/utils/sensitiveWords.ts#L131-L152)
 - **原因**：
   - 匹配方式是转大写后做子串包含，短英文词 `US`、`SS`、`NC`、`CN`、`TW`、`HK`、`JP`、`TG`、`SB` 会命中大量正常名字。例如 `Augustus`、`Lucius` 含 `US`，`Russell` 含 `SS`。
@@ -112,7 +112,7 @@
 ## 后续发现
 
 ### 15. "重置人生"可绕过改名冻结
-- **状态**：⏸ 未修复，待产品决定。
+- **状态**：✅ 已修复：将 `amigo_name_change_timestamps`、`amigo_political_violation_count`、`amigo_name_freeze_until`、`amigo_political_violation_logs` 归入 `KEYS_KEPT_ON_RESET` 账号级保留列表，重置人生时保留并随云存档同步，违规、冻结与改名时立即触发云端同步（有回归测试 `sensitiveWords.test.ts`）。
 - **原因**：重置会清除 `amigo_political_violation_count`、`amigo_name_freeze_until` 等违规记录（原代码就是如此，本次保留了这一行为）。玩家被冻结改名 90 天后，可通过重置人生立即解封。
 - **待定**：是否把违规记录也归为账号级数据、重置时保留，需要产品决定。
 
