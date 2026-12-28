@@ -1,6 +1,7 @@
 {
   "toast": {
     "notRegistered": "❌ Complete Birth Registration to obtain citizenship before applying for overseas residency",
+    "enslaved": "❌ Cannot apply for overseas residency or citizenship while enslaved",
     "alreadyHas": "⚠️ You already hold permanent residency in [{{country}}]",
     "feeShort": "❌ Insufficient fee! {{cost}} {{symbol}} required, you have {{coins}} {{symbol}}",
     "assetsShort": "❌ Asset requirement not met! [{{country}}] requires personal reserves ≥ {{amount}} {{symbol}}",

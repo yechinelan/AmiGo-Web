@@ -104,6 +104,7 @@ export interface FamilyTabProps {
   /** 主动传位（第 58 题）：返回错误提示，成功返回 null */
   onRetireTo?: (heirId: string) => string | null;
   onOpenAuction?: () => void;
+  onOpenRetainers?: () => void;
   /** 抽奖得到的礼物背包 */
   giftInventory?: GiftInventory;
   setGiftInventory?: React.Dispatch<React.SetStateAction<GiftInventory>>;
@@ -138,6 +139,7 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
   heirlooms = [],
   curios = [],
   auctionOpen = false,
+  onOpenRetainers,
   onOpenAuction,
   giftInventory = {},
   lazy = false,
@@ -439,11 +441,41 @@ export const FamilyTab: React.FC<FamilyTabProps> = ({
             </div>
           </div>
 
+          {onOpenRetainers && (
+            <button
+              onClick={onOpenRetainers}
+              className={`w-full mt-3 py-2 px-3 rounded-xl border-2 border-black shadow-[0_2px_0_#000] active:translate-y-0.5 cursor-pointer flex items-center justify-between text-xs font-black ${
+                origin.classId === 'slave'
+                  ? 'bg-rose-500/90 hover:bg-rose-400 text-black'
+                  : 'bg-[#21232e] hover:bg-[#2a2d3e] text-amber-300'
+              }`}
+            >
+              <span>{origin.classId === 'slave' ? t('retainersBtnSlave') : t('retainersBtn')}</span>
+              <ChevronRight size={15} />
+            </button>
+          )}
+
           {guardianship && (
             <div className="mt-3 bg-sky-950/70 border-2 border-sky-500/60 rounded-xl p-2.5 text-[11px] font-bold text-sky-100">
               {guardianship.phase === 'holding'
-                ? t('guardianHolding', { guardian: guardianNameLabel(guardianship.guardianName), amount: guardianship.held.toLocaleString(), symbol: CURRENCY.symbol })
-                : t('guardianSupport', { guardian: guardianNameLabel(guardianship.guardianName), amount: guardianship.supportPerMonth.toLocaleString(), symbol: CURRENCY.symbol, months: guardianship.supportMonthsLeft })}
+                ? (guardianship.heldProperties?.length ?? 0) > 0
+                  ? t('guardianHoldingWithProperties', {
+                      guardian: guardianNameLabel(guardianship.guardianName),
+                      amount: guardianship.held.toLocaleString(),
+                      count: guardianship.heldProperties!.length,
+                      symbol: CURRENCY.symbol,
+                    })
+                  : t('guardianHolding', {
+                      guardian: guardianNameLabel(guardianship.guardianName),
+                      amount: guardianship.held.toLocaleString(),
+                      symbol: CURRENCY.symbol,
+                    })
+                : t('guardianSupport', {
+                    guardian: guardianNameLabel(guardianship.guardianName),
+                    amount: guardianship.supportPerMonth.toLocaleString(),
+                    symbol: CURRENCY.symbol,
+                    months: guardianship.supportMonthsLeft,
+                  })}
             </div>
           )}
           {(() => {

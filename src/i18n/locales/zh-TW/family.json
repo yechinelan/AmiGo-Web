@@ -43,6 +43,7 @@
     "children": "子嗣"
   },
   "guardianHolding": "👪 監護託管：{{guardian}}代管一半家產 {{amount}} {{symbol}}，你年滿 18 歲時返還。",
+  "guardianHoldingWithProperties": "👪 監護託管：{{guardian}}代管一半家產 {{amount}} {{symbol}} 與 {{count}} 戶繼承房產，你年滿 18 歲時一併返還。",
   "guardianSupport": "🙏 贍養{{guardian}}：每月上繳 {{amount}} {{symbol}}，還剩 {{months}} 個月。",
   "discontentTitle": "⚠️ 族人不滿（好感低於 {{threshold}}% 連續 {{months}} 個月的旁系會分家）",
   "discontentRow": "{{relation}} {{name}}：好感 {{affinity}}%，已不滿 {{months}} 個月",
@@ -135,15 +136,42 @@
     "antique": "茶葉古董"
   },
   "gifts": {
-    "tin_soldier": { "name": "錫製小兵", "desc": "一盒塗著鮮豔軍裝的錫兵玩偶。" },
-    "clockwork_train": { "name": "發條小火車", "desc": "上緊發條就能繞著軌道跑的黃銅小火車。" },
-    "music_box": { "name": "自動人偶八音盒", "desc": "打開盒蓋，小人偶會隨樂聲旋轉起舞。" },
-    "silk_handkerchief": { "name": "絲綢手帕", "desc": "繡著家族紋樣的絲綢手帕。" },
-    "pearl_brooch": { "name": "珍珠胸針", "desc": "鑲著淡水珍珠的銀質胸針。" },
-    "sapphire_necklace": { "name": "藍寶石項鍊", "desc": "一顆深藍色寶石墜在細金鍊上。" },
-    "black_tea": { "name": "裡海紅茶", "desc": "一罐產自裡海沿岸的上等紅茶。" },
-    "meerschaum_pipe": { "name": "海泡石菸斗", "desc": "雕著獅頭的海泡石菸斗，配一只皮囊。" },
-    "mantel_clock": { "name": "古董座鐘", "desc": "鎏金外殼的老座鐘，報時聲沉穩悠長。" }
+    "tin_soldier": {
+      "name": "錫製小兵",
+      "desc": "一盒塗著鮮豔軍裝的錫兵玩偶。"
+    },
+    "clockwork_train": {
+      "name": "發條小火車",
+      "desc": "上緊發條就能繞著軌道跑的黃銅小火車。"
+    },
+    "music_box": {
+      "name": "自動人偶八音盒",
+      "desc": "打開盒蓋，小人偶會隨樂聲旋轉起舞。"
+    },
+    "silk_handkerchief": {
+      "name": "絲綢手帕",
+      "desc": "繡著家族紋樣的絲綢手帕。"
+    },
+    "pearl_brooch": {
+      "name": "珍珠胸針",
+      "desc": "鑲著淡水珍珠的銀質胸針。"
+    },
+    "sapphire_necklace": {
+      "name": "藍寶石項鍊",
+      "desc": "一顆深藍色寶石墜在細金鍊上。"
+    },
+    "black_tea": {
+      "name": "裡海紅茶",
+      "desc": "一罐產自裡海沿岸的上等紅茶。"
+    },
+    "meerschaum_pipe": {
+      "name": "海泡石菸斗",
+      "desc": "雕著獅頭的海泡石菸斗，配一只皮囊。"
+    },
+    "mantel_clock": {
+      "name": "古董座鐘",
+      "desc": "鎏金外殼的老座鐘，報時聲沉穩悠長。"
+    }
   },
   "heirloomQuality": {
     "普通": "普通",
@@ -341,12 +369,30 @@
     }
   },
   "curioItems": {
-    "curio_candlestick": { "name": "鍍銀三叉燭台", "desc": "造型典雅的舊式銀鍍燭台，常擺在貴族客廳長桌上。" },
-    "curio_snuffbox": { "name": "琺瑯鼻菸盒", "desc": "盒蓋飾有細膩彩釉花卉紋樣的收藏級鼻菸盒。" },
-    "curio_tapestry": { "name": "高加索羊毛掛毯", "desc": "手工編織的幾何紋樣羊毛掛毯，色澤厚重耐久。" },
-    "curio_clock": { "name": "黃銅壁爐座鐘", "desc": "雕花黃銅外殼的機械座鐘，走時沉穩準確。" },
-    "curio_painting": { "name": "布津港風景油畫", "desc": "描繪十九世紀布津港冬日帆影的畫廊原作。" },
-    "curio_chess": { "name": "象牙雕花西洋棋", "desc": "成套精雕細琢的古董西洋棋，配胡桃木棋盤匣。" }
+    "curio_candlestick": {
+      "name": "鍍銀三叉燭台",
+      "desc": "造型典雅的舊式銀鍍燭台，常擺在貴族客廳長桌上。"
+    },
+    "curio_snuffbox": {
+      "name": "琺瑯鼻菸盒",
+      "desc": "盒蓋飾有細膩彩釉花卉紋樣的收藏級鼻菸盒。"
+    },
+    "curio_tapestry": {
+      "name": "高加索羊毛掛毯",
+      "desc": "手工編織的幾何紋樣羊毛掛毯，色澤厚重耐久。"
+    },
+    "curio_clock": {
+      "name": "黃銅壁爐座鐘",
+      "desc": "雕花黃銅外殼的機械座鐘，走時沉穩準確。"
+    },
+    "curio_painting": {
+      "name": "布津港風景油畫",
+      "desc": "描繪十九世紀布津港冬日帆影的畫廊原作。"
+    },
+    "curio_chess": {
+      "name": "象牙雕花西洋棋",
+      "desc": "成套精雕細琢的古董西洋棋，配胡桃木棋盤匣。"
+    }
   },
   "orphanage": "帝國育嬰堂",
   "generations": {
@@ -458,6 +504,9 @@
   },
   "guardianshipNotes": {
     "returned": "成年了！{{guardian}}返還託管資產 {{amount}} {{symbol}}",
+    "returnedWithProperties": "成年了！{{guardian}}返還託管資產 {{amount}} {{symbol}}，並移交 {{count}} 戶繼承房產",
+    "propertiesOnly": "成年了！{{guardian}}將代管的 {{count}} 戶繼承房產移交到你名下",
+    "guardianDeceasedProperties": "監護人{{guardian}}已離世，代管的 {{count}} 戶繼承房產直接移交到你名下",
     "supportEnded": "對{{guardian}}的贍養義務已結束"
   },
   "occFormat": {
@@ -541,7 +590,13 @@
     "市立学堂学生": "市立學堂學生",
     "自立门户": "自立門戶",
     "退居幕后": "退居幕後",
-    "待业": "待業"
+    "待业": "待業",
+    "庄园奴工": "莊園奴工",
+    "织坊奴婢": "織坊奴婢",
+    "马厩苦役": "馬廄苦役",
+    "浆洗奴婢": "漿洗奴婢",
+    "矿场苦役": "礦場苦役",
+    "灶房奴婢": "灶房奴婢"
   },
   "tags": {
     "当家人": "當家人",
@@ -652,5 +707,7 @@
     "retireDesc": "{{pred}}（{{age}} 歲）退居幕後，把家業傳給{{relation}} {{heir}}。",
     "inheritTitle": "傳承家業",
     "inheritDesc": "{{pred}} 辭世，享年 {{age}} 歲。{{relation}} {{heir}} 繼承家業，成為新一代當家人。"
-  }
+  },
+  "retainersBtn": "🛡️ 府邸奴僕、私兵與死士",
+  "retainersBtnSlave": "⛓️ 奴籍脫籍（贖身 / 逃亡）"
 }

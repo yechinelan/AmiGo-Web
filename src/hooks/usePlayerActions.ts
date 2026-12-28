@@ -16,6 +16,7 @@ import { heirloomById, heirloomReputationOf, heirloomSourceForEvent } from '../l
 import { addCase, appealCase, loadCases, saveCases, suitCase } from '../lib/court';
 import { JAIL_REPUTATION, crimeLabel, savePrison, saveCriminalRecord, recordOnRelease, sentenceTo, isInPrison } from '../lib/prison';
 import { CHILD_JOB_KEY } from '../lib/lineage';
+import { consumeSwornGuard, loadRetainers, saveRetainers } from '../lib/retainers';
 import { addLifeLog } from '../lib/lifeLog';
 import { CURRENT_JOB_KEY } from '../components/JobModal';
 import { CURRENCY } from '../data/seasons';
@@ -96,6 +97,7 @@ export const usePlayerActions = ({
 
     const histDef = historicalEventById(inst.defId);
     if (histDef) {
+      const currentRetainers = loadRetainers();
       const ctx = {
         age: currentAge,
         gender,
@@ -103,6 +105,7 @@ export const usePlayerActions = ({
         coins,
         inPrison: false,
         inMilitaryService: Boolean(militaryService),
+        privateTroops: currentRetainers.privateTroops,
       };
       const options = historicalOptionsFor(histDef, ctx);
       const option = options[optionIndex];
@@ -113,7 +116,23 @@ export const usePlayerActions = ({
       if (!res) {
         return null;
       }
-      const newHealth = godMode ? 100 : Math.max(0, Math.min(100, health + res.health));
+      // 遭遇被捕入狱或重伤濒危时，若有死士自动消耗 1 名死士舍身护主挡灾
+      let finalHealthDelta = res.health;
+      let finalJail = res.jail;
+      const severeThreat = Boolean(res.jail) || res.health <= -12 || (!godMode && health + res.health <= 0);
+      if (severeThreat) {
+        const afterGuard = consumeSwornGuard(currentRetainers);
+        if (afterGuard) {
+          saveRetainers(afterGuard);
+          finalHealthDelta = Math.max(0, res.health);
+          finalJail = undefined;
+          addLifeLog('大事', '死士舍身护主', `在「${histDef.title}」险境中，忠心死士拼死殿后替你脱险，免于重伤与牢狱之灾。`, undefined, {
+            key: 'guardSavedPlayer',
+          });
+          showToast(t('toast.guardSaved'));
+        }
+      }
+      const newHealth = godMode ? 100 : Math.max(0, Math.min(100, health + finalHealthDelta));
       setCoins((prev) => Math.max(0, prev + res.coins));
       setHealth(newHealth);
       if (res.reputation !== 0) {
@@ -144,8 +163,8 @@ export const usePlayerActions = ({
           symbol: CURRENCY.symbol,
         },
       });
-      if (res.jail) {
-        showToast(jailPlayer(res.jail.crime, res.jail.months));
+      if (finalJail) {
+        showToast(jailPlayer(finalJail.crime, finalJail.months));
       }
       if (res.criminalRecord) {
         saveCriminalRecord(recordOnRelease(res.criminalRecord.crime, gameYear, gameMonth));
@@ -199,13 +218,13 @@ export const usePlayerActions = ({
       }
       return {
         coins: res.coins,
-        health: res.health,
+        health: finalHealthDelta,
         score: res.score,
         text: res.text,
         succeeded: res.succeeded,
         reputation: res.reputation,
         heirloom: res.heirloom,
-        jail: res.jail,
+        jail: finalJail,
         criminalRecord: res.criminalRecord,
         grantSecretSociety: res.grantSecretSociety,
         startMilitaryService: res.startMilitaryService,
@@ -221,16 +240,31 @@ export const usePlayerActions = ({
       return null;
     }
     const result = resolveOption(option);
-    const newHealth = godMode ? 100 : Math.max(0, Math.min(100, health + result.health));
+    let finalSimHealth = result.health;
+    let finalSimJail = result.jail;
+    const simSevere = Boolean(result.jail) || result.health <= -12 || (!godMode && health + result.health <= 0);
+    if (simSevere) {
+      const afterGuard = consumeSwornGuard(loadRetainers());
+      if (afterGuard) {
+        saveRetainers(afterGuard);
+        finalSimHealth = Math.max(0, result.health);
+        finalSimJail = undefined;
+        addLifeLog('大事', '死士舍身护主', `遭遇「${def.title}」险境，忠心死士挺身挡灾，免于重伤与入狱。`, undefined, {
+          key: 'guardSavedPlayer',
+        });
+        showToast(t('toast.guardSaved'));
+      }
+    }
+    const newHealth = godMode ? 100 : Math.max(0, Math.min(100, health + finalSimHealth));
     setCoins((prev) => Math.max(0, prev + result.coins));
     setHealth(newHealth);
     setSimScore((n) => n + result.score);
     setSimEvents((prev) => prev.filter((e) => e.uid !== uid));
     addLifeLog('大事', def.headline, `${option.label}：${result.text}`, undefined, {
-      simEvent: { id: def.id, optionIndex, succeeded: result.succeeded, jailed: Boolean(result.jail), symbol: CURRENCY.symbol },
+      simEvent: { id: def.id, optionIndex, succeeded: result.succeeded, jailed: Boolean(finalSimJail), symbol: CURRENCY.symbol },
     });
-    if (result.jail) {
-      showToast(jailPlayer(result.jail.crime, result.jail.months));
+    if (finalSimJail) {
+      showToast(jailPlayer(finalSimJail.crime, finalSimJail.months));
     }
     if (result.lawsuit) {
       saveCases(addCase(loadCases(), suitCase(result.lawsuit, gameYear, gameMonth, inst.uid)));
@@ -265,7 +299,7 @@ export const usePlayerActions = ({
       addLifeLog('大事', '辞世', `${playerName} 离开了人世，享年 ${currentAge} 岁。`, undefined, { key: 'died', params: { name: playerName, age: currentAge } });
       setShowSuccession(true);
     }
-    return result;
+    return { ...result, health: finalSimHealth, jail: finalSimJail };
   };
 
   return { changeReputation, jailPlayer, handleDonate, handleSimResolve };

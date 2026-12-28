@@ -15,14 +15,25 @@ import {
 import { loadAccounts, saveAccounts as persistBankAccounts, formatRate, rateEventText } from '../lib/bank';
 import { loadMarket, saveMarket } from '../lib/stockMarket';
 import { loadLicenses, loadVehicles, loadCoachman, saveCoachman } from '../lib/vehicles';
+import { loadRetainers, saveRetainers } from '../lib/retainers';
+import { loadTaxState, saveTaxState } from '../lib/tax';
+import { loadSlaveStatus, saveSlaveStatus } from '../lib/slavery';
 import { loadPrison, savePrison, saveCriminalRecord, isInPrison } from '../lib/prison';
 import { readChildJob, CHILD_JOB_KEY } from '../lib/lineage';
 import { LAST_WORK_MONTH_KEY } from '../lib/monthly';
 import { addLifeLog } from '../lib/lifeLog';
 import { unlockAchievement } from '../lib/achievements';
-import { JOB_POSITIONS, readCurrentJobId } from '../components/JobModal';
+import { CURRENT_JOB_KEY, JOB_POSITIONS, readCurrentJobId } from '../components/JobModal';
 import { playSfx } from '../lib/audio';
 import { loadStableState, saveStableState } from '../features/horse-racing/horseStable';
+
+/** 月度推进结果，供出境游历等联动推进时间的模块读取推进后年月与存活状态 */
+export interface MonthAdvanceOutcome {
+  advanced: boolean;
+  nextYear?: number;
+  nextMonth?: number;
+  died?: boolean;
+}
 
 /**
  * 推进游戏月份：读取存档中的输入，调用纯函数 advanceMonth（lib/monthTick.ts）完成月度结算，
@@ -61,18 +72,18 @@ export const useMonthAdvance = ({
   const { isRegistered, gender, birthRegisteredYear, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, family, disease, playerTraits, reputation, guardianship, simEvents, historicalRecords, militaryService, auction, appearance, playerLifespan, antibodies, godMode } = game.state;
   const { setCoins, setHealth, setGameYear, setGameMonth, setBankDeposit, setBankLoan, setFamily, setDisease, setGuardianship, setSimEvents, setSimQuiet, setHistoricalRecords, setMilitaryService, setAuction, setAntibodies } = game.setters;
 
-  const handleNextMonth = () => {
+  const handleNextMonth = (): MonthAdvanceOutcome => {
     // 角色已故：不能继续推进时间（undefined.md 第 1 题）
     if (isRegistered && health <= 0) {
       showToast(t('toast.deceasedCannotAdvance'));
-      return;
+      return { advanced: false };
     }
 
     // 存在强制历史大事件（如一战征兵）未处理且当前不在狱中时，禁止继续推进月份（狱中放行以避免与服刑禁止推演死锁）
     if (isRegistered && !isInPrison() && hasBlockingHistoricalEvent(simEvents)) {
       setFastForwardRemaining(0);
       showToast(t('toast.mandatoryEventPending'));
-      return;
+      return { advanced: false };
     }
 
     let nextM = gameMonth + 1;
@@ -92,18 +103,29 @@ export const useMonthAdvance = ({
       const endLabel = seasonEndMonth < 12 ? `${seasonEndYear}.${seasonEndMonth < 10 ? `0${seasonEndMonth}` : seasonEndMonth}` : String(seasonEndYear);
       showToast(t('toast.seasonEnded', { year: endLabel, event: season.endEvent ?? t('toast.seasonEndedDefault') }));
       setFastForwardRemaining(0);
-      return;
+      return { advanced: false };
     }
     setGameMonth(nextM);
     setGameYear(nextY);
     try {
       localStorage.setItem('amigo_game_year', nextY.toString());
       localStorage.setItem('amigo_game_month', nextM.toString());
-    } catch (e) {}
+    } catch (err) {
+      console.warn('[月份推进] 保存游戏年月失败', err);
+    }
 
     // 结算本身是纯函数（lib/monthTick.ts）；这里读取存档中的输入，再把结果写回状态与存档
     const savedProps = loadStored<unknown>('amigo_owned_properties', null);
     const currentJobId = readCurrentJobId();
+    const jobMonthsWorked = (() => {
+      try {
+        const raw = Number(localStorage.getItem('amigo_job_months_worked') || 0);
+        return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
+      } catch (err) {
+        console.warn('[月份推进] 读取工龄月数失败', err);
+        return 0;
+      }
+    })();
     const r = advanceMonth({
       year: gameYear,
       month: gameMonth,
@@ -140,23 +162,44 @@ export const useMonthAdvance = ({
       historicalRecords,
       militaryService,
       job: (currentJobId ? JOB_POSITIONS.find((j) => j.id === currentJobId) : null) ?? null,
+      jobMonthsWorked,
       childJob: readChildJob(),
       horseStable: loadStableState(),
+      retainers: loadRetainers(),
+      taxState: loadTaxState(),
+      slaveStatus: loadSlaveStatus(),
     });
 
     if (r.horseStable) {
       saveStableState(r.horseStable);
+    }
+    if (r.retainers) {
+      saveRetainers(r.retainers);
+    }
+    if (r.taxState) {
+      saveTaxState(r.taxState);
+    }
+    if (r.slaveStatus) {
+      saveSlaveStatus(r.slaveStatus);
     }
 
     r.logs.forEach((entry) => addLifeLog(...entry));
     if (r.properties) {
       try {
         localStorage.setItem('amigo_owned_properties', JSON.stringify(r.properties));
-      } catch (e) {}
+      } catch (err) {
+        console.warn('[月份推进] 保存房产列表失败', err);
+      }
     }
-    if (r.coachman !== undefined) saveCoachman(r.coachman);
-    if (r.prison !== undefined) savePrison(r.prison);
-    if (r.criminalRecord) saveCriminalRecord(r.criminalRecord);
+    if (r.coachman !== undefined) {
+      saveCoachman(r.coachman);
+    }
+    if (r.prison !== undefined) {
+      savePrison(r.prison);
+    }
+    if (r.criminalRecord) {
+      saveCriminalRecord(r.criminalRecord);
+    }
     if (r.militaryService !== undefined) {
       saveMilitaryService(r.militaryService);
       setMilitaryService(r.militaryService);
@@ -168,7 +211,16 @@ export const useMonthAdvance = ({
     if (r.childJobEnded) {
       try {
         localStorage.removeItem(CHILD_JOB_KEY);
-      } catch (e) {}
+      } catch (err) {
+        console.warn('[月份推进] 清理童工存档失败', err);
+      }
+    }
+    if (r.jobCleared) {
+      try {
+        localStorage.setItem(CURRENT_JOB_KEY, '');
+      } catch (err) {
+        console.warn('[月份推进] 清理奴籍受限岗位失败', err);
+      }
     }
     if (r.salary > 0) {
       try {
@@ -176,7 +228,9 @@ export const useMonthAdvance = ({
         const months = Number(localStorage.getItem('amigo_job_months_worked') || 0) + 1;
         localStorage.setItem('amigo_job_earned_coins', String(earned));
         localStorage.setItem('amigo_job_months_worked', String(months));
-      } catch (e) {}
+      } catch (err) {
+        console.warn('[月份推进] 更新累计工龄与薪资统计失败', err);
+      }
       saveStored(LAST_WORK_MONTH_KEY, nextY * 12 + nextM);
     }
     const bankTotals = persistBankAccounts(r.bankAccounts);
@@ -220,6 +274,7 @@ export const useMonthAdvance = ({
     playSfx('month');
     // 等本月结算写入本地存档后再同步到云端
     setTimeout(() => void cloud.saveNow(), 1500);
+    return { advanced: true, nextYear: nextY, nextMonth: nextM, died: r.died };
   };
 
   // 开发测试工具：一键快进。每次只推进一个月，等界面用新状态重新渲染后再推进下一个月，

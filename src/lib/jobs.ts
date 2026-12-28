@@ -18,6 +18,12 @@ export interface JobPosition {
   desc: string;
   responsibilities: string[];
   requiresLicense?: LicenseId;
+  /** 每月额外体力/工伤健康损耗 */
+  healthCost?: number;
+  /** 应聘所需最低声望门槛 */
+  minReputation?: number;
+  /** 奴籍角色是否允许从事该基础体力劳役 */
+  slaveAllowed?: boolean;
 }
 
 /** 招聘单位档案 */
@@ -59,7 +65,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '俄文通译',
     category: '金融文职',
     department: '帝国涉外洋务局',
-    dailySalary: 1200,
+    dailySalary: 120,
     reqSkill: '俄语流利 · 学识≥30',
     iconName: 'Compass',
     badge: '外交文职',
@@ -72,7 +78,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '巡捕',
     category: '政法治安',
     department: '中央巡捕房',
-    dailySalary: 1050,
+    dailySalary: 100,
+    healthCost: 1,
     reqSkill: '格斗基础 · 体魄≥25',
     iconName: 'Shield',
     badge: '治安公职',
@@ -85,8 +92,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '关税稽查员',
     category: '政法治安',
     department: '边境帝国关税局',
-    dailySalary: 1500,
-    reqSkill: '心细如发 · 学识≥35',
+    dailySalary: 145,
+    minReputation: 10,
+    reqSkill: '心细如发 · 声望≥10',
     iconName: 'FileText',
     badge: '海关财政',
     badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
@@ -98,8 +106,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '交易所代理经纪人',
     category: '金融文职',
     department: '帝国证券交易所',
-    dailySalary: 2200,
-    reqSkill: '敏锐嗅觉 · 资本≥5万',
+    dailySalary: 250,
+    minReputation: 20,
+    reqSkill: '敏锐嗅觉 · 声望≥20',
     iconName: 'TrendingUp',
     badge: '高薪金融',
     badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50',
@@ -111,7 +120,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '铁路司炉工',
     category: '工程采掘',
     department: '远东铁路局总工务段',
-    dailySalary: 950,
+    dailySalary: 72,
+    healthCost: 1,
+    slaveAllowed: true,
     reqSkill: '吃苦耐劳 · 体魄≥30',
     iconName: 'Flame',
     badge: '重工体力',
@@ -124,7 +135,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '矿井工',
     category: '工程采掘',
     department: '阿穆尔重工采矿场',
-    dailySalary: 1100,
+    dailySalary: 95,
+    healthCost: 2,
+    slaveAllowed: true,
     reqSkill: '耐受恶劣环境 · 体魄≥35',
     iconName: 'Cpu',
     badge: '硬核采掘',
@@ -137,7 +150,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '伐木场巡林员',
     category: '工程采掘',
     department: '北方兴安林业局',
-    dailySalary: 880,
+    dailySalary: 68,
     reqSkill: '野外生存 · 体魄≥20',
     iconName: 'Compass',
     badge: '林业巡视',
@@ -150,7 +163,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '医院/诊所医务助手',
     category: '教育医疗',
     department: '布津综合医院',
-    dailySalary: 980,
+    dailySalary: 85,
     reqSkill: '护理常识 · 心细体贴',
     iconName: 'Zap',
     badge: '医疗卫生',
@@ -163,8 +176,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '水电厂机械技师',
     category: '工业制造',
     department: '松花江水力发电总厂',
-    dailySalary: 1800,
-    reqSkill: '机械工程 · 学识≥35',
+    dailySalary: 190,
+    minReputation: 10,
+    reqSkill: '机械工程 · 声望≥10',
     iconName: 'Cpu',
     badge: '电力技术',
     badgeColor: 'bg-blue-600/20 text-blue-300 border-blue-600/50',
@@ -176,8 +190,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '俄语同文馆教员',
     category: '教育医疗',
     department: '皇家同文翻译学堂',
-    dailySalary: 1600,
-    reqSkill: '俄语精通 · 名望≥20',
+    dailySalary: 165,
+    minReputation: 15,
+    reqSkill: '俄语精通 · 声望≥15',
     iconName: 'GraduationCap',
     badge: '名门授业',
     badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/50',
@@ -189,7 +204,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '排字工',
     category: '工业制造',
     department: '帝国远东日报社印刷厂',
-    dailySalary: 850,
+    dailySalary: 64,
     reqSkill: '手速敏捷 · 识字无误',
     iconName: 'FileText',
     badge: '报纸出版',
@@ -202,7 +217,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '纺织厂工人',
     category: '工业制造',
     department: '第一纺织大工坊',
-    dailySalary: 720,
+    dailySalary: 58,
+    slaveAllowed: true,
     reqSkill: '眼疾手快 · 动作熟练',
     iconName: 'Building2',
     badge: '轻工流水',
@@ -215,8 +231,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '远洋领航员',
     category: '交通海事',
     department: '海峡远洋航运工会',
-    dailySalary: 2800,
-    reqSkill: '航海观测 · 学识≥40',
+    dailySalary: 340,
+    minReputation: 35,
+    reqSkill: '航海观测 · 声望≥35',
     iconName: 'Anchor',
     badge: '高级航海',
     badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/50',
@@ -228,8 +245,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '律政士',
     category: '政法治安',
     department: '远东最高律政师公会',
-    dailySalary: 2500,
-    reqSkill: '精通法律 · 名望≥30',
+    dailySalary: 280,
+    minReputation: 30,
+    reqSkill: '精通法律 · 声望≥30',
     iconName: 'Scale',
     badge: '高端诉讼',
     badgeColor: 'bg-[#a68245]/20 text-[#eab308] border-[#a68245]/50',
@@ -241,8 +259,10 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '缉私官',
     category: '政法治安',
     department: '帝国缉私总署',
-    dailySalary: 1950,
-    reqSkill: '武力强悍 · 体魄≥35',
+    dailySalary: 215,
+    healthCost: 1,
+    minReputation: 20,
+    reqSkill: '武力强悍 · 声望≥20',
     iconName: 'Shield',
     badge: '缉私特警',
     badgeColor: 'bg-red-600/20 text-red-400 border-red-600/50',
@@ -254,7 +274,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '抄录员',
     category: '金融文职',
     department: '市政档案文书馆',
-    dailySalary: 650,
+    dailySalary: 55,
     reqSkill: '字迹工整 · 耐性极佳',
     iconName: 'FileText',
     badge: '基础文员',
@@ -267,7 +287,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '教习',
     category: '教育医疗',
     department: '白山崇文书院',
-    dailySalary: 1400,
+    dailySalary: 130,
     reqSkill: '经史通晓 · 学识≥25',
     iconName: 'GraduationCap',
     badge: '传统教头',
@@ -280,8 +300,10 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '冠军',
     category: '体育文娱',
     department: '地下打斗黑擂台',
-    dailySalary: 3200,
-    reqSkill: '擂台战神 · 体魄≥50',
+    dailySalary: 430,
+    healthCost: 3,
+    minReputation: 25,
+    reqSkill: '擂台战神 · 声望≥25',
     iconName: 'Award',
     badge: '擂台传奇',
     badgeColor: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/50 font-black',
@@ -293,7 +315,9 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '煤炭工人',
     category: '工程采掘',
     department: '远东黑金煤炭堆场',
-    dailySalary: 1000,
+    dailySalary: 75,
+    healthCost: 2,
+    slaveAllowed: true,
     reqSkill: '不怕脏累 · 体力充沛',
     iconName: 'Flame',
     badge: '煤炭采矿',
@@ -306,7 +330,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '炼油厂工人',
     category: '工业制造',
     department: '皇家火油分馏炼制厂',
-    dailySalary: 1250,
+    dailySalary: 110,
+    healthCost: 1,
     reqSkill: '化工基础 · 谨慎小心',
     iconName: 'Building2',
     badge: '石油化工',
@@ -319,7 +344,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '车夫',
     category: '交通海事',
     department: '北城车马行',
-    dailySalary: 700,
+    dailySalary: 60,
     reqSkill: '持马车执照 · 识得街巷',
     iconName: 'Compass',
     badge: '需马车执照',
@@ -333,7 +358,8 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '马夫',
     category: '交通海事',
     department: '皇家御马场',
-    dailySalary: 650,
+    dailySalary: 50,
+    slaveAllowed: true,
     reqSkill: '吃苦耐劳 · 不怕脏累',
     iconName: 'Building2',
     badge: '马厩杂役',
@@ -346,7 +372,7 @@ export const JOB_POSITIONS: JobPosition[] = [
     title: '驯马师',
     category: '体育文娱',
     department: '皇家御马场',
-    dailySalary: 1100,
+    dailySalary: 105,
     reqSkill: '懂马性 · 骑术精湛',
     iconName: 'Award',
     badge: '驯养技艺',
@@ -650,13 +676,18 @@ export interface JobApplicationContext {
   inMilitaryService?: boolean;
   hasCriminalRecord: boolean;
   ownedLicenses: LicenseId[];
+  /** 当家人当前声望（传入时校验岗位声望门槛） */
+  reputation?: number;
+  /** 当家人当前阶层（奴籍仅允许从事基础劳役岗位） */
+  classId?: string;
 }
 
 /** 应聘资格校验结果 */
 export type JobApplicationCheck =
   | { ok: true }
-  | { ok: false; reason: 'too_young' | 'already_in' | 'in_prison' | 'in_military' | 'barred' }
-  | { ok: false; reason: 'need_license'; licenseId: LicenseId };
+  | { ok: false; reason: 'too_young' | 'already_in' | 'in_prison' | 'in_military' | 'barred' | 'enslaved' }
+  | { ok: false; reason: 'need_license'; licenseId: LicenseId }
+  | { ok: false; reason: 'need_reputation'; minReputation: number };
 
 /** 校验玩家当前是否满足应聘指定岗位的全部条件 */
 export const checkJobApplication = (job: JobPosition, ctx: JobApplicationContext): JobApplicationCheck => {
@@ -672,8 +703,14 @@ export const checkJobApplication = (job: JobPosition, ctx: JobApplicationContext
   if (ctx.inMilitaryService) {
     return { ok: false, reason: 'in_military' };
   }
+  if (ctx.classId === 'slave' && !job.slaveAllowed) {
+    return { ok: false, reason: 'enslaved' };
+  }
   if (barredByRecord(job, ctx.hasCriminalRecord)) {
     return { ok: false, reason: 'barred' };
+  }
+  if (job.minReputation && ctx.reputation !== undefined && ctx.reputation < job.minReputation) {
+    return { ok: false, reason: 'need_reputation', minReputation: job.minReputation };
   }
   if (!meetsLicense(job, ctx.ownedLicenses)) {
     return { ok: false, reason: 'need_license', licenseId: job.requiresLicense! };

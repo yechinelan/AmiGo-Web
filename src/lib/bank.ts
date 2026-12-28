@@ -37,15 +37,21 @@ export interface BankInfo {
   desc: string;
 }
 
+/** 跨行合计信用贷款总额相对年收入的最大倍数 */
+export const LOAN_INCOME_MULTIPLE = 3;
+
+/** 贷款基准年利率相对全市场最高存款年利率的最低利差 */
+export const MIN_LOAN_DEPOSIT_SPREAD = 0.02;
+
 export const BANK_LIST: BankInfo[] = [
   {
     id: 'aminoac',
     name: 'Bank Of Aminoac（阿米诺斯银行）',
     shortName: 'Bank Of Aminoac',
     type: '商业巨头',
-    rate: '4.8% 活期年化',
-    depositRate: 0.048,
-    loanRate: 0.08,
+    rate: '3.2% 活期年化',
+    depositRate: 0.032,
+    loanRate: 0.085,
     maxLoan: 1000000,
     openFee: 0,
     badge: '免开户费',
@@ -56,9 +62,9 @@ export const BANK_LIST: BankInfo[] = [
     name: '阿米诺斯储蓄银行',
     shortName: '阿米诺斯储蓄银行',
     type: '官方储蓄',
-    rate: '5.8% 定期年化',
-    depositRate: 0.058,
-    loanRate: 0.09,
+    rate: '4.0% 定期年化',
+    depositRate: 0.04,
+    loanRate: 0.095,
     maxLoan: 500000,
     openFee: 1000,
     badge: '保本保息',
@@ -69,9 +75,9 @@ export const BANK_LIST: BankInfo[] = [
     name: '俄罗斯投资银行',
     shortName: '俄罗斯投资银行',
     type: '资本投资',
-    rate: '8.5%~16% 浮动',
-    depositRate: [0.085, 0.16],
-    loanRate: 0.14,
+    rate: '4.0%~6.0% 浮动',
+    depositRate: [0.04, 0.06],
+    loanRate: 0.115,
     maxLoan: 3000000,
     openFee: 10000,
     badge: '高额信贷',
@@ -82,13 +88,13 @@ export const BANK_LIST: BankInfo[] = [
     name: 'Совместный банк России и Аминоас诺汇银行',
     shortName: '俄罗斯与阿米诺斯联合银行',
     type: '跨国银团',
-    rate: '12.0% 尊享年化',
-    depositRate: 0.12,
-    loanRate: 0.16,
+    rate: '6.0% 尊享年化',
+    depositRate: 0.06,
+    loanRate: 0.13,
     maxLoan: 10000000,
     openFee: 50000,
     badge: 'VIP尊享',
-    desc: '俄阿两国超级财团联合创立，VIP黑卡通道，享有极高利息与千万信贷。',
+    desc: '俄阿两国超级财团联合创立，VIP黑卡通道，享有高额稳健利息与千万信贷。',
   },
 ];
 
@@ -115,7 +121,59 @@ export const RATE_EVENTS: RateEvent[] = [
 export const currentRateEvent = (year: number): RateEvent | null =>
   RATE_EVENTS.find((e) => year >= e.fromYear && year <= e.toYear) ?? null;
 
-export const loanRateFor = (bank: BankInfo, year: number): number => bank.loanRate + (currentRateEvent(year)?.loanRateDelta ?? 0);
+/** 计算全市场各银行的最高存款年利率上限，用于约束贷款利率下限以杜绝跨行套利 */
+export const maxMarketDepositRate = (banks: readonly BankInfo[] = BANK_LIST): number =>
+  banks.reduce((max, b) => {
+    const upper = Array.isArray(b.depositRate) ? b.depositRate[1] : b.depositRate;
+    return Math.max(max, upper);
+  }, 0);
+
+export const loanRateFor = (bank: BankInfo, year: number): number => {
+  const minSafeRate = maxMarketDepositRate() + MIN_LOAN_DEPOSIT_SPREAD;
+  return Math.max(bank.loanRate, minSafeRate) + (currentRateEvent(year)?.loanRateDelta ?? 0);
+};
+
+/** 汇总用于授信评估的稳定年收入（在职薪资、俸禄与出租房产租金） */
+export const calculateAnnualLoanIncome = (input: {
+  monthlySalary: number;
+  stipend: number;
+  monthlyRentalIncome: number;
+}): number => {
+  const monthly =
+    Math.max(0, input.monthlySalary) +
+    Math.max(0, input.stipend) +
+    Math.max(0, input.monthlyRentalIncome);
+  return Math.max(0, Math.floor(monthly * 12));
+};
+
+/** 银行信贷授信额度拆解 */
+export interface LoanLimitSummary {
+  bankRemaining: number;
+  incomeCap: number;
+  totalLoan: number;
+  incomeRemaining: number;
+  available: number;
+}
+
+/** 计算指定银行的可用信贷额度，同时受本行授信上限与全行累计年收入倍数约束 */
+export const calculateLoanLimit = (
+  bank: BankInfo,
+  accounts: BankAccounts,
+  annualIncome: number,
+): LoanLimitSummary => {
+  const bankLoan = accounts[bank.id]?.loan ?? 0;
+  const bankRemaining = Math.max(0, bank.maxLoan - bankLoan);
+  const totalLoan = totalsOf(accounts).loan;
+  const incomeCap = Math.max(0, Math.floor(Math.max(0, annualIncome) * LOAN_INCOME_MULTIPLE));
+  const incomeRemaining = Math.max(0, incomeCap - totalLoan);
+  return {
+    bankRemaining,
+    incomeCap,
+    totalLoan,
+    incomeRemaining,
+    available: Math.min(bankRemaining, incomeRemaining),
+  };
+};
 
 export const depositRateFor = (bank: BankInfo, rng: () => number = Math.random): number =>
   Array.isArray(bank.depositRate) ? bank.depositRate[0] + rng() * (bank.depositRate[1] - bank.depositRate[0]) : bank.depositRate;
@@ -565,7 +623,11 @@ export const settleMonthlyInterest = (
     next[bank.id] = { ...acc, deposit, loan, transactions: [...txs, ...acc.transactions].slice(0, 200) };
   }
   // 保留不在列表中的未知账户
-  for (const [id, acc] of Object.entries(accounts)) if (!next[id]) next[id] = acc;
+  for (const [id, acc] of Object.entries(accounts)) {
+    if (!next[id]) {
+      next[id] = acc;
+    }
+  }
 
   return { accounts: next, cashPaid, depositInterest, loanInterest, capitalized, event: currentRateEvent(year) };
 };

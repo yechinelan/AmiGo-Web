@@ -78,6 +78,7 @@ export interface ImmigrationModalProps {
   gameYear: number;
   gameMonth: number;
   isRegistered: boolean;
+  classId?: string;
   playerName: string;
   health: number;
   setHealth: React.Dispatch<React.SetStateAction<number>>;
@@ -305,6 +306,7 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
   gameYear,
   gameMonth,
   isRegistered,
+  classId = '',
   playerName,
   health,
   setHealth: _setHealth,
@@ -377,6 +379,10 @@ export const ImmigrationModal: React.FC<ImmigrationModalProps> = ({
   const handleApplyResidency = (prog: ResidencyProgram) => {
     if (!isRegistered) {
       showToast(t('toast.notRegistered'));
+      return;
+    }
+    if (classId === 'slave') {
+      showToast(t('toast.enslaved'));
       return;
     }
 

@@ -13,7 +13,7 @@ export const REP = {
   /** 继承人获得前任声望的比例 */
   heirShare: 0.5,
 };
-export const HIGH_SALARY = 40000;
+export const HIGH_SALARY = 4500;
 /** 慈善：每 10,000 ₽ 声望 +1，每个游戏月最多 +5 */
 export const CHARITY_UNIT = 10000;
 export const CHARITY_MONTHLY_CAP = 5;

@@ -2,16 +2,22 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_LANGUAGE, changeLanguage } from '../i18n';
 import {
   HISTORICAL_VISAS,
+  TRAVEL_HEALTH_BONUS,
+  TRAVEL_SWING_BY_COUNTRY,
   TravelLog,
   calculateVisaExpiry,
+  canRecoverTravelHealth,
   checkVisaApplication,
   consumeVisaEntry,
   createIssuedVisa,
   filterAndSortCountryVisas,
   filterCountryVisaGroups,
   groupVisasByCountry,
+  isVisaExpired,
   migrateTravelLogs,
   resolveTravelOutcome,
+  rollZeroMeanTravelCoins,
+  syncExpiredVisas,
   travelLogDisplay,
 } from './visa';
 
@@ -76,12 +82,49 @@ describe('签证目录筛选、申办校验、签发有效期与出境消耗', (
     expect(list[0].entriesRemaining).toBe(0);
     expect(list[0].status).toBe('expired');
 
-    const outcome = resolveTravelOutcome(inv, 1876, 8, 'log_1', () => 0);
-    expect(outcome.gainCoins).toBeGreaterThan(0);
-    expect(outcome.gainHealth).toBeGreaterThan(0);
-    expect(outcome.log.countryCode).toBe('USA');
-    expect(outcome.log.visaId).toBe('usa_ny');
-    expect(outcome.log.stampColor).toBe('#eab308');
+    const profitOutcome = resolveTravelOutcome(inv, 1876, 8, 'log_1', () => 0.99, { canRecoverHealth: true });
+    expect(profitOutcome.gainCoins).toBeGreaterThan(0);
+    expect(profitOutcome.gainHealth).toBe(TRAVEL_HEALTH_BONUS);
+    expect(profitOutcome.log.countryCode).toBe('USA');
+    expect(profitOutcome.log.visaId).toBe('usa_ny');
+    expect(profitOutcome.log.stampColor).toBe('#eab308');
+
+    const lossOutcome = resolveTravelOutcome(inv, 1876, 9, 'log_2', () => 0, { canRecoverHealth: false });
+    expect(lossOutcome.gainCoins).toBeLessThan(0);
+    expect(lossOutcome.gainHealth).toBe(0);
+  });
+
+  it('出境游历收支对称分布且期望为 0，健康恢复每年最多生效一次，过期签证不可出境', () => {
+    const swing = TRAVEL_SWING_BY_COUNTRY.USA;
+    const steps = Math.round(swing / 100);
+    const totalBuckets = 2 * steps + 1;
+    let sum = 0;
+    for (let i = 0; i < totalBuckets; i++) {
+      sum += rollZeroMeanTravelCoins('USA', () => (i + 0.5) / totalBuckets);
+    }
+    expect(sum).toBe(0);
+
+    expect(canRecoverTravelHealth(null, 1875)).toBe(true);
+    expect(canRecoverTravelHealth(1874, 1875)).toBe(true);
+    expect(canRecoverTravelHealth(1875, 1875)).toBe(false);
+
+    const shortVisa = createIssuedVisa(ukVisa, 1875, 6, 'v_exp');
+    expect(isVisaExpired(shortVisa, shortVisa.expireYear, shortVisa.expireMonth)).toBe(false);
+    expect(isVisaExpired(shortVisa, shortVisa.expireYear, shortVisa.expireMonth + 1)).toBe(true);
+
+    expect(
+      checkVisaApplication(ukVisa, {
+        passportIssued: true,
+        issuedVisas: [shortVisa],
+        coins: 50000,
+        isExpedited: false,
+        gameYear: shortVisa.expireYear + 1,
+        gameMonth: 1,
+      }),
+    ).toEqual({ ok: true, totalCost: ukVisa.cost });
+
+    const synced = syncExpiredVisas([shortVisa], shortVisa.expireYear + 1, 1);
+    expect(synced[0].status).toBe('expired');
   });
 });
 

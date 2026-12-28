@@ -3,6 +3,7 @@ import { AlertCircle, Building2, ChevronLeft, Home, Key, Sparkles, TrendingUp } 
 import { useTranslation } from 'react-i18next';
 import { CURRENCY } from '../data/seasons';
 import { addLifeLog } from '../lib/lifeLog';
+import type { Guardianship } from '../lib/guardianship';
 import {
   CurrentRental,
   HOUSING_CATEGORY_ALL,
@@ -10,6 +11,7 @@ import {
   HOUSING_MARKET_PROPERTIES,
   HousingSortOption,
   LEASE_TERMINATE_REFUND_RATE,
+  MIN_BUY_PROPERTY_AGE,
   OwnedProperty,
   PropertyItem,
   RENOVATION_TIER_KEYS,
@@ -17,6 +19,7 @@ import {
   buyPropertyState,
   calculateRenovationUpgrade,
   calculateSellProceeds,
+  canBuyProperty,
   filterAndSortProperties,
   payArrearsState,
   propertyText,
@@ -44,6 +47,12 @@ export interface HousingModalProps {
   gameYear: number;
   gameMonth: number;
   isRegistered: boolean;
+  /** 当家人当前年龄，未满 18 岁禁止购房 */
+  age?: number;
+  /** 当前家族阶层（奴籍禁止置产） */
+  classId?: string;
+  /** 未成年监护状态，用于在房产页展示由监护人代管的继承房产 */
+  guardianship?: Guardianship | null;
   playerName: string;
   health: number;
   setHealth: React.Dispatch<React.SetStateAction<number>>;
@@ -58,6 +67,9 @@ export const HousingModal: React.FC<HousingModalProps> = ({
   gameYear,
   gameMonth,
   isRegistered,
+  age = MIN_BUY_PROPERTY_AGE,
+  classId = '',
+  guardianship = null,
   onOpenBirth,
 }) => {
   const { t } = useTranslation('housing');
@@ -147,9 +159,20 @@ export const HousingModal: React.FC<HousingModalProps> = ({
     ? t('residenceRenting', { title: currentRentalText.title })
     : t('noResidence');
 
+  const canBuy = canBuyProperty(age, classId);
+  const heldProperties = guardianship?.phase === 'holding' ? guardianship.heldProperties ?? [] : [];
+
   const handleBuyProperty = (item: PropertyItem) => {
     if (!isRegistered) {
       showToast(t('toast.registerToBuy'));
+      return;
+    }
+    if (classId === 'slave') {
+      showToast(t('toast.enslavedToBuy'));
+      return;
+    }
+    if (!canBuy) {
+      showToast(t('toast.underageToBuy', { age: MIN_BUY_PROPERTY_AGE }));
       return;
     }
     if (coins < item.price) {
@@ -416,6 +439,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
             ownedProperties={ownedProperties}
             currentRental={currentRental}
             isRegistered={isRegistered}
+            canBuy={canBuy}
             coins={coins}
             onBack={() => setSelectedPropDetail(null)}
             onGoManageOwned={() => {
@@ -449,6 +473,13 @@ export const HousingModal: React.FC<HousingModalProps> = ({
               </div>
             )}
 
+            {isRegistered && !canBuy && (
+              <div className="bg-amber-950/50 border-2 border-amber-500/60 rounded-2xl px-4 py-3 text-xs text-amber-200 font-bold flex items-center gap-2 shadow-[0_3px_0_#000]">
+                <AlertCircle size={16} className="text-amber-400 shrink-0" />
+                <span>{t('underageBuyNotice', { age: MIN_BUY_PROPERTY_AGE })}</span>
+              </div>
+            )}
+
             {activeTab === 'market' && (
               <HousingMarketTab
                 properties={filteredAndSortedProperties}
@@ -458,6 +489,7 @@ export const HousingModal: React.FC<HousingModalProps> = ({
                 sortBy={sortBy}
                 onSortByChange={setSortBy}
                 isRegistered={isRegistered}
+                canBuy={canBuy}
                 coins={coins}
                 onSelectDetail={setSelectedPropDetail}
                 onRent={handleSignRentalLease}
@@ -468,6 +500,8 @@ export const HousingModal: React.FC<HousingModalProps> = ({
             {activeTab === 'owned' && (
               <OwnedPropertiesTab
                 ownedProperties={ownedProperties}
+                heldProperties={heldProperties}
+                guardianName={guardianship?.guardianName}
                 totalPropertyValue={totalPropertyValue}
                 totalMonthlyRentalIncome={totalMonthlyRentalIncome}
                 currentResidenceName={currentResidenceName}

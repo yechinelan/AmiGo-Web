@@ -139,7 +139,14 @@ export const ProfileModal = ({
     setTimeout(() => setToast(null), 3000);
   };
 
-  const nameChange = useNameChange({ playerName, setPlayerName, setBilibiliAvatar, setAvatarSource, showToast });
+  const nameChange = useNameChange({
+    playerName,
+    setPlayerName,
+    setBilibiliAvatar,
+    setAvatarSource,
+    showToast,
+    onAccountStateChanged: onSaveProgress,
+  });
   const rank = useRankBoard({ subTab, coins, playerName, simScore, showToast });
   const cdkey = useCdkey({ setCoins, showToast, onRedeemTestCode });
 

@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   HOUSING_CATEGORY_ALL,
   HOUSING_MARKET_PROPERTIES,
+  MIN_BUY_PROPERTY_AGE,
   PROPERTY_SELL_NET_RATE,
   buyPropertyState,
   calculateRenovationUpgrade,
   calculateSellProceeds,
+  canBuyProperty,
   filterAndSortProperties,
+  mergeInheritedProperties,
   payArrearsState,
   sellPropertyState,
   setPrimaryResidenceState,
@@ -14,6 +17,13 @@ import {
   toggleRentOutState,
   upgradeRenovationState,
 } from './housing';
+import {
+  ORPHANAGE_NAME,
+  heldCashValue,
+  heldPropertiesValue,
+  monthlyGuardianship,
+  takePropertyCustody,
+} from './guardianship';
 
 describe('住房地产交易、装潢与居所状态流转', () => {
   const apt = HOUSING_MARKET_PROPERTIES[0];
@@ -92,5 +102,55 @@ describe('住房地产交易、装潢与居所状态流转', () => {
 
     const summary = summarizeHousingPortfolio(list);
     expect(summary.totalPropertyValue).toBe(list[0].currentValue);
+  });
+
+  it('未满 18 岁禁止购房，满 18 岁允许购房；有个人监护人时继承房产托管至 18 岁，无监护人直接归继承人', () => {
+    expect(canBuyProperty(MIN_BUY_PROPERTY_AGE - 1)).toBe(false);
+    expect(canBuyProperty(MIN_BUY_PROPERTY_AGE)).toBe(true);
+
+    const inherited = buyPropertyState([], apt, 1872, 2, 'inh1').nextList;
+    const withGuardian = takePropertyCustody(inherited, '母亲安娜');
+    expect(withGuardian.keptProperties).toEqual([]);
+    expect(withGuardian.heldProperties).toHaveLength(1);
+    expect(withGuardian.heldProperties[0].isPrimaryResidence).toBe(false);
+
+    const withoutGuardian = takePropertyCustody(inherited, ORPHANAGE_NAME);
+    expect(withoutGuardian.keptProperties).toHaveLength(1);
+    expect(withoutGuardian.heldProperties).toEqual([]);
+
+    const holding = {
+      guardianName: '母亲安娜',
+      held: 20_000,
+      heldProperties: withGuardian.heldProperties,
+      phase: 'holding' as const,
+      supportPerMonth: 0,
+      supportMonthsLeft: 0,
+    };
+    expect(heldCashValue(holding)).toBe(20_000);
+    expect(heldPropertiesValue(holding)).toBe(apt.price);
+
+    const underageStep = monthlyGuardianship(holding, 17, true, 5000);
+    expect(underageStep.returned).toBe(0);
+    expect(underageStep.returnedProperties).toEqual([]);
+
+    const adultStep = monthlyGuardianship(holding, 18, true, 5000);
+    expect(adultStep.returned).toBe(20_000);
+    expect(adultStep.returnedProperties).toHaveLength(1);
+    expect(adultStep.noteKind).toBe('returnedWithProperties');
+    expect(adultStep.guardianship?.phase).toBe('supporting');
+    expect(adultStep.guardianship?.heldProperties).toBeUndefined();
+    expect(heldCashValue(adultStep.guardianship)).toBe(0);
+    expect(heldPropertiesValue(adultStep.guardianship)).toBe(0);
+
+    const mergedWithoutRental = mergeInheritedProperties([], adultStep.returnedProperties, false);
+    expect(mergedWithoutRental[0].isPrimaryResidence).toBe(true);
+
+    const mergedWithRental = mergeInheritedProperties([], adultStep.returnedProperties, true);
+    expect(mergedWithRental[0].isPrimaryResidence).toBe(false);
+
+    const guardianDiedEarly = monthlyGuardianship(holding, 14, false, 5000);
+    expect(guardianDiedEarly.returnedProperties).toHaveLength(1);
+    expect(guardianDiedEarly.noteKind).toBe('guardianDeceasedProperties');
+    expect(guardianDiedEarly.guardianship?.heldProperties).toEqual([]);
   });
 });

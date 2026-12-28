@@ -1,9 +1,11 @@
 import React from 'react';
-import { Building2, Crown, Hammer, Home } from 'lucide-react';
+import { Building2, Crown, Hammer, Home, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CURRENCY } from '../../data/seasons';
+import { guardianNameLabel } from '../../lib/familyDisplay';
 import { livesIn, propertyUpkeep, REPOSSESS_AFTER_MONTHS } from '../../lib/homeUpkeep';
 import {
+  MIN_BUY_PROPERTY_AGE,
   OwnedProperty,
   RENOVATION_TIER_KEYS,
   calculateRenovationUpgrade,
@@ -13,6 +15,8 @@ import {
 /** 我的房产标签页属性 */
 export interface OwnedPropertiesTabProps {
   ownedProperties: OwnedProperty[];
+  heldProperties?: OwnedProperty[];
+  guardianName?: string;
   totalPropertyValue: number;
   totalMonthlyRentalIncome: number;
   currentResidenceName: string;
@@ -25,9 +29,11 @@ export interface OwnedPropertiesTabProps {
   onSell: (owned: OwnedProperty) => void;
 }
 
-/** 持有房产管理标签页：估值概览、居家开销欠费处理、出租切换、翻新与出售 */
+/** 持有房产管理标签页：估值概览、监护代管房产展示、居家开销欠费处理、出租切换、翻新与出售 */
 export const OwnedPropertiesTab: React.FC<OwnedPropertiesTabProps> = ({
   ownedProperties,
+  heldProperties = [],
+  guardianName,
   totalPropertyValue,
   totalMonthlyRentalIncome,
   currentResidenceName,
@@ -75,6 +81,47 @@ export const OwnedPropertiesTab: React.FC<OwnedPropertiesTabProps> = ({
           <span className="text-white font-bold truncate max-w-[220px]">{currentResidenceName}</span>
         </div>
       </div>
+
+      {heldProperties.length > 0 && (
+        <div className="bg-sky-950/50 border-2 border-sky-500/60 rounded-2xl p-4 space-y-3 shadow-[0_3px_0_#000]">
+          <div className="flex items-center justify-between gap-2 border-b border-sky-500/30 pb-2">
+            <div className="flex items-center gap-2 text-sky-200 font-black text-xs sm:text-sm">
+              <ShieldCheck size={16} className="text-sky-400 shrink-0" />
+              <span>{t('owned.trustTitle', { count: heldProperties.length })}</span>
+            </div>
+            <span className="text-[10px] font-bold text-sky-300 bg-sky-900/60 px-2 py-0.5 rounded-full border border-sky-500/40">
+              {t('owned.trustAgeBadge', { age: MIN_BUY_PROPERTY_AGE })}
+            </span>
+          </div>
+          <p className="text-sky-200/80 text-[11px] leading-relaxed">
+            {t('owned.trustDesc', {
+              guardian: guardianName ? guardianNameLabel(guardianName) : '',
+              age: MIN_BUY_PROPERTY_AGE,
+            })}
+          </p>
+          <div className="space-y-2">
+            {heldProperties.map((prop) => {
+              const pt = propertyText({ id: prop.propertyId, title: prop.title, district: prop.district });
+              return (
+                <div
+                  key={prop.id}
+                  className="bg-[#161823] border border-sky-500/40 rounded-xl p-3 flex items-center justify-between gap-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="text-white font-black truncate">{pt.title}</div>
+                    <div className="text-gray-400 text-[10px] font-mono mt-0.5">
+                      {pt.district} · {t(RENOVATION_TIER_KEYS[prop.renovationTier])}
+                    </div>
+                  </div>
+                  <div className="text-amber-300 font-mono font-black text-xs shrink-0">
+                    {prop.currentValue.toLocaleString()} {CURRENCY.symbol}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {ownedProperties.length === 0 ? (
         <div className="bg-[#202331] border-2 border-black rounded-2xl p-8 sm:p-10 text-center space-y-3.5 shadow-[0_3px_0_#000]">

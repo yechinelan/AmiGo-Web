@@ -16,7 +16,8 @@
     "inPrison": "⛓️ Currently imprisoned; wait until release",
     "achievement": "🏆 Achievement Unlocked: {{title}} — {{desc}}",
     "immunity": "🛡️ Gained immunity against {{disease}} after recovery",
-    "logoutSyncFailed": "⚠️ Failed to sync save to cloud. Please check your connection before signing out"
+    "logoutSyncFailed": "⚠️ Failed to sync save to cloud. Please check your connection before signing out",
+    "guardSaved": "⚔️ A sworn guard sacrificed themselves to save you from harm and prison!"
   },
   "jailed": "⛓️ Imprisoned for {{months}} months for {{crime}}",
   "donate": {

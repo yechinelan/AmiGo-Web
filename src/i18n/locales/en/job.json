@@ -6,7 +6,9 @@
     "barred": "Criminal record active — barred from {{category}} positions",
     "needLicense": "Applying for \"{{job}}\" requires obtaining {{license}} under Licenses & Stables first",
     "hired": "Congratulations! Contract signed for [{{job}}] at \"{{department}}\"!",
-    "resigned": "Resignation completed — you are now unemployed"
+    "resigned": "Resignation completed — you are now unemployed",
+    "enslaved": "While enslaved, only basic manual labor jobs are permitted",
+    "needReputation": "Insufficient reputation: requires at least {{min}}"
   },
   "license": "License",
   "back": "Back",
@@ -123,29 +125,259 @@
     "royal_stud": "Royal Imperial Stud Farm"
   },
   "jobs": {
-    "j1": { "title": "Russian Interpreter", "reqSkill": "Fluent Russian · Lore ≥30", "badge": "Diplomatic", "desc": "Translate Russian trade manifests, Far East border dispatches, and commercial contracts with precision.", "responsibilities": ["Translate diplomatic dispatches", "Verify port border trade bills", "Receive foreign consular envoys"] },
-    "j2": { "title": "Constable", "reqSkill": "Basic Combat · Physique ≥25", "badge": "Public Order", "desc": "Patrol concessions and city streets, maintain public peace, question suspects, and uphold civic order.", "responsibilities": ["Conduct routine street patrols", "Check undocumented border travelers", "Mediate street disputes"] },
-    "j3": { "title": "Customs Inspector", "reqSkill": "Sharp Eye · Lore ≥35", "badge": "Customs", "desc": "Stationed at border checkpoints and port warehouses to inspect manifests, detect contraband, and issue duty receipts.", "responsibilities": ["Board ships to audit cargo lists", "Collect tariffs on restricted goods", "Verify customs stamps and seals"] },
-    "j4": { "title": "Exchange Broker", "reqSkill": "Market Instinct · Capital ≥50k", "badge": "High Finance", "desc": "Execute stock orders for clients on the exchange floor, track market movements, and draft daily market notes.", "responsibilities": ["Match equity buy & sell orders", "Write daily market briefings", "Monitor margin calls & volatility"] },
-    "j5": { "title": "Locomotive Fireman", "reqSkill": "Endurance · Physique ≥30", "badge": "Heavy Labor", "desc": "Shovel coal, feed water, and monitor steam boiler pressure aboard Far East locomotives to keep schedules on time.", "responsibilities": ["Shovel coal to hold boiler pressure", "Inspect steam valve seals", "Coordinate departures with engineers"] },
-    "j6": { "title": "Coal & Ore Miner", "reqSkill": "Tough Grit · Physique ≥35", "badge": "Deep Mining", "desc": "Descend hundreds of meters underground to hew ore, brace timber shafts, and haul heavy mine carts.", "responsibilities": ["Extract high-grade iron ore", "Reinforce underground drift beams", "Haul heavy ore carts to the lift"] },
-    "j7": { "title": "Forestry Ranger", "reqSkill": "Wilderness · Physique ≥20", "badge": "Forestry", "desc": "Patrol old-growth timber camps, curb illegal logging, measure timber trunks, and guard against wildfires.", "responsibilities": ["Patrol forest firebreak lines", "Mark prime timber for felling", "Intercept illegal logging crews"] },
-    "j8": { "title": "Clinic Medical Aide", "reqSkill": "Nursing Care · Attentive", "badge": "Healthcare", "desc": "Sterilize surgical tools, organize clinic charts, mix basic remedies, and tend patients under observation.", "responsibilities": ["Prepare basic tonic injections", "Sterilize operating instruments", "Care for ward & emergency patients"] },
-    "j9": { "title": "Hydro Plant Mechanic", "reqSkill": "Mechanical Eng. · Lore ≥35", "badge": "Power Tech", "desc": "Service hydro turbines, oil-pressure governors, and sluice valves to keep the municipal grid running.", "responsibilities": ["Overhaul hydro turbine rotors", "Calibrate high-voltage transformers", "Monitor live plant power output"] },
-    "j10": { "title": "Russian Academy Lecturer", "reqSkill": "Master Russian · Rep ≥20", "badge": "Academia", "desc": "Teach Russian grammar, diplomatic correspondence, and Far East customs to train future envoys.", "responsibilities": ["Teach Russian official drafting", "Grade language exam papers", "Author updated academy textbooks"] },
-    "j11": { "title": "Typesetter", "reqSkill": "Nimble Hands · Literate", "badge": "Publishing", "desc": "Set lead type in reverse from handwritten drafts, lock printing frames, and ink daily newspaper runs.", "responsibilities": ["Pick & compose reverse lead type", "Mix quick-drying printer ink", "Proofread headline galley sheets"] },
-    "j12": { "title": "Textile Mill Worker", "reqSkill": "Quick Eyes · Dexterous", "badge": "Light Industry", "desc": "Operate steam looms and spinning frames, knot snapped threads, clear lint, and inspect finished cloth.", "responsibilities": ["Tend steam shuttle looms", "Splice broken yarn ends swiftly", "Roll and bale finished cotton bolts"] },
-    "j13": { "title": "Harbor Master Pilot", "reqSkill": "Navigation · Lore ≥40", "badge": "Maritime", "desc": "Master harbor depths, reefs, and tides to guide ten-thousand-ton ocean liners safely into berth.", "responsibilities": ["Chart harbor depths and tides", "Conn heavy freighters into port", "Steer clear of shoals and reefs"] },
-    "j14": { "title": "Barrister", "reqSkill": "Law Mastery · Rep ≥30", "badge": "Legal Elite", "desc": "Draft civil and commercial pleadings, argue before Imperial courts, and settle major contract disputes.", "responsibilities": ["Draft commercial defense briefs", "Argue cases before the bench", "Mediate high-value business disputes"] },
-    "j15": { "title": "Anti-Smuggling Officer", "reqSkill": "Martial Prowess · Physique ≥35", "badge": "Enforcement", "desc": "Lead raid squads boarding suspicious vessels and freight trains to seize smuggled opium and contraband.", "responsibilities": ["Raid smuggling ships by night", "Inventory seized arms & opium", "Arrest smuggling ring leaders"] },
-    "j16": { "title": "Archive Clerk", "reqSkill": "Neat Hand · Patient", "badge": "Clerical", "desc": "Transcribe government dossiers, commercial ledgers, and parish records in immaculate penmanship.", "responsibilities": ["Copy census & tax dossiers", "Catalogue expired deeds", "Draft official notice templates"] },
-    "j17": { "title": "Academy Tutor", "reqSkill": "Classics · Lore ≥25", "badge": "Education", "desc": "Lead daily lessons at academies and modern schools, guiding students through classics and sciences.", "responsibilities": ["Lead morning recitations & study", "Teach arithmetic & natural science", "Conduct monthly academic exams"] },
-    "j18": { "title": "Arena Champion", "reqSkill": "Ring Legend · Physique ≥50", "badge": "Arena Star", "desc": "Compete in prize-fighting rings and strongman bouts to earn massive appearance fees and purses.", "responsibilities": ["Defend the ring against challengers", "Perform feats of raw strength", "Maintain an undefeated streak"] },
-    "j19": { "title": "Coal Yard Worker", "reqSkill": "Tough Grit · High Stamina", "badge": "Coal Trade", "desc": "Sort anthracite, load coal wagons, and screen coal dust in gritty yards with relentless demand.", "responsibilities": ["Sort high-grade anthracite", "Load hundred-ton coal wagons", "Clear slag and screen fine coal"] },
-    "j20": { "title": "Refinery Worker", "reqSkill": "Chemistry · Cautious", "badge": "Petrochemical", "desc": "Monitor distillation tower temperatures, test kerosene and lubricant purity, and tend pressurized pipes.", "responsibilities": ["Monitor kerosene tower heat", "Fill safety drums of refined oil", "Inspect high-pressure steam lines"] },
-    "j21": { "title": "Coachman", "reqSkill": "Carriage License · City Routes", "badge": "License Req.", "desc": "Drive hired carriages across North City carrying passengers and parcels while tending draft horses.", "responsibilities": ["Drive teams carrying passengers", "Care for horses and harnesses", "Know every shortcut in town"] },
-    "j22": { "title": "Stablehand", "reqSkill": "Hardworking · Tireless", "badge": "Stable Crew", "desc": "Care for royal stud horses: feed hay, groom coats, muck out stalls, and assist equine vets.", "responsibilities": ["Feed hay and draw fresh water", "Brush coats and trim manes", "Muck stalls and lay clean straw"] },
-    "j23": { "title": "Horse Trainer", "reqSkill": "Horsemanship · Master Rider", "badge": "Equestrian", "desc": "Break young colts to saddle and harness, train racehorses for spring derbies, and appraise fine steeds.", "responsibilities": ["Break colts to saddle & carriage", "Condition racehorses for sprints", "Appraise steeds for noble buyers"] }
+    "j1": {
+      "title": "Russian Interpreter",
+      "reqSkill": "Fluent Russian · Lore ≥30",
+      "badge": "Diplomatic",
+      "desc": "Translate Russian trade manifests, Far East border dispatches, and commercial contracts with precision.",
+      "responsibilities": [
+        "Translate diplomatic dispatches",
+        "Verify port border trade bills",
+        "Receive foreign consular envoys"
+      ]
+    },
+    "j2": {
+      "title": "Constable",
+      "reqSkill": "Basic Combat · Physique ≥25",
+      "badge": "Public Order",
+      "desc": "Patrol concessions and city streets, maintain public peace, question suspects, and uphold civic order.",
+      "responsibilities": [
+        "Conduct routine street patrols",
+        "Check undocumented border travelers",
+        "Mediate street disputes"
+      ]
+    },
+    "j3": {
+      "title": "Customs Inspector",
+      "reqSkill": "Sharp Eye · Lore ≥35",
+      "badge": "Customs",
+      "desc": "Stationed at border checkpoints and port warehouses to inspect manifests, detect contraband, and issue duty receipts.",
+      "responsibilities": [
+        "Board ships to audit cargo lists",
+        "Collect tariffs on restricted goods",
+        "Verify customs stamps and seals"
+      ]
+    },
+    "j4": {
+      "title": "Exchange Broker",
+      "reqSkill": "Market Instinct · Capital ≥50k",
+      "badge": "High Finance",
+      "desc": "Execute stock orders for clients on the exchange floor, track market movements, and draft daily market notes.",
+      "responsibilities": [
+        "Match equity buy & sell orders",
+        "Write daily market briefings",
+        "Monitor margin calls & volatility"
+      ]
+    },
+    "j5": {
+      "title": "Locomotive Fireman",
+      "reqSkill": "Endurance · Physique ≥30",
+      "badge": "Heavy Labor",
+      "desc": "Shovel coal, feed water, and monitor steam boiler pressure aboard Far East locomotives to keep schedules on time.",
+      "responsibilities": [
+        "Shovel coal to hold boiler pressure",
+        "Inspect steam valve seals",
+        "Coordinate departures with engineers"
+      ]
+    },
+    "j6": {
+      "title": "Coal & Ore Miner",
+      "reqSkill": "Tough Grit · Physique ≥35",
+      "badge": "Deep Mining",
+      "desc": "Descend hundreds of meters underground to hew ore, brace timber shafts, and haul heavy mine carts.",
+      "responsibilities": [
+        "Extract high-grade iron ore",
+        "Reinforce underground drift beams",
+        "Haul heavy ore carts to the lift"
+      ]
+    },
+    "j7": {
+      "title": "Forestry Ranger",
+      "reqSkill": "Wilderness · Physique ≥20",
+      "badge": "Forestry",
+      "desc": "Patrol old-growth timber camps, curb illegal logging, measure timber trunks, and guard against wildfires.",
+      "responsibilities": [
+        "Patrol forest firebreak lines",
+        "Mark prime timber for felling",
+        "Intercept illegal logging crews"
+      ]
+    },
+    "j8": {
+      "title": "Clinic Medical Aide",
+      "reqSkill": "Nursing Care · Attentive",
+      "badge": "Healthcare",
+      "desc": "Sterilize surgical tools, organize clinic charts, mix basic remedies, and tend patients under observation.",
+      "responsibilities": [
+        "Prepare basic tonic injections",
+        "Sterilize operating instruments",
+        "Care for ward & emergency patients"
+      ]
+    },
+    "j9": {
+      "title": "Hydro Plant Mechanic",
+      "reqSkill": "Mechanical Eng. · Lore ≥35",
+      "badge": "Power Tech",
+      "desc": "Service hydro turbines, oil-pressure governors, and sluice valves to keep the municipal grid running.",
+      "responsibilities": [
+        "Overhaul hydro turbine rotors",
+        "Calibrate high-voltage transformers",
+        "Monitor live plant power output"
+      ]
+    },
+    "j10": {
+      "title": "Russian Academy Lecturer",
+      "reqSkill": "Master Russian · Rep ≥20",
+      "badge": "Academia",
+      "desc": "Teach Russian grammar, diplomatic correspondence, and Far East customs to train future envoys.",
+      "responsibilities": [
+        "Teach Russian official drafting",
+        "Grade language exam papers",
+        "Author updated academy textbooks"
+      ]
+    },
+    "j11": {
+      "title": "Typesetter",
+      "reqSkill": "Nimble Hands · Literate",
+      "badge": "Publishing",
+      "desc": "Set lead type in reverse from handwritten drafts, lock printing frames, and ink daily newspaper runs.",
+      "responsibilities": [
+        "Pick & compose reverse lead type",
+        "Mix quick-drying printer ink",
+        "Proofread headline galley sheets"
+      ]
+    },
+    "j12": {
+      "title": "Textile Mill Worker",
+      "reqSkill": "Quick Eyes · Dexterous",
+      "badge": "Light Industry",
+      "desc": "Operate steam looms and spinning frames, knot snapped threads, clear lint, and inspect finished cloth.",
+      "responsibilities": [
+        "Tend steam shuttle looms",
+        "Splice broken yarn ends swiftly",
+        "Roll and bale finished cotton bolts"
+      ]
+    },
+    "j13": {
+      "title": "Harbor Master Pilot",
+      "reqSkill": "Navigation · Lore ≥40",
+      "badge": "Maritime",
+      "desc": "Master harbor depths, reefs, and tides to guide ten-thousand-ton ocean liners safely into berth.",
+      "responsibilities": [
+        "Chart harbor depths and tides",
+        "Conn heavy freighters into port",
+        "Steer clear of shoals and reefs"
+      ]
+    },
+    "j14": {
+      "title": "Barrister",
+      "reqSkill": "Law Mastery · Rep ≥30",
+      "badge": "Legal Elite",
+      "desc": "Draft civil and commercial pleadings, argue before Imperial courts, and settle major contract disputes.",
+      "responsibilities": [
+        "Draft commercial defense briefs",
+        "Argue cases before the bench",
+        "Mediate high-value business disputes"
+      ]
+    },
+    "j15": {
+      "title": "Anti-Smuggling Officer",
+      "reqSkill": "Martial Prowess · Physique ≥35",
+      "badge": "Enforcement",
+      "desc": "Lead raid squads boarding suspicious vessels and freight trains to seize smuggled opium and contraband.",
+      "responsibilities": [
+        "Raid smuggling ships by night",
+        "Inventory seized arms & opium",
+        "Arrest smuggling ring leaders"
+      ]
+    },
+    "j16": {
+      "title": "Archive Clerk",
+      "reqSkill": "Neat Hand · Patient",
+      "badge": "Clerical",
+      "desc": "Transcribe government dossiers, commercial ledgers, and parish records in immaculate penmanship.",
+      "responsibilities": [
+        "Copy census & tax dossiers",
+        "Catalogue expired deeds",
+        "Draft official notice templates"
+      ]
+    },
+    "j17": {
+      "title": "Academy Tutor",
+      "reqSkill": "Classics · Lore ≥25",
+      "badge": "Education",
+      "desc": "Lead daily lessons at academies and modern schools, guiding students through classics and sciences.",
+      "responsibilities": [
+        "Lead morning recitations & study",
+        "Teach arithmetic & natural science",
+        "Conduct monthly academic exams"
+      ]
+    },
+    "j18": {
+      "title": "Arena Champion",
+      "reqSkill": "Ring Legend · Physique ≥50",
+      "badge": "Arena Star",
+      "desc": "Compete in prize-fighting rings and strongman bouts to earn massive appearance fees and purses.",
+      "responsibilities": [
+        "Defend the ring against challengers",
+        "Perform feats of raw strength",
+        "Maintain an undefeated streak"
+      ]
+    },
+    "j19": {
+      "title": "Coal Yard Worker",
+      "reqSkill": "Tough Grit · High Stamina",
+      "badge": "Coal Trade",
+      "desc": "Sort anthracite, load coal wagons, and screen coal dust in gritty yards with relentless demand.",
+      "responsibilities": [
+        "Sort high-grade anthracite",
+        "Load hundred-ton coal wagons",
+        "Clear slag and screen fine coal"
+      ]
+    },
+    "j20": {
+      "title": "Refinery Worker",
+      "reqSkill": "Chemistry · Cautious",
+      "badge": "Petrochemical",
+      "desc": "Monitor distillation tower temperatures, test kerosene and lubricant purity, and tend pressurized pipes.",
+      "responsibilities": [
+        "Monitor kerosene tower heat",
+        "Fill safety drums of refined oil",
+        "Inspect high-pressure steam lines"
+      ]
+    },
+    "j21": {
+      "title": "Coachman",
+      "reqSkill": "Carriage License · City Routes",
+      "badge": "License Req.",
+      "desc": "Drive hired carriages across North City carrying passengers and parcels while tending draft horses.",
+      "responsibilities": [
+        "Drive teams carrying passengers",
+        "Care for horses and harnesses",
+        "Know every shortcut in town"
+      ]
+    },
+    "j22": {
+      "title": "Stablehand",
+      "reqSkill": "Hardworking · Tireless",
+      "badge": "Stable Crew",
+      "desc": "Care for royal stud horses: feed hay, groom coats, muck out stalls, and assist equine vets.",
+      "responsibilities": [
+        "Feed hay and draw fresh water",
+        "Brush coats and trim manes",
+        "Muck stalls and lay clean straw"
+      ]
+    },
+    "j23": {
+      "title": "Horse Trainer",
+      "reqSkill": "Horsemanship · Master Rider",
+      "badge": "Equestrian",
+      "desc": "Break young colts to saddle and harness, train racehorses for spring derbies, and appraise fine steeds.",
+      "responsibilities": [
+        "Break colts to saddle & carriage",
+        "Condition racehorses for sprints",
+        "Appraise steeds for noble buyers"
+      ]
+    }
   },
   "companies": {
     "foreign_affairs": {
@@ -155,7 +387,12 @@
       "location": "18 Foreign Affairs Ave, Consular Quarter, Bujin",
       "capital": "18M {{symbol}}",
       "desc": "Core agency of the Aminoac Empire overseeing foreign trade, consular relations, and verification of Russian border manifests.",
-      "benefits": ["Civil service allowance", "Staff lunches provided", "Annual overseas inspection", "Issued official uniform"]
+      "benefits": [
+        "Civil service allowance",
+        "Staff lunches provided",
+        "Annual overseas inspection",
+        "Issued official uniform"
+      ]
     },
     "police": {
       "type": "Law Enforcement Bureau",
@@ -164,7 +401,12 @@
       "location": "1 Central Avenue, Judiciary Hall, Bujin",
       "capital": "25M {{symbol}}",
       "desc": "Primary policing authority maintaining public order across Bujin and treaty concessions, operating mounted patrols, riot squads, and detectives.",
-      "benefits": ["Generous hazard pay", "Full medical coverage", "Official quarters", "Merit medal bonuses"]
+      "benefits": [
+        "Generous hazard pay",
+        "Full medical coverage",
+        "Official quarters",
+        "Merit medal bonuses"
+      ]
     },
     "customs": {
       "type": "Customs & Tariff Authority",
@@ -173,7 +415,12 @@
       "location": "Amur Port Customs House",
       "capital": "30M {{symbol}}",
       "desc": "Controls border crossings and port tariffs across the Far East frontier, issuing clearance bills and conducting anti-smuggling audits.",
-      "benefits": ["Checkpoint performance bonus", "Barracks meals & lodging", "Veteran promotion track", "Customs specialist training"]
+      "benefits": [
+        "Checkpoint performance bonus",
+        "Barracks meals & lodging",
+        "Veteran promotion track",
+        "Customs specialist training"
+      ]
     },
     "stock_exchange": {
       "type": "Chartered Financial Exchange",
@@ -182,7 +429,12 @@
       "location": "Financial Tower Trading Hall, Finance St.",
       "capital": "80M {{symbol}}",
       "desc": "The Empire's largest and most liquid securities exchange, matching shares and bonds for hundreds of rail, mining, shipping, and banking firms.",
-      "benefits": ["Top-tier salary & bonuses", "Executive lunch buffet", "Priority research reports", "Hefty year-end bonus"]
+      "benefits": [
+        "Top-tier salary & bonuses",
+        "Executive lunch buffet",
+        "Priority research reports",
+        "Hefty year-end bonus"
+      ]
     },
     "far_east_railway": {
       "type": "Royal Heavy State Enterprise",
@@ -191,7 +443,12 @@
       "location": "Far East Rail Hub Works Hall",
       "capital": "120M {{symbol}}",
       "desc": "Grand operations and maintenance hub for steam locomotives and trunk lines spanning the Far East plains.",
-      "benefits": ["Free rail passes", "Extreme-weather allowance", "Family medical care", "State retirement pension"]
+      "benefits": [
+        "Free rail passes",
+        "Extreme-weather allowance",
+        "Family medical care",
+        "State retirement pension"
+      ]
     },
     "amur_mine": {
       "type": "Chartered Heavy Mining Corp.",
@@ -200,7 +457,12 @@
       "location": "Pit #1, Black Mountain Mining Zone, Amur",
       "capital": "50M {{symbol}}",
       "desc": "The Empire's largest Far East iron and rare-mineral operation, supplying raw ore to Imperial armories and railways.",
-      "benefits": ["High daily mining wage", "Underground hazard bonus", "Free hearty meals", "Full injury insurance"]
+      "benefits": [
+        "High daily mining wage",
+        "Underground hazard bonus",
+        "Free hearty meals",
+        "Full injury insurance"
+      ]
     },
     "bujin_hospital": {
       "type": "Public Tertiary Hospital",
@@ -209,7 +471,12 @@
       "location": "99 Public Health Rd, Medical Park",
       "capital": "15M {{symbol}}",
       "desc": "Leading general hospital equipped with modern surgical wards, emergency rooms, and pharmacy labs serving the capital Bujin.",
-      "benefits": ["Mentorship by senior doctors", "Family treatment discounts", "Clean clinical setting", "Periodic checkup stipend"]
+      "benefits": [
+        "Mentorship by senior doctors",
+        "Family treatment discounts",
+        "Clean clinical setting",
+        "Periodic checkup stipend"
+      ]
     },
     "songhua_hydro": {
       "type": "National Power Utility",
@@ -218,7 +485,12 @@
       "location": "Songhua River Hydro Dam Zone",
       "capital": "45M {{symbol}}",
       "desc": "Massive hydroelectric complex harnessing the Songhua River with large turbines powering surrounding industry and neighborhoods.",
-      "benefits": ["Discounted staff power", "Technical specialist stipend", "Board & lodging included", "Skills training grant"]
+      "benefits": [
+        "Discounted staff power",
+        "Technical specialist stipend",
+        "Board & lodging included",
+        "Skills training grant"
+      ]
     },
     "royal_academy": {
       "type": "Elite Language College",
@@ -227,7 +499,12 @@
       "location": "88 Tongwen Rd, Cultural District",
       "capital": "10M {{symbol}}",
       "desc": "Prestigious royal college training diplomats, trade envoys, and translators under master instructors of Russian, German, and French.",
-      "benefits": ["Academic prestige boost", "Paid seasonal recesses", "Free library access", "High social standing"]
+      "benefits": [
+        "Academic prestige boost",
+        "Paid seasonal recesses",
+        "Free library access",
+        "High social standing"
+      ]
     },
     "north_carriage": {
       "type": "Private Transport House",
@@ -236,7 +513,12 @@
       "location": "North City Post-Road Carriage Station",
       "capital": "1.2M {{symbol}}",
       "desc": "The city's largest livery stable operating passenger coaches and cargo drays. Drivers must hold an official Carriage License.",
-      "benefits": ["Midday rations provided", "Night stable watch pay", "Fare commission share", "Winter sheepskin coat"]
+      "benefits": [
+        "Midday rations provided",
+        "Night stable watch pay",
+        "Fare commission share",
+        "Winter sheepskin coat"
+      ]
     },
     "royal_stud": {
       "type": "Crown Equestrian Farm",
@@ -245,7 +527,12 @@
       "location": "West Suburb Pastures, North City",
       "capital": "6M {{symbol}}",
       "desc": "Imperial stud farm breeding draft teams, cavalry chargers, and thoroughbreds for the court, hosting the annual spring derby.",
-      "benefits": ["Meals & quarters included", "Derby spectator passes", "Discounted horse purchase", "Holiday silver bonus"]
+      "benefits": [
+        "Meals & quarters included",
+        "Derby spectator passes",
+        "Discounted horse purchase",
+        "Holiday silver bonus"
+      ]
     },
     "fallback": {
       "type": "Imperial Chartered Enterprise",
@@ -254,7 +541,12 @@
       "location": "Bujin Industrial Park, Aminoac Capital",
       "capital": "20M {{symbol}}",
       "desc": "{{name}} is a flagship chartered enterprise in the Aminoac Empire, supporting economic growth, civic services, and core industry.",
-      "benefits": ["Standard industry wages", "Lunch & work uniform", "Periodic performance bonus", "Clear promotion track"]
+      "benefits": [
+        "Standard industry wages",
+        "Lunch & work uniform",
+        "Periodic performance bonus",
+        "Clear promotion track"
+      ]
     }
   }
 }

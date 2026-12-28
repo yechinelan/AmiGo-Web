@@ -7,8 +7,9 @@
 
 import i18n from '../i18n';
 import { classById, classLabel, childJobText, checkPromotion, checkDemotion, CHILD_LABOR_MAX_AGE, ChildJob } from './lineage';
-import { BASE_STIPEND, monthlySalary, nextHealth, effectiveComfort } from './monthly';
+import { FULL_SENIORITY_MONTHS, monthlySalary, nextHealth, effectiveComfort } from './monthly';
 import { familyAllowance } from './allowance';
+import { DEPENDENT_CHILD_MAX_AGE, settleLivingCost } from './livingCost';
 import { BankAccounts, settleMonthlyInterest, currentRateEvent, RateEvent, totalsOf, liquidateRussianBanks } from './bank';
 import { advanceMarket, MarketState, TRADING_DAYS_PER_MONTH } from './stockMarket';
 import { ActiveDisease, progressDisease, diseaseInfo, diseaseById, diseaseLabel, immunityAfterRecovery } from './disease';
@@ -28,6 +29,10 @@ import {
   promoteFamily,
   demoteFamily,
   abolishNobility,
+  emancipateFamily,
+  enslaveFamily,
+  ageAt,
+  childLifespan,
   INTIMACY_MULTIPLIER,
   LOVER_UPKEEP,
   SPLIT_CASH_SHARE,
@@ -35,7 +40,8 @@ import {
 import { salaryMultiplier, depositInterestMultiplier, diseaseTraitMultiplier, decayReduction } from './traits';
 import { REP, HIGH_SALARY, clampReputation } from './reputation';
 import { driftGiftTastes, giftTasteLabel, CHILD_AGE as GIFT_CHILD_AGE } from './gifts';
-import { Guardianship, monthlyGuardianship, ORPHANAGE_NAME } from './guardianship';
+import { Guardianship, heldCashValue, heldPropertiesValue, monthlyGuardianship, ORPHANAGE_NAME, propertiesNetValue } from './guardianship';
+import { mergeInheritedProperties, RENTAL_VACANCY_CHANCE, RENTAL_VACANCY_CHANCE_EVENT } from './housing';
 import { relationLabel } from './kinship';
 import { chronicleLocalized, guardianNameLabel } from './familyDisplay';
 import { familyNetWorth } from './familyRank';
@@ -58,6 +64,17 @@ import type { Appearance } from './appearance';
 import { CURRENCY } from '../data/seasons';
 import { settleUpkeep, livesIn, REPOSSESS_AFTER_MONTHS } from './homeUpkeep';
 import { settleGarage, VehicleId, LicenseId, Coachman } from './vehicles';
+import {
+  EMPTY_RETAINERS,
+  ESTATE_SLAVE_RANCH_BONUS,
+  ESTATE_SLAVE_UPKEEP_DISCOUNT,
+  RetainerState,
+  consumeSwornGuard,
+  emancipateAndDisarm1920,
+  settleRetainers,
+} from './retainers';
+import { EMPTY_TAX_STATE, TaxState, settleMonthlyTax } from './tax';
+import { DEFAULT_SLAVE_STATUS, SlaveStatus, applySlaveWageCut, stepSlaveAndDebtStatus } from './slavery';
 import { PrisonState, CriminalRecord, PRISON_HEALTH_LOSS, CRIMINAL_RECORD_YEARS, serveMonth, recordOnRelease, lowerFamilyAffinity } from './prison';
 import { settleStableMonth } from '../features/horse-racing/horseStable';
 import type { StableState } from '../features/horse-racing/horseRaceTypes';
@@ -122,10 +139,18 @@ export interface MonthInput {
   historicalRecords?: HistoricalEventRecord[];
   /** 正在前线服役的兵役状态 */
   militaryService?: MilitaryServiceState | null;
-  job: { dailySalary?: number | null } | null;
+  job: { dailySalary?: number | null; healthCost?: number; slaveAllowed?: boolean } | null;
+  /** 累计在职月数，用于 5 年工龄薪酬递增（缺省按满工龄 60 个月） */
+  jobMonthsWorked?: number;
   childJob: ChildJob | null;
   /** 家族马厩状态（缺省时跳过马厩月度结算） */
   horseStable?: StableState;
+  /** 府邸家奴、自由仆从、庄园奴工、私兵与死士状态 */
+  retainers?: RetainerState;
+  /** 帝国年度税务账户状态 */
+  taxState?: TaxState;
+  /** 自身奴籍与债务违约状态 */
+  slaveStatus?: SlaveStatus;
 }
 
 /** 人生日志条目；when 缺省时按存档中的当前游戏年月记录 */
@@ -158,6 +183,8 @@ export interface MonthResult {
   properties: OwnedProperty[] | null;
   /** 童工因年满 16 岁或阶层不再允许而结束 */
   childJobEnded: boolean;
+  /** 因沦为债奴须清空不适用于奴籍的正式岗位 */
+  jobCleared?: boolean;
   /** 月薪与童工收入合计（大于 0 时累计打工统计） */
   salary: number;
   bankAccounts: BankAccounts;
@@ -170,7 +197,15 @@ export interface MonthResult {
   /** 兵役月度进度：退伍为 null，未服役为 undefined */
   militaryService: MilitaryServiceState | null | undefined;
   /** 1920.02 阿苏建立初期变革摘要 */
-  sovietReform: { demotedFromClassId: string | null; liquidatedDeposit: number; liquidatedLoan: number } | null;
+  sovietReform: {
+    demotedFromClassId: string | null;
+    liquidatedDeposit: number;
+    liquidatedLoan: number;
+    freedSlaves: number;
+    disarmedTroops: number;
+    dispersedGuards: number;
+    selfEmancipated: boolean;
+  } | null;
   /** open：开办拍卖会（传家宝不足时由普通古玩补足）；close：上个月的拍卖会结束；none：不变 */
   auction: { action: 'open'; next: Auction; invited: boolean } | { action: 'close' } | { action: 'none' };
   /** 本月刚进入的历史大事件（利率上浮） */
@@ -180,6 +215,12 @@ export interface MonthResult {
   achievements: string[];
   /** 结算后的马厩状态（仅当输入包含 horseStable 时返回） */
   horseStable?: StableState;
+  /** 结算后的府邸奴仆与私装状态 */
+  retainers?: RetainerState;
+  /** 结算后的税务状态 */
+  taxState?: TaxState;
+  /** 结算后的奴籍与违约状态 */
+  slaveStatus?: SlaveStatus;
 }
 
 export const advanceMonth = (input: MonthInput, rng: () => number = Math.random): MonthResult => {
@@ -213,22 +254,53 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
 
   const ageNextMonth = isRegistered ? Math.max(0, 8 + nextY - birthRegisteredYear) : 8;
   const notes: string[] = [];
+  let repDelta = 0;
 
-  // 1. 名下出租房产租金收益、自住舒适度与居家开销（第 76 题）
+  // 预检当月历史节点（1920.02 帝国覆亡时同步执行废爵、强制解放奴工、私兵缴械与俄资清算）
+  const existingHistoricalIds = new Set((input.historicalRecords ?? []).map((r) => r.eventId));
+  const scheduledHistorical = isRegistered ? historicalEventAt(nextY, nextM) : undefined;
+  const shouldFireHistorical = Boolean(
+    scheduledHistorical &&
+      !existingHistoricalIds.has(scheduledHistorical.id) &&
+      !input.pendingSimEventIds.includes(scheduledHistorical.id),
+  );
+  const isEmpireFallMonth = Boolean(shouldFireHistorical && scheduledHistorical?.id === 'empire_fall_1920');
+
+  let activeRetainers: RetainerState = input.retainers ? { ...input.retainers } : { ...EMPTY_RETAINERS };
+  let sovietDisarm = { freedSlaves: 0, disarmedTroops: 0, dispersedGuards: 0 };
+  if (isEmpireFallMonth) {
+    const cleared = emancipateAndDisarm1920(activeRetainers);
+    activeRetainers = cleared.state;
+    sovietDisarm = {
+      freedSlaves: cleared.freedSlaves,
+      disarmedTroops: cleared.disarmedTroops,
+      dispersedGuards: cleared.dispersedGuards,
+    };
+  }
+
+  // 1. 名下出租房产租金收益（含平时 8% / 动乱 25% 空置率）、自住舒适度与居家开销
   let propertyRentIncome = 0;
+  let vacantCount = 0;
   let comfortBonusTotal = 0;
   let primaryComfort = 0;
   let props: OwnedProperty[] | null = null;
   let propsUpdated = false;
+  const vacancyChance = currentRateEvent(nextY) ? RENTAL_VACANCY_CHANCE_EVENT : RENTAL_VACANCY_CHANCE;
   if (input.properties) {
     props = input.properties.map((p) => ({ ...p }));
     props.forEach((p) => {
       if (p.isRentedOut && (p.rentPerMonth ?? 0) > 0) {
-        propertyRentIncome += p.rentPerMonth!;
-        p.totalRentCollected = (p.totalRentCollected || 0) + p.rentPerMonth!;
-        propsUpdated = true;
+        if (rng() < vacancyChance) {
+          vacantCount += 1;
+        } else {
+          propertyRentIncome += p.rentPerMonth!;
+          p.totalRentCollected = (p.totalRentCollected || 0) + p.rentPerMonth!;
+          propsUpdated = true;
+        }
       }
-      if (livesIn(p)) primaryComfort += p.comfortBonus || 5;
+      if (livesIn(p)) {
+        primaryComfort += p.comfortBonus || 5;
+      }
     });
     comfortBonusTotal += primaryComfort;
   }
@@ -242,18 +314,29 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   if (propertyRentIncome > 0) {
     notes.push(i18n.t('game:monthNotes.rentIncome', { amount: propertyRentIncome.toLocaleString() }));
   }
+  if (vacantCount > 0) {
+    notes.push(i18n.t('game:monthNotes.rentVacant', { count: vacantCount }));
+  }
   if (rentExpense > 0) {
     notes.push(i18n.t('game:monthNotes.rentExpense', { amount: rentExpense.toLocaleString() }));
   }
 
-  // 3. 在职月薪（第 2、3 题：日薪 × 22，年满 16 岁才发）；「勤勉」特质月薪 +10%
-  // 狱中与服役期间均无法工作领薪；狱中也没有俸禄与零花
+  // 3. 在职月薪（满工龄日薪 × 22 × 5 年工龄梯度 × 滞后通胀系数）；高危岗位额外损耗健康
+  // 狱中与服役期间无法工作领薪；奴籍角色打工收入的 65% 被主人抽成
   const inPrison = isRegistered && !!input.prison;
   const inMilitaryService = isRegistered && !inPrison && !!input.militaryService;
   const job = inPrison || inMilitaryService ? null : input.job;
-  let salary = isRegistered && !inPrison && !inMilitaryService ? Math.round(monthlySalary(job?.dailySalary, ageNextMonth) * salaryMultiplier(playerTraits)) : 0;
+  const rawFormalSalary =
+    isRegistered && !inPrison && !inMilitaryService
+      ? Math.round(
+          monthlySalary(job?.dailySalary, ageNextMonth, input.jobMonthsWorked ?? FULL_SENIORITY_MONTHS, nextY, nextM) *
+            salaryMultiplier(playerTraits),
+        )
+      : 0;
+  let salary = rawFormalSalary;
+  const jobHealthDamage = rawFormalSalary > 0 && job?.healthCost ? job.healthCost : 0;
 
-  // 3b. 童工（第 19 题：乞丐、平民家庭 8–15 岁）；年满 16 岁自动结束
+  // 3b. 童工（奴隶、乞丐、平民家庭 8–15 岁）；年满 16 岁自动结束
   let childLaborDamage = 0;
   let childJobEnded = false;
   const childJob = isRegistered && !inPrison && !inMilitaryService ? input.childJob : null;
@@ -268,30 +351,87 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       notes.push(i18n.t('game:monthNotes.childSalary', { amount: childJob.salary.toLocaleString() }));
     }
   }
+  if (familyClass.id === 'slave' && salary > 0) {
+    const cut = applySlaveWageCut(salary);
+    salary = cut.netWage;
+    if (cut.masterCut > 0) {
+      notes.push(i18n.t('game:monthNotes.slaveMasterCut', { amount: cut.masterCut.toLocaleString() }));
+    }
+  }
   if (salary > 0) {
     notes.push(i18n.t('game:monthNotes.salary', { amount: salary.toLocaleString() }));
   }
 
-  // 3c. 俸禄与零花（第 36 题）：在职（正式工作或童工）的月份发俸禄，否则由父母按收入、年龄与好感度给零花
+  // 3c. 父母零花（仅待业月份发放，取消无条件基本俸禄）
   let baseIncome = 0;
-  if (isRegistered && salary > 0) {
-    baseIncome = BASE_STIPEND;
-    notes.unshift(i18n.t('game:monthNotes.stipend', { amount: BASE_STIPEND.toLocaleString() }));
-  } else if (inPrison) {
+  if (inPrison) {
     notes.unshift(i18n.t('game:monthNotes.prisonNoAllowance'));
-  } else if (isRegistered) {
+  } else if (isRegistered && salary === 0) {
     const allowance = familyAllowance(family, { playerName, playerGender: gender, playerAge: currentAge, playerOccupation, gameYear, gameMonth }, ageNextMonth, familyClass.id);
     baseIncome = allowance.total;
     notes.unshift(allowance.total > 0 ? i18n.t('game:monthNotes.allowance', { amount: allowance.total.toLocaleString() }) : i18n.t('game:monthNotes.noAllowance'));
   }
 
-  // 3d. 居家开销（第 76 题）：付不起的部分记为欠费，拖欠超过半年收回房产；自住房没付上时没有取暖照明，舒适度加成作废
+  // 3d. 阶层生活费与家庭抚养费（狱中、服役与奴籍由收容/军营/主人供口粮，未成年且有在世父母由父母承担）
+  let livingPaid = 0;
+  let livingHealthDamage = 0;
+  if (isRegistered && !inPrison && !inMilitaryService) {
+    const preMembers = buildFamilyMembers(family, {
+      playerName,
+      playerGender: gender,
+      playerAge: currentAge,
+      playerOccupation,
+      gameYear,
+      gameMonth,
+    });
+    const hasLivingParent = preMembers.some((m) => m.kin === 'parent' && !m.isPlayer && m.status !== '已故');
+    const spouseMember = preMembers.find((m) => m.id === 'spouse' && m.status !== '已故');
+    const minorChildrenCount = family.children.filter((c) => {
+      const cAge = ageAt(c.birthYear, c.birthMonth, nextY, nextM);
+      return cAge >= 0 && cAge < DEPENDENT_CHILD_MAX_AGE && cAge < childLifespan(c);
+    }).length;
+    const livingCash = coins + baseIncome + propertyRentIncome - rentExpense + salary;
+    const living = settleLivingCost(
+      {
+        classId: familyClass.id,
+        age: ageNextMonth,
+        year: nextY,
+        month: nextM,
+        hasLivingParent,
+        hasSpouse: Boolean(spouseMember),
+        spouseEmployed: Boolean(spouseMember && (spouseMember.income ?? 0) > 0),
+        minorChildrenCount,
+        domesticSlaves: activeRetainers.domesticSlaves,
+        hiredServants: activeRetainers.hiredServants,
+      },
+      livingCash,
+    );
+    livingPaid = living.paid;
+    repDelta += living.repPenalty;
+    livingHealthDamage = living.healthDamage;
+    if (living.paid > 0) {
+      notes.push(i18n.t('game:monthNotes.livingCost', { amount: living.paid.toLocaleString() }));
+    }
+    if (living.downgraded) {
+      notes.push(i18n.t('game:monthNotes.livingDowngraded'));
+    }
+  }
+
+  // 3e. 居家开销：付不起的部分记为欠费，拖欠超过半年收回房产；庄园奴工可减免豪华庄园维护费
   let upkeepPaid = 0;
   if (props) {
-    const upkeep = settleUpkeep(props, coins + baseIncome + propertyRentIncome - rentExpense + salary, nextY);
+    const estateDiscount = activeRetainers.estateSlaves * ESTATE_SLAVE_UPKEEP_DISCOUNT;
+    const upkeep = settleUpkeep(
+      props,
+      coins + baseIncome + propertyRentIncome - rentExpense + salary - livingPaid,
+      nextY,
+      estateDiscount,
+    );
     upkeepPaid = upkeep.paid;
     props = upkeep.properties;
-    if (upkeep.changed) propsUpdated = true;
+    if (upkeep.changed) {
+      propsUpdated = true;
+    }
     if (upkeep.paid > 0) {
       notes.push(i18n.t('game:monthNotes.upkeepPaid', { amount: upkeep.paid.toLocaleString() }));
     }
@@ -318,22 +458,63 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       );
     });
   }
-  const properties = propsUpdated ? props : null;
 
-  // 3e. 车马（第 67.4 题）：马场分红；马匹车辆按价格 1% 付保养、车夫工钱或口粮；付不起本月只能步行；能出行时健康恢复 +1
+  // 3f. 车马与马场：马场分红受庄园奴工加成，奴隶逃跑率受私兵威慑减半，1920.02 无偿解放奴隶车夫
+  const hadSlaveCoachman = input.coachman?.kind === 'slave';
   const vehicle = settleGarage(
-    { vehicles: input.vehicles, licenses: input.licenses, coachman: input.coachman, cash: coins + baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid, year: nextY },
+    {
+      vehicles: input.vehicles,
+      licenses: input.licenses,
+      coachman: input.coachman,
+      cash: coins + baseIncome + propertyRentIncome - rentExpense + salary - livingPaid - upkeepPaid,
+      year: nextY,
+      month: nextM,
+      estateSlaveRanchBonus: activeRetainers.estateSlaves * ESTATE_SLAVE_RANCH_BONUS,
+      privateTroops: activeRetainers.privateTroops,
+    },
     rng,
   );
+  if (isEmpireFallMonth && hadSlaveCoachman && vehicle.coachman === null) {
+    sovietDisarm.freedSlaves += 1;
+  }
   notes.push(...vehicle.notes);
-  vehicle.logs.forEach(([title, desc, i18n]) => addLifeLog('财富', title, desc, { year: nextY, month: nextM, age: ageNextMonth }, i18n));
+  vehicle.logs.forEach(([title, desc, logI18n]) => addLifeLog('财富', title, desc, { year: nextY, month: nextM, age: ageNextMonth }, logI18n));
   const garageNet = vehicle.ranchIncome - vehicle.paid;
 
-  // 3f. 赛马马厩月度结算：发放正式赛次数、马匹成长衰老与草料维护费
+  // 3g. 府邸奴仆与私装结算（仅当持有至少 1 名奴仆/仆从/私兵/死士时执行，保持空状态零额外随机数消耗）
+  let retainerPaid = 0;
+  let retainerLooted = 0;
+  let retainerHealthDamage = 0;
+  const hasAnyRetainer =
+    activeRetainers.domesticSlaves +
+      activeRetainers.hiredServants +
+      activeRetainers.estateSlaves +
+      activeRetainers.privateTroops +
+      activeRetainers.swornGuards >
+    0;
+  if (isRegistered && hasAnyRetainer) {
+    const retainerCash = Math.max(0, coins + baseIncome + propertyRentIncome - rentExpense + salary - livingPaid - upkeepPaid + garageNet);
+    const retainerRes = settleRetainers(
+      { retainers: activeRetainers, cash: retainerCash, year: nextY, month: nextM },
+      rng,
+    );
+    activeRetainers = retainerRes.state;
+    retainerPaid = retainerRes.paid;
+    retainerLooted = retainerRes.lootedCash;
+    repDelta += retainerRes.repDelta;
+    retainerHealthDamage = retainerRes.healthDamage;
+    notes.push(...retainerRes.notes);
+    retainerRes.logs.forEach(([title, desc, logI18n]) =>
+      addLifeLog('财富', title, desc, { year: nextY, month: nextM, age: ageNextMonth }, logI18n),
+    );
+  }
+
+  // 3h. 赛马马厩月度结算
   let stablePaid = 0;
   let nextHorseStable: StableState | undefined;
   if (input.horseStable) {
-    const stableCash = coins + baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet;
+    const stableCash =
+      coins + baseIncome + propertyRentIncome - rentExpense + salary - livingPaid - upkeepPaid + garageNet - retainerPaid - retainerLooted;
     const stableResult = settleStableMonth({
       state: input.horseStable,
       isRegistered,
@@ -351,20 +532,13 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   }
 
   // 4. 银行存贷款利息（1920.02 帝国覆亡时先清算俄资银行，再结算存余银行利息）
-  const existingHistoricalIds = new Set((input.historicalRecords ?? []).map((r) => r.eventId));
-  const scheduledHistorical = isRegistered ? historicalEventAt(nextY, nextM) : undefined;
-  const shouldFireHistorical = Boolean(
-    scheduledHistorical &&
-      !existingHistoricalIds.has(scheduledHistorical.id) &&
-      !input.pendingSimEventIds.includes(scheduledHistorical.id),
-  );
-  const bankLiquidation =
-    shouldFireHistorical && scheduledHistorical?.id === 'empire_fall_1920'
-      ? liquidateRussianBanks(input.bankAccounts, nextY, nextM)
-      : null;
+  const bankLiquidation = isEmpireFallMonth ? liquidateRussianBanks(input.bankAccounts, nextY, nextM) : null;
   const accountsForInterest = bankLiquidation ? bankLiquidation.accounts : input.bankAccounts;
 
-  const cashBeforeInterest = Math.max(0, coins + baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet - stablePaid);
+  const cashBeforeInterest = Math.max(
+    0,
+    coins + baseIncome + propertyRentIncome - rentExpense + salary - livingPaid - upkeepPaid + garageNet - retainerPaid - retainerLooted - stablePaid,
+  );
   const interest = settleMonthlyInterest(accountsForInterest, cashBeforeInterest, nextY, nextM, rng, depositInterestMultiplier(playerTraits));
   if (interest.depositInterest > 0) {
     notes.push(i18n.t('game:monthNotes.depositInterest', { amount: interest.depositInterest.toLocaleString() }));
@@ -375,12 +549,71 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   if (interest.capitalized > 0) {
     notes.push(i18n.t('game:monthNotes.capitalized', { amount: interest.capitalized.toLocaleString(), symbol: CURRENCY.symbol }));
   }
-  const bankTotals = totalsOf(interest.accounts);
 
-  let netChange = baseIncome + propertyRentIncome - rentExpense + salary - upkeepPaid + garageNet - stablePaid - interest.cashPaid;
+  // 4b. 帝国年度税务结算（每月累计应税收入，每年 1 月计征人头税、所得税与多套房产税）
+  let postTaxBankAccounts = interest.accounts;
+  let taxCashPaid = 0;
+  let nextTaxState: TaxState = input.taxState ? { ...input.taxState } : { ...EMPTY_TAX_STATE };
+  if (isRegistered) {
+    const taxRes = settleMonthlyTax({
+      taxState: nextTaxState,
+      monthlyTaxableIncome: salary + propertyRentIncome + vehicle.ranchIncome,
+      classId: familyClass.id,
+      age: ageNextMonth,
+      year: nextY,
+      month: nextM,
+      cash: Math.max(0, cashBeforeInterest - interest.cashPaid),
+      bankAccounts: postTaxBankAccounts,
+      properties: props ?? [],
+    });
+    nextTaxState = taxRes.state;
+    postTaxBankAccounts = taxRes.bankAccounts;
+    taxCashPaid = taxRes.cashPaid;
+    repDelta += taxRes.repDelta;
+    if (taxRes.bill) {
+      const paidTotal = taxRes.bill.paidFromCash + taxRes.bill.paidFromDeposit;
+      if (paidTotal > 0) {
+        notes.push(i18n.t('game:monthNotes.taxPaid', { amount: paidTotal.toLocaleString() }));
+      }
+      if (nextTaxState.arrears > 0) {
+        notes.push(i18n.t('game:monthNotes.taxArrears', { amount: nextTaxState.arrears.toLocaleString() }));
+      }
+      addLifeLog(
+        '财富',
+        `${nextY} 年度税单`,
+        `应缴税款 ${taxRes.bill.totalDue.toLocaleString()} ${CURRENCY.symbol}，已缴 ${paidTotal.toLocaleString()} ${CURRENCY.symbol}${nextTaxState.arrears > 0 ? `，当前欠税 ${nextTaxState.arrears.toLocaleString()} ${CURRENCY.symbol}` : ''}。`,
+        { year: nextY, month: nextM, age: ageNextMonth },
+        {
+          key: 'annualTaxBill',
+          params: {
+            year: nextY,
+            due: taxRes.bill.totalDue.toLocaleString(),
+            paid: paidTotal.toLocaleString(),
+            arrears: nextTaxState.arrears.toLocaleString(),
+            symbol: CURRENCY.symbol,
+          },
+        },
+      );
+    }
+  }
+  let bankTotals = totalsOf(postTaxBankAccounts);
 
-  // 5. 股市推进（第 4 题：每月 20 个交易日）
-  const market = advanceMarket(input.market, TRADING_DAYS_PER_MONTH, rng);
+  let netChange =
+    baseIncome +
+    propertyRentIncome -
+    rentExpense +
+    salary -
+    livingPaid -
+    upkeepPaid +
+    garageNet -
+    retainerPaid -
+    retainerLooted -
+    stablePaid -
+    interest.cashPaid -
+    taxCashPaid;
+
+  // 5. 股市推进（每月 20 个交易日，接入当前年份 CPI 锚定与危机回撤）
+  const market = advanceMarket(input.market, TRADING_DAYS_PER_MONTH, rng, nextY);
 
   // 6. 健康：住房舒适度恢复 − 年龄自然衰减（第 1 题：A）
   //    未满 18 岁没有自己的住处时住在父母家；老年住房加成打折
@@ -445,6 +678,9 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
               ageNextMonth,
               diseaseDamage +
                 childLaborDamage +
+                jobHealthDamage +
+                livingHealthDamage +
+                retainerHealthDamage +
                 (inPrison ? PRISON_HEALTH_LOSS : 0) +
                 (inMilitaryService ? WW1_SERVICE_HEALTH_LOSS : 0) -
                 decayReduction(playerTraits, ageNextMonth) -
@@ -463,8 +699,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   let fam = family;
   // 本月家族相关的现金变动
   let familyCash = 0;
-  let repDelta = 0;
   let nextGuardianship: Guardianship | null | undefined = undefined;
+  let returnedPropsNetValue = 0;
   let pendingCoup: string | null = null;
   if (isRegistered && newHealth > 0) {
     // 第 60 题：本月同房时生育概率提高
@@ -535,11 +771,23 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     // 狱中每月在世家人好感 -1（第 67.7 题）
     if (inPrison) fam = lowerFamilyAffinity(fam, membersNow);
 
-    // 逼宫（第 59 题）：富商、贵族家族中野心高且不满的成年子嗣
+    // 逼宫：富商、贵族家族中野心高且不满的成年子嗣；持有死士时消耗 1 名死士平息逼宫
     const coup = checkCoup(fam, membersNow, getOrigin(fam).classId);
     fam = coup.state;
     coup.warnings.forEach((w) => notes.push(w));
-    if (coup.coupBy) pendingCoup = coup.coupBy;
+    if (coup.coupBy) {
+      const afterGuard = consumeSwornGuard(activeRetainers);
+      if (afterGuard) {
+        activeRetainers = afterGuard;
+        fam = { ...fam, coupStreak: { ...(fam.coupStreak ?? {}), [coup.coupBy]: 0 } };
+        notes.push(i18n.t('game:monthNotes.guardFoiledCoup'));
+        addLifeLog('大事', '死士平息逼宫', '子嗣联合族人发动逼宫，忠心死士挺身而出平息了变乱。', logWhenFamily, {
+          key: 'guardFoiledCoup',
+        });
+      } else {
+        pendingCoup = coup.coupBy;
+      }
+    }
 
     // 礼物喜好：成年家人每月有小概率改变喜好（第 35 题）
     const tasteDrift = driftGiftTastes(
@@ -557,7 +805,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       });
     }
     drift.splits.forEach((b) => {
-      const share = Math.round(Math.max(0, coins + netChange + familyCash) * SPLIT_CASH_SHARE);
+      const share = Math.round(Math.max(0, Math.max(0, coins + netChange) + familyCash) * SPLIT_CASH_SHARE);
       familyCash -= share;
       notes.push(i18n.t('game:monthNotes.familySplit', { relation: relationLabel(b.relation), name: b.name, share: share.toLocaleString(), symbol: CURRENCY.symbol }));
       addLifeLog(
@@ -569,24 +817,61 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       );
     });
 
-    // 未成年继承的监护：成年返还托管资产，之后赡养监护人
+    // 未成年继承的监护：成年返还托管资产与代管房产，之后赡养监护人
     if (guardianship) {
       const guardianAlive =
         guardianship.guardianName === ORPHANAGE_NAME || membersNow.some((m) => m.name === guardianship.guardianName && m.status !== '已故');
-      const step = monthlyGuardianship(guardianship, ageNextMonth, guardianAlive, coins + netChange + familyCash);
+      const step = monthlyGuardianship(guardianship, ageNextMonth, guardianAlive, Math.max(0, coins + netChange) + familyCash);
       nextGuardianship = step.guardianship;
       familyCash += step.returned - step.support;
+      if (step.returnedProperties.length > 0) {
+        returnedPropsNetValue = propertiesNetValue(step.returnedProperties);
+        props = mergeInheritedProperties<OwnedProperty>(
+          props ?? [],
+          step.returnedProperties as unknown as OwnedProperty[],
+          Boolean(input.rental),
+        );
+        propsUpdated = true;
+      }
       if (step.note) {
         notes.push(step.note);
-        addLifeLog(
-          '财富',
-          step.returned > 0 ? '领回托管资产' : '赡养义务结束',
-          step.note,
-          logWhenFamily,
-          step.returned > 0
-            ? { key: 'guardianshipReturned', params: { guardian: guardianship.guardianName, held: step.returned.toLocaleString(), symbol: CURRENCY.symbol } }
-            : { key: 'guardianshipEnded', params: { guardian: guardianship.guardianName } },
-        );
+        if (step.noteKind === 'returnedWithProperties') {
+          addLifeLog('财富', '领回托管资产与房产', step.note, logWhenFamily, {
+            key: 'guardianshipReturnedWithProperties',
+            params: {
+              guardian: guardianship.guardianName,
+              held: step.returned.toLocaleString(),
+              count: step.returnedProperties.length,
+              symbol: CURRENCY.symbol,
+            },
+          });
+        } else if (step.noteKind === 'propertiesOnly') {
+          addLifeLog('财富', '领回托管房产', step.note, logWhenFamily, {
+            key: 'guardianshipPropertiesReturned',
+            params: {
+              guardian: guardianship.guardianName,
+              count: step.returnedProperties.length,
+            },
+          });
+        } else if (step.noteKind === 'guardianDeceasedProperties') {
+          addLifeLog('财富', '继承房产移交名下', step.note, logWhenFamily, {
+            key: 'guardianshipGuardianDeceasedProperties',
+            params: {
+              guardian: guardianship.guardianName,
+              count: step.returnedProperties.length,
+            },
+          });
+        } else {
+          addLifeLog(
+            '财富',
+            step.returned > 0 ? '领回托管资产' : '赡养义务结束',
+            step.note,
+            logWhenFamily,
+            step.returned > 0
+              ? { key: 'guardianshipReturned', params: { guardian: guardianship.guardianName, held: step.returned.toLocaleString(), symbol: CURRENCY.symbol } }
+              : { key: 'guardianshipEnded', params: { guardian: guardianship.guardianName } },
+          );
+        }
       }
       if (step.support > 0) {
         notes.push(i18n.t('game:monthNotes.guardianSupport', { guardian: guardianNameLabel(guardianship.guardianName), amount: step.support.toLocaleString() }));
@@ -601,23 +886,41 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     fam = work.state;
     work.notes.forEach((n) => notes.push(`💼 ${n}`));
   }
-  // 7b. 1920.02 帝国覆亡与阿苏初期变革：无论当月是否辞世均同步执行废爵与归档，确保与俄资银行清算状态一致
+  // 7b. 1920.02 帝国覆亡与阿苏初期变革：同步废爵、无偿解放奴籍与存量奴工、缴械私兵与死士、清算俄资银行
   let historicalRecord: HistoricalEventRecord | null = null;
   let sovietReform: MonthResult['sovietReform'] = null;
-  if (isRegistered && shouldFireHistorical && scheduledHistorical?.id === 'empire_fall_1920') {
+  if (isRegistered && isEmpireFallMonth && scheduledHistorical) {
     const abolition = abolishNobility(fam, nextY, nextM);
     fam = abolition.state;
+    let selfEmancipated = false;
+    if (getOrigin(fam).classId === 'slave') {
+      fam = emancipateFamily(fam, 'commoner', nextY, nextM, '阿米诺斯苏维埃人民共和国废除奴隶制，重获自由。');
+      selfEmancipated = true;
+    }
     const liquidatedDeposit = bankLiquidation?.depositCleared ?? 0;
     const liquidatedLoan = bankLiquidation?.loanCleared ?? 0;
     sovietReform = {
       demotedFromClassId: abolition.changed ? abolition.previousClassId : null,
       liquidatedDeposit,
       liquidatedLoan,
+      freedSlaves: sovietDisarm.freedSlaves,
+      disarmedTroops: sovietDisarm.disarmedTroops,
+      dispersedGuards: sovietDisarm.dispersedGuards,
+      selfEmancipated,
     };
     achievements.push('witness');
     const summaryParts: string[] = [scheduledHistorical.summary];
     if (abolition.changed) {
       summaryParts.push(`原${abolition.previousClassLabel}特权被废除，家族降为平民。`);
+    }
+    if (selfEmancipated) {
+      summaryParts.push('奴隶制废除，你无偿脱离奴籍成为自由平民。');
+    }
+    if (sovietDisarm.freedSlaves > 0) {
+      summaryParts.push(`家中 ${sovietDisarm.freedSlaves} 名奴隶被无偿强制解放。`);
+    }
+    if (sovietDisarm.disarmedTroops > 0 || sovietDisarm.dispersedGuards > 0) {
+      summaryParts.push(`府中 ${sovietDisarm.disarmedTroops} 名私兵与 ${sovietDisarm.dispersedGuards} 名死士被缴械遣散。`);
     }
     if (liquidatedDeposit > 0) {
       summaryParts.push(`俄资银行停业清算，存款 ${liquidatedDeposit.toLocaleString()} ${CURRENCY.symbol} 归零。`);
@@ -656,6 +959,59 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
         },
       },
     );
+  }
+
+  // 7b-2. 奴籍逃亡冷却推进与欠债抵奴检查（帝国时期普通成年人连续 12 个月资不抵债沦为债奴）
+  let nextSlaveStatus: SlaveStatus =
+    sovietReform?.selfEmancipated
+      ? { ...DEFAULT_SLAVE_STATUS }
+      : input.slaveStatus
+        ? { ...input.slaveStatus }
+        : { ...DEFAULT_SLAVE_STATUS };
+  let jobCleared = false;
+  let finalCoachman = vehicle.coachman;
+  if (isRegistered && newHealth > 0) {
+    const cashAfterSettlement = Math.max(0, Math.max(0, coins + netChange) + familyCash);
+    const debtCheck = stepSlaveAndDebtStatus({
+      status: nextSlaveStatus,
+      classId: getOrigin(fam).classId,
+      age: ageNextMonth,
+      year: nextY,
+      month: nextM,
+      cash: cashAfterSettlement,
+      bankAccounts: postTaxBankAccounts,
+      hasOwnedProperties: (props ?? []).length > 0,
+      capitalizedInterest: interest.capitalized,
+      taxArrears: nextTaxState.arrears,
+    });
+    nextSlaveStatus = debtCheck.status;
+    if (debtCheck.enslaved) {
+      postTaxBankAccounts = debtCheck.bankAccounts;
+      bankTotals = totalsOf(postTaxBankAccounts);
+      nextTaxState = { ...nextTaxState, arrears: 0, arrearsMonths: 0 };
+      activeRetainers = { ...EMPTY_RETAINERS };
+      finalCoachman = null;
+      if (job && !job.slaveAllowed) {
+        jobCleared = true;
+      }
+      fam = enslaveFamily(
+        fam,
+        nextY,
+        nextM,
+        `长期无力偿还欠款与欠税，由法院判处抵债为奴（赎身债额 ${nextSlaveStatus.redemptionPrice.toLocaleString()} ${CURRENCY.symbol}）。`,
+      );
+      notes.push(i18n.t('game:monthNotes.debtEnslaved'));
+      addLifeLog(
+        '大事',
+        '欠债沦为债奴',
+        `连续 12 个月资不抵债，原有银行欠款与欠税核销，由法院判处抵债为奴，须攒够赎身款或寻机脱籍。`,
+        logWhenFamily,
+        {
+          key: 'debtEnslaved',
+          params: { price: nextSlaveStatus.redemptionPrice.toLocaleString(), symbol: CURRENCY.symbol },
+        },
+      );
+    }
   }
 
   // 7c. 兵役月度推进：满 12 个月后退伍发犒赏、声望并按概率授勋
@@ -717,11 +1073,12 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
 
   // 阶层提升（第 32 题）：家族资产净值与声望达到门槛时晋升一级；1920.02 当月刚废除爵位时不立即反升
   if (isRegistered && newHealth > 0 && !sovietReform?.demotedFromClassId) {
+    const activeGuardianship = nextGuardianship === undefined ? guardianship : nextGuardianship;
     const netWorthNow = familyNetWorth(
-      Math.max(0, coins + netChange + familyCash),
+      Math.max(0, Math.max(0, coins + netChange) + familyCash),
       bankTotals.deposit,
       bankTotals.loan,
-      guardianship?.held ?? 0,
+      heldCashValue(activeGuardianship) + heldPropertiesValue(activeGuardianship) + returnedPropsNetValue,
       heirloomsValue(getHeirlooms(fam)) + curiosValue(getCurios(fam)),
       kinIncomeTotal(buildFamilyMembers(fam, { playerName, playerGender: gender, playerAge: currentAge, playerOccupation, gameYear, gameMonth })),
     );
@@ -767,7 +1124,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       age: ageNextMonth,
       gender,
       classId: getOrigin(fam).classId,
-      coins: Math.max(0, coins + netChange + familyCash),
+      coins: Math.max(0, Math.max(0, coins + netChange) + familyCash),
       inPrison,
       inMilitaryService: Boolean(activeMilitaryAfterTick),
     });
@@ -873,6 +1230,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     }
   }
 
+  const properties = propsUpdated ? props : null;
+
   return {
     ageNextMonth,
     notes,
@@ -886,12 +1245,13 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     guardianship: nextGuardianship,
     pendingCoup,
     properties,
-    coachman: vehicle.coachman === input.coachman ? undefined : vehicle.coachman,
+    coachman: finalCoachman === input.coachman ? undefined : finalCoachman,
     prison,
     criminalRecord,
     childJobEnded,
+    ...(jobCleared ? { jobCleared: true } : {}),
     salary,
-    bankAccounts: interest.accounts,
+    bankAccounts: postTaxBankAccounts,
     market,
     simEvent,
     simQuiet,
@@ -904,5 +1264,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     logs,
     achievements,
     horseStable: nextHorseStable,
+    retainers: activeRetainers,
+    taxState: nextTaxState,
+    slaveStatus: nextSlaveStatus,
   };
 };

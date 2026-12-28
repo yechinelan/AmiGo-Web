@@ -27,7 +27,8 @@
     "middle": "Middle Class",
     "merchant": "Wealthy Merchant",
     "noble": "Nobility",
-    "royal": "Royalty"
+    "royal": "Royalty",
+    "slave": "Enslaved"
   },
   "promotions": {
     "beggar": "Left the streets behind and found a place to settle.",
@@ -39,14 +40,31 @@
   "idleOccupation": {
     "beggarChild": "Street Urchin",
     "student": "School Student",
-    "unemployed": "Unemployed"
+    "unemployed": "Unemployed",
+    "slaveChild": "Enslaved Child",
+    "enslaved": "Enslaved"
   },
   "childJobs": {
-    "cj1": { "title": "Shoeshine Boy", "desc": "Polishing travelers' boots outside North City Station." },
-    "cj2": { "title": "Newsboy", "desc": "Hawking the Imperial Far East Daily at dawn." },
-    "cj3": { "title": "Workshop Apprentice", "desc": "Assisting at a smithy or carpenter's shop to learn a trade." },
-    "cj4": { "title": "Mill Child Worker", "desc": "Tying broken threads between spinning looms for hours on end." },
-    "cj5": { "title": "Coal Breaker", "desc": "Sorting coal chunks in dusty heaps, coughing nonstop." }
+    "cj1": {
+      "title": "Shoeshine Boy",
+      "desc": "Polishing travelers' boots outside North City Station."
+    },
+    "cj2": {
+      "title": "Newsboy",
+      "desc": "Hawking the Imperial Far East Daily at dawn."
+    },
+    "cj3": {
+      "title": "Workshop Apprentice",
+      "desc": "Assisting at a smithy or carpenter's shop to learn a trade."
+    },
+    "cj4": {
+      "title": "Mill Child Worker",
+      "desc": "Tying broken threads between spinning looms for hours on end."
+    },
+    "cj5": {
+      "title": "Coal Breaker",
+      "desc": "Sorting coal chunks in dusty heaps, coughing nonstop."
+    }
   },
   "reputation": {
     "legend": "Famed Across the Empire",
@@ -56,19 +74,58 @@
     "unknown": "Obscure"
   },
   "traits": {
-    "fertile": { "name": "Fertile", "desc": "Either spouse with this trait: conception chance ×2" },
-    "twins": { "name": "Twin Gene", "desc": "Either spouse with this trait: twins chance raised to 20%" },
-    "infertile": { "name": "Infertile", "desc": "Either spouse with this trait: unable to conceive" },
-    "robust": { "name": "Robust", "desc": "Illness chance ×0.5" },
-    "sickly": { "name": "Sickly", "desc": "Illness chance ×1.5" },
-    "longevity": { "name": "Longevity", "desc": "Monthly age health decay -1 from age 50" },
-    "diligent": { "name": "Diligent", "desc": "Monthly salary +10%" },
-    "shrewd": { "name": "Shrewd", "desc": "Bank deposit interest +20%" },
-    "amiable": { "name": "Amiable", "desc": "Extra +1 affinity from family interactions" },
-    "ambitious": { "name": "Ambitious", "desc": "Ambition +4/yr after adulthood; high-ambition heirs in merchant/noble houses may stage a coup if discontent" },
-    "beauty": { "name": "Peerless Beauty", "desc": "Innate special appearance: 2% random, 8% with one parent, 40% with both" },
-    "vigorous": { "name": "Vigorous", "desc": "Extends fertility limits to age 50 (female) and 65 (male)" },
-    "pampered": { "name": "Well-Kept", "desc": "Extends fertility limits to age 50 (female) and 65 (male)" }
+    "fertile": {
+      "name": "Fertile",
+      "desc": "Either spouse with this trait: conception chance ×2"
+    },
+    "twins": {
+      "name": "Twin Gene",
+      "desc": "Either spouse with this trait: twins chance raised to 20%"
+    },
+    "infertile": {
+      "name": "Infertile",
+      "desc": "Either spouse with this trait: unable to conceive"
+    },
+    "robust": {
+      "name": "Robust",
+      "desc": "Illness chance ×0.5"
+    },
+    "sickly": {
+      "name": "Sickly",
+      "desc": "Illness chance ×1.5"
+    },
+    "longevity": {
+      "name": "Longevity",
+      "desc": "Monthly age health decay -1 from age 50"
+    },
+    "diligent": {
+      "name": "Diligent",
+      "desc": "Monthly salary +10%"
+    },
+    "shrewd": {
+      "name": "Shrewd",
+      "desc": "Bank deposit interest +20%"
+    },
+    "amiable": {
+      "name": "Amiable",
+      "desc": "Extra +1 affinity from family interactions"
+    },
+    "ambitious": {
+      "name": "Ambitious",
+      "desc": "Ambition +4/yr after adulthood; high-ambition heirs in merchant/noble houses may stage a coup if discontent"
+    },
+    "beauty": {
+      "name": "Peerless Beauty",
+      "desc": "Innate special appearance: 2% random, 8% with one parent, 40% with both"
+    },
+    "vigorous": {
+      "name": "Vigorous",
+      "desc": "Extends fertility limits to age 50 (female) and 65 (male)"
+    },
+    "pampered": {
+      "name": "Well-Kept",
+      "desc": "Extends fertility limits to age 50 (female) and 65 (male)"
+    }
   },
   "appearance": {
     "parts": {
@@ -81,13 +138,54 @@
       "beard": "Facial Hair"
     },
     "options": {
-      "skin": ["Fair", "Light", "Natural", "Tan", "Bronze", "Deep"],
-      "face": ["Round", "Oval", "Square"],
-      "hair": ["Short", "Side Part", "Curly", "Long", "Updo", "Braids", "Bald", "Wavy"],
-      "hairColor": ["Jet Black", "Dark Brown", "Chestnut", "Blonde", "Red", "Auburn"],
-      "eyes": ["Round", "Wide", "Narrow", "Heavy-Lidded"],
-      "brows": ["Straight", "Arched", "Thick"],
-      "beard": ["Clean-Shaven", "Mustache", "Goatee", "Full Beard"]
+      "skin": [
+        "Fair",
+        "Light",
+        "Natural",
+        "Tan",
+        "Bronze",
+        "Deep"
+      ],
+      "face": [
+        "Round",
+        "Oval",
+        "Square"
+      ],
+      "hair": [
+        "Short",
+        "Side Part",
+        "Curly",
+        "Long",
+        "Updo",
+        "Braids",
+        "Bald",
+        "Wavy"
+      ],
+      "hairColor": [
+        "Jet Black",
+        "Dark Brown",
+        "Chestnut",
+        "Blonde",
+        "Red",
+        "Auburn"
+      ],
+      "eyes": [
+        "Round",
+        "Wide",
+        "Narrow",
+        "Heavy-Lidded"
+      ],
+      "brows": [
+        "Straight",
+        "Arched",
+        "Thick"
+      ],
+      "beard": [
+        "Clean-Shaven",
+        "Mustache",
+        "Goatee",
+        "Full Beard"
+      ]
     }
   },
   "monthNotes": {
@@ -147,6 +245,27 @@
     "coachmanEscaped": "⚠️ Coachman {{name}} escaped",
     "stableUpkeep": "Horse stable feed -{{amount}}",
     "stableUnpaid": "⚠️ Unpaid horse feed — stable condition and affection fell",
-    "horsePassed": "🕯️ Horse \"{{name}}\" passed away peacefully at age {{age}}"
+    "horsePassed": "🕯️ Horse \"{{name}}\" passed away peacefully at age {{age}}",
+    "rentVacant": "🏠 {{count}} rental(s) vacant this month",
+    "slaveMasterCut": "⛓️ Master wage cut -{{amount}}",
+    "livingCost": "Living expenses -{{amount}}",
+    "livingDowngraded": "⚠️ Unable to sustain class lifestyle",
+    "slaveCoachmanEmancipated": "🔓 Abolition decree freed coachman {{name}}",
+    "guardUnpaid": "⚠️ Sworn guard stipend unpaid; exposure risk rises",
+    "garrisonBribe": "Garrison bribe -{{amount}}",
+    "garrisonSuspicion": "⚠️ Russian garrison distrusts private troops (-2 Rep)",
+    "troopMutiny": "⚔️ {{count}} unpaid private troops mutinied, looting {{loot}}",
+    "servantsQuit": "⚠️ {{count}} unpaid free servant(s) resigned",
+    "slavesUnfed": "⚠️ Slaves unfed; escape risk surged",
+    "retainerUpkeep": "Household staff & troops -{{amount}}",
+    "retainerSlavesEscaped": "⚠️ {{count}} household/estate slave(s) escaped",
+    "revoltSuppressed": "🛡️ Private troops suppressed slave unrest",
+    "slaveRevolt": "🔥 Slave unrest looted {{amount}} and caused injury",
+    "guardHushPaid": "🤫 Paid gendarmerie hush money -{{amount}}",
+    "guardExposed": "⚠️ Secret sworn guards exposed (-5 Rep)",
+    "taxPaid": "Annual taxes -{{amount}}",
+    "taxArrears": "⚠️ Unpaid tax arrears {{amount}}",
+    "guardFoiledCoup": "⚔️ A sworn guard foiled a family coup",
+    "debtEnslaved": "⛓️ Prolonged insolvency led to debt slavery"
   }
 }

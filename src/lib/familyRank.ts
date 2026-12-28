@@ -6,6 +6,7 @@
 import { familiesActiveIn, CLASS_LABELS } from '../data/fixedFamilies';
 import { loadVehicles, vehiclesValue } from './vehicles';
 import { loadStableState, stableValue } from '../features/horse-racing/horseStable';
+import { privateTroopInfluenceBonus } from './retainers';
 
 export const WEIGHTS = { cohesion: 0.3, wealth: 0.4, influence: 0.3 };
 /** 财力满分对应的资产（10 亿 ₽） */
@@ -17,9 +18,9 @@ export const HEIRLOOM_INFLUENCE_PER_ITEM = 2;
 export const heirloomInfluenceBonus = (heirloomCount: number): number =>
   Math.max(0, Math.floor(heirloomCount)) * HEIRLOOM_INFLUENCE_PER_ITEM;
 
-/** 计算家族排行使用的有效影响力（声望 + 传家宝件数加成，上限 100） */
-export const effectiveFamilyInfluence = (reputation: number, heirloomCount: number): number =>
-  Math.min(100, Math.max(0, reputation) + heirloomInfluenceBonus(heirloomCount));
+/** 计算家族排行使用的有效影响力（声望 + 传家宝件数加成 + 私兵威慑加成，上限 100） */
+export const effectiveFamilyInfluence = (reputation: number, heirloomCount: number, privateTroops = 0): number =>
+  Math.min(100, Math.max(0, reputation) + heirloomInfluenceBonus(heirloomCount) + privateTroopInfluenceBonus(privateTroops));
 
 export interface FamilyStanding {
   surname: string;

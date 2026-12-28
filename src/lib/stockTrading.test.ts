@@ -21,6 +21,7 @@ import {
   executeSellOrder,
   filterStocks,
   rankTopMovers,
+  stockStampDuty,
   summarizePortfolio,
 } from './stockTrading';
 
@@ -40,7 +41,7 @@ describe('证券交易撮合、持仓盈亏与行情筛选', () => {
 
     expect(
       executeBuyOrder({ stock: sampleStock, shares: 100, coins: 9999, holdings: [], tradeLogs: [], tradingDay: 5, logId: 'l1' }),
-    ).toEqual({ ok: false, reason: 'insufficient_cash', cost: 10000 });
+    ).toEqual({ ok: false, reason: 'insufficient_cash', cost: 10000 + stockStampDuty(10000) });
 
     const first = executeBuyOrder({
       stock: sampleStock,
@@ -70,7 +71,8 @@ describe('证券交易撮合、持仓盈亏与行情筛选', () => {
     if (!second.ok) {
       return;
     }
-    expect(second.nextHoldings[0]).toEqual({ stockId: sampleStock.id, shares: 200, avgCost: 115 });
+    const expectedAvg = parseFloat(((first.cost + second.cost) / 200).toFixed(2));
+    expect(second.nextHoldings[0]).toEqual({ stockId: sampleStock.id, shares: 200, avgCost: expectedAvg });
     expect(second.nextLogs).toHaveLength(2);
   });
 
@@ -102,8 +104,8 @@ describe('证券交易撮合、持仓盈亏与行情筛选', () => {
     if (!partial.ok) {
       return;
     }
-    expect(partial.revenue).toBe(5000);
-    expect(partial.realizedProfit).toBe(1000);
+    expect(partial.revenue).toBe(5000 - stockStampDuty(5000));
+    expect(partial.realizedProfit).toBe(5000 - stockStampDuty(5000) - 4000);
     expect(partial.nextHoldings[0].shares).toBe(150);
 
     const closed = executeSellOrder({

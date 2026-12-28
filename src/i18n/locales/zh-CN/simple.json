@@ -66,7 +66,11 @@
     "spouseDetailTraits": "{{age}} 岁 · {{occupation}} · {{traits}}",
     "homeQuestion": "买一套自己的房子吗？",
     "homeHint": "住得舒服，每个月都能恢复健康",
-    "homeDetail": "{{price}} {{symbol}} · 每月健康 +{{comfort}}"
+    "homeDetail": "{{price}} {{symbol}} · 每月健康 +{{comfort}}",
+    "redeemQuestion": "攒够赎身款了，现在脱离奴籍吗？",
+    "redeemHint": "向主人支付 {{cost}} {{symbol}} 后转为自由平民，不再被抽成 65%",
+    "redeemChoice": "立即赎身脱籍",
+    "redeemDetail": "花费 {{cost}} {{symbol}} 转为平民"
   },
   "toast": {
     "childJobStarted": "🧹 开始做「{{job}}」，每月 {{salary}} {{symbol}}",

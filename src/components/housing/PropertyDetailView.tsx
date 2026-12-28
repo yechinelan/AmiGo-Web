@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CURRENCY } from '../../data/seasons';
 import {
   CurrentRental,
+  MIN_BUY_PROPERTY_AGE,
   OwnedProperty,
   PropertyItem,
   RENT_DEPOSIT_MONTHS,
@@ -18,6 +19,7 @@ export interface PropertyDetailViewProps {
   ownedProperties: OwnedProperty[];
   currentRental: CurrentRental | null;
   isRegistered: boolean;
+  canBuy: boolean;
   coins: number;
   onBack: () => void;
   onGoManageOwned: () => void;
@@ -31,6 +33,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
   ownedProperties,
   currentRental,
   isRegistered,
+  canBuy,
   coins,
   onBack,
   onGoManageOwned,
@@ -209,15 +212,19 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => onBuy(property)}
-                disabled={!isRegistered || coins < property.price}
+                disabled={!isRegistered || !canBuy || coins < property.price}
                 className={`py-2 px-3 rounded-xl border-2 border-black text-[11px] sm:text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all flex items-center gap-1 ${
-                  !isRegistered || coins < property.price
+                  !isRegistered || !canBuy || coins < property.price
                     ? 'bg-gray-700 text-gray-400 border-gray-600 cursor-not-allowed opacity-60'
                     : 'bg-amber-400 hover:bg-amber-300 text-black cursor-pointer'
                 }`}
               >
                 <Coins size={13} className="shrink-0" />
-                <span>{t('detail.buyNow', { amount: property.price.toLocaleString(), symbol: CURRENCY.symbol })}</span>
+                <span>
+                  {!canBuy
+                    ? t('detail.buyUnderage', { age: MIN_BUY_PROPERTY_AGE })
+                    : t('detail.buyNow', { amount: property.price.toLocaleString(), symbol: CURRENCY.symbol })}
+                </span>
               </button>
             </>
           )}

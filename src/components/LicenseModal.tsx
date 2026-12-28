@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronLeft, Car, IdCard, Store, UserRound } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
+import { adjustForCpi } from '../lib/cpi';
 import {
   LICENSES,
   VEHICLES,
@@ -52,13 +53,27 @@ export interface LicenseModalProps {
   changeReputation: (delta: number) => void;
   isRegistered: boolean;
   age: number;
+  classId?: string;
   gameYear: number;
+  gameMonth?: number;
+  onOpenRetainers?: () => void;
 }
 
 type Tab = 'license' | 'market' | 'coachman';
 const KIND_ORDER: VehicleKind[] = ['horse', 'vehicle', 'special', 'estate'];
 
-export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose, coins, setCoins, changeReputation, isRegistered, age, gameYear }) => {
+export const LicenseModal: React.FC<LicenseModalProps> = ({
+  onClose,
+  coins,
+  setCoins,
+  changeReputation,
+  isRegistered,
+  age,
+  classId = '',
+  gameYear,
+  gameMonth = 2,
+  onOpenRetainers,
+}) => {
   const { t } = useTranslation('license');
   const [tab, setTab] = useState<Tab>('license');
   const [licenses, setLicenses] = useState<LicenseId[]>(loadLicenses);
@@ -70,8 +85,11 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose, coins, setC
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2500);
   };
 
-  const ctx = { isRegistered, age, year: gameYear, coins, licenses, vehicles };
+  const ctx = { isRegistered, age, year: gameYear, coins, licenses, vehicles, classId };
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
+  const hiredWageNow = adjustForCpi(HIRED_COACHMAN_WAGE, gameYear, gameMonth);
+  const slaveFoodNow = adjustForCpi(SLAVE_FOOD, gameYear, gameMonth);
+  const slaveBlockReason = slaveBlocked({ isRegistered, year: gameYear, month: gameMonth, coins, coachman, classId });
   const updateVehicles = (next: VehicleId[]) => {
     setVehicles(next);
     saveVehicles(next);
@@ -133,20 +151,33 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose, coins, setC
   };
 
   const hire = () => {
-    if (!isRegistered) return showToast(t('toast.notRegistered'));
-    if (coachman) return showToast(t('toast.hasCoachman'));
+    if (!isRegistered) {
+      showToast(t('toast.notRegistered'));
+      return;
+    }
+    if (classId === 'slave') {
+      showToast(t('blocked.enslaved'));
+      return;
+    }
+    if (coachman) {
+      showToast(t('toast.hasCoachman'));
+      return;
+    }
     const next: Coachman = { kind: 'hired', name: randomGivenName('男') };
     updateCoachman(next);
-    addLifeLog('财富', `雇佣车夫${next.name}`, `月薪 ${money(HIRED_COACHMAN_WAGE)}。`, undefined, {
+    addLifeLog('财富', `雇佣车夫${next.name}`, `月薪 ${money(hiredWageNow)}。`, undefined, {
       key: 'coachmanHired',
-      params: { name: next.name, wage: money(HIRED_COACHMAN_WAGE) },
+      params: { name: next.name, wage: money(hiredWageNow) },
     });
-    showToast(t('toast.hired', { name: next.name, wage: money(HIRED_COACHMAN_WAGE) }));
+    showToast(t('toast.hired', { name: next.name, wage: money(hiredWageNow) }));
   };
 
   const buySlave = () => {
-    const blocked = slaveBlocked({ isRegistered, year: gameYear, coins, coachman });
-    if (blocked) return showToast(blocked);
+    const blocked = slaveBlocked({ isRegistered, year: gameYear, month: gameMonth, coins, coachman, classId });
+    if (blocked) {
+      showToast(blocked);
+      return;
+    }
     const next: Coachman = { kind: 'slave', name: randomGivenName('男') };
     setCoins((prev) => prev - SLAVE_PRICE);
     changeReputation(SLAVE_REPUTATION);
@@ -320,8 +351,8 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose, coins, setC
                 <div className="text-[10px] text-gray-400 font-bold mt-0.5">
                   {coachman
                     ? coachman.kind === 'hired'
-                      ? t('hiredDesc', { wage: money(HIRED_COACHMAN_WAGE) })
-                      : t('slaveDesc', { food: money(SLAVE_FOOD) })
+                      ? t('hiredDesc', { wage: money(hiredWageNow) })
+                      : t('slaveDesc', { food: money(slaveFoodNow) })
                     : t('coachmanHint')}
                 </div>
               </div>
@@ -336,9 +367,9 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose, coins, setC
                 <div className={card}>
                   <div className="min-w-0">
                     <div className="text-white font-black text-xs">{t('hireTitle')}</div>
-                    <div className="text-[10px] text-gray-400 font-bold mt-0.5">{t('hireDesc', { wage: money(HIRED_COACHMAN_WAGE) })}</div>
+                    <div className="text-[10px] text-gray-400 font-bold mt-0.5">{t('hireDesc', { wage: money(hiredWageNow) })}</div>
                   </div>
-                  <button onClick={hire} disabled={!isRegistered} className={btn}>
+                  <button onClick={hire} disabled={!isRegistered || classId === 'slave'} className={btn}>
                     {t('hire')}
                   </button>
                 </div>
@@ -346,17 +377,28 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose, coins, setC
                   <div className="min-w-0">
                     <div className="text-white font-black text-xs">{t('slaveMarket')}</div>
                     <div className="text-[10px] text-gray-400 font-bold mt-0.5">
-                      {t('slaveMarketDesc', { price: money(SLAVE_PRICE), food: money(SLAVE_FOOD), rep: SLAVE_REPUTATION, year: SLAVE_TRADE_ENDS })}
+                      {t('slaveMarketDesc', { price: money(SLAVE_PRICE), food: money(slaveFoodNow), rep: SLAVE_REPUTATION, year: SLAVE_TRADE_ENDS })}
                     </div>
-                    {slaveBlocked({ isRegistered, year: gameYear, coins, coachman }) && (
-                      <div className="text-[10px] text-rose-300 font-bold mt-0.5">{slaveBlocked({ isRegistered, year: gameYear, coins, coachman })}</div>
+                    {slaveBlockReason && (
+                      <div className="text-[10px] text-rose-300 font-bold mt-0.5">{slaveBlockReason}</div>
                     )}
                   </div>
-                  <button onClick={buySlave} disabled={!!slaveBlocked({ isRegistered, year: gameYear, coins, coachman })} className={btn}>
+                  <button onClick={buySlave} disabled={!!slaveBlockReason} className={btn}>
                     {t('buySlave')}
                   </button>
                 </div>
               </>
+            )}
+            {onOpenRetainers && (
+              <div className={card}>
+                <div className="min-w-0">
+                  <div className="text-amber-300 font-black text-xs">{t('retainersLinkTitle')}</div>
+                  <div className="text-[10px] text-gray-400 font-bold mt-0.5">{t('retainersLinkDesc')}</div>
+                </div>
+                <button onClick={onOpenRetainers} className={grayBtn}>
+                  {t('retainersLinkBtn')}
+                </button>
+              </div>
             )}
           </>
         )}

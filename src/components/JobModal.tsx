@@ -53,6 +53,8 @@ export interface JobModalProps {
   age: number;
   childLaborAllowed?: boolean;
   inMilitaryService?: boolean;
+  reputation?: number;
+  classId?: string;
   gameYear: number;
   gameMonth: number;
 }
@@ -64,6 +66,8 @@ export const JobModal: React.FC<JobModalProps> = ({
   age,
   childLaborAllowed = false,
   inMilitaryService,
+  reputation,
+  classId,
   gameYear,
   gameMonth,
 }) => {
@@ -172,6 +176,8 @@ export const JobModal: React.FC<JobModalProps> = ({
       inMilitaryService: servingInArmy,
       hasCriminalRecord: hasActiveRecord(gameYear, gameMonth),
       ownedLicenses: loadLicenses(),
+      reputation,
+      classId,
     });
     if (!check.ok) {
       if (check.reason === 'too_young') {
@@ -182,6 +188,10 @@ export const JobModal: React.FC<JobModalProps> = ({
         showToast(`⛓️ ${prisonBlockText()}`);
       } else if (check.reason === 'in_military') {
         showToast(`🎖️ ${militaryBlockText()}`);
+      } else if (check.reason === 'enslaved') {
+        showToast(t('toast.enslaved'));
+      } else if (check.reason === 'need_reputation') {
+        showToast(t('toast.needReputation', { min: check.minReputation }));
       } else if (check.reason === 'barred') {
         showToast(t('toast.barred', { category: barredJobCategoryLabel() }));
       } else if (check.reason === 'need_license') {

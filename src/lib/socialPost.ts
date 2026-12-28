@@ -57,13 +57,9 @@ export const LOG_CATEGORY_TO_EVENT_CATEGORY: Record<string, PostEventCategory> =
 
 // 动态正文允许出现游戏历史背景内的中性词汇，防止分享结婚、签证、入伍等正常日志被误拦
 const POST_ALLOWED_WORDS = new Set<string>([
-  '帝国',
-  '皇帝',
-  '皇上',
   '日本',
   '中国',
   '美国',
-  '人民',
   '赌博',
   '审查',
   '封锁',

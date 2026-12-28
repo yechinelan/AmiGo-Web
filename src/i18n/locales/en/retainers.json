@@ -1,0 +1,79 @@
+{
+  "title": "Household & Retainers",
+  "slaveSelfTitle": "Bondage & Emancipation",
+  "tabs": {
+    "household": "Slaves & Staff",
+    "armed": "Troops & Guards"
+  },
+  "monthlyTotal": "Monthly Upkeep Total",
+  "actions": {
+    "buy": "Purchase",
+    "free": "Free",
+    "hire": "Hire",
+    "dismiss": "Dismiss",
+    "recruit": "Recruit",
+    "disband": "Disband"
+  },
+  "domestic": {
+    "title": "Domestic Slaves ({{count}}/{{cap}})",
+    "desc": "Price {{price}}, rations {{food}}/mo; cuts class living costs by 12% each, Reputation {{rep}}, escape & unrest risk."
+  },
+  "servant": {
+    "title": "Hired Free Servants ({{count}}/{{cap}})",
+    "desc": "Wage {{wage}}/mo; cuts class living costs by 10% each with zero reputation loss or escape risk."
+  },
+  "estate": {
+    "title": "Ranch / Estate Slaves ({{count}}/{{cap}})",
+    "desc": "Price {{price}}, rations {{food}}/mo; boosts ranch dividends +{{ranchPct}}% and cuts luxury estate upkeep -{{upkeepPct}}%."
+  },
+  "troops": {
+    "title": "Private Troops ({{count}}/{{cap}})",
+    "bonus": "Adds +{{influence}} family influence, halves slave escape rates, and suppresses unrest",
+    "desc": "Enlist {{price}}, pay {{wage}}/mo; over {{threshold}} troops incurs Russian garrison bribes; unpaid troops mutiny; disarmed in 1920.02."
+  },
+  "guards": {
+    "title": "Sworn Death-Guards ({{count}}/{{cap}})",
+    "desc": "Recruit {{price}}, stipend {{wage}}/mo, Reputation {{rep}}; never flee and automatically shield you from severe injury, prison, or coups, at risk of exposure."
+  },
+  "self": {
+    "birthBadge": "Hereditary Bondage",
+    "debtBadge": "Debt Bondage",
+    "desc": "While enslaved, only basic manual jobs are permitted and 65% of wages go to your master; buying property, marriage, and travel are barred. Gain freedom via redemption, escape, or 1920.02 emancipation.",
+    "redeemTitle": "Buy Freedom (Become Commoner)",
+    "redeemDesc": "Indexed to Imperial CPI; paying the full price grants free commoner status.",
+    "redeemBtn": "Redeem Freedom",
+    "escapeTitle": "Risky Escape (Become Beggar)",
+    "escapeChance": "Current success chance: {{pct}}% (higher during unrest)",
+    "escapeDesc": "Success frees you as a beggar with a {{years}}-year fugitive record; failure costs -15 health and a 6-month lockdown.",
+    "escapeBtn": "Attempt Escape",
+    "emancipationNote": "Historical note: Reaching Feb 1920 (Aminoac Soviet establishment) automatically emancipates all enslaved citizens free of charge."
+  },
+  "blocked": {
+    "notRegistered": "Complete birth registration first",
+    "enslaved": "Unavailable while enslaved",
+    "sovietSlavery": "Slavery was abolished in Feb 1920",
+    "sovietArms": "Private armed forces were banned in Feb 1920",
+    "classTooLow": "Requires Middle class or higher",
+    "needEstate": "Requires owning a Ranch or Luxury Estate",
+    "troopClass": "Requires Merchant, Noble, or Royal class",
+    "guardClass": "Requires Merchant+ class or Secret Society Middle class",
+    "atCap": "Class limit reached ({{cap}})",
+    "cashShort": "Not enough cash: needs {{amount}} {{symbol}}"
+  },
+  "toast": {
+    "boughtDomestic": "Purchased 1 domestic slave, Reputation {{rep}}",
+    "hiredServant": "Hired 1 free servant ({{wage}}/mo)",
+    "boughtEstate": "Purchased 1 estate slave, Reputation {{rep}}",
+    "recruitedTroop": "Recruited 1 private soldier",
+    "recruitedGuard": "Recruited 1 sworn guard, Reputation {{rep}}",
+    "freedSlave": "Freed 1 slave, Reputation +{{rep}}",
+    "dismissedServant": "Dismissed 1 free servant",
+    "disbandedTroop": "Disbanded 1 private soldier",
+    "dismissedGuard": "Dismissed 1 sworn guard",
+    "redeemNoMoney": "Not enough cash to redeem; needs {{amount}}",
+    "redeemed": "🔓 Redemption paid! You are now a free commoner.",
+    "escapeCooldown": "Under tight guard; wait {{months}} more months before attempting escape",
+    "escapedSuccess": "🏃 Escaped bondage! Left with a {{years}}-year fugitive record",
+    "escapedFail": "⛓️ Escape failed! Whipped (-{{loss}} health) and locked down for 6 months"
+  }
+}

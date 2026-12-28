@@ -12,10 +12,36 @@ import { unlockAchievement } from '../lib/achievements';
 import { saveStored } from '../lib/storage';
 import { CLOTHING_COUPON_KEY } from '../lib/clothingCoupon';
 import { SETTINGS_KEY } from '../lib/settings';
+import { NAME_CHANGE_ACCOUNT_KEYS } from '../utils/sensitiveWords';
+import { EMPTY_RETAINERS, saveRetainers } from '../lib/retainers';
+import { EMPTY_TAX_STATE, saveTaxState } from '../lib/tax';
+import { DEFAULT_SLAVE_STATUS, saveSlaveStatus } from '../lib/slavery';
 
 // 重置人生时保留的存档键（账号级数据，不属于某一段人生）
-// 赛季进度与成就一样跨人生保留（第 55 题）；服饰与服饰 7 折券属于账号、系统设置属于设备，重置人生不清空
-const KEYS_KEPT_ON_RESET = new Set(['amigo_owned_clothes', 'amigo_equipped_clothing', CLOTHING_COUPON_KEY, SETTINGS_KEY, 'amigo_simple_mode', 'amigo_active_user', 'amigo_local_uid', 'amigo_redeemed_codes', 'amigo_achievements', 'amigo_credits_seen', 'amigo_credits_rank', 'amigo_gifts_given', 'amigo_season_id', 'amigo_season_joined_at', 'amigo_season_sim_points', 'amigo_season_lazy', 'amigo_season_cheat']);
+// 赛季进度、服饰、7 折券与改名冻结违规记录属于账号，系统设置属于设备，重置人生均保留
+export const KEYS_KEPT_ON_RESET = new Set([
+  'amigo_owned_clothes',
+  'amigo_equipped_clothing',
+  CLOTHING_COUPON_KEY,
+  SETTINGS_KEY,
+  'amigo_simple_mode',
+  'amigo_active_user',
+  'amigo_local_uid',
+  'amigo_redeemed_codes',
+  'amigo_achievements',
+  'amigo_credits_seen',
+  'amigo_credits_rank',
+  'amigo_gifts_given',
+  'amigo_season_id',
+  'amigo_season_joined_at',
+  'amigo_season_sim_points',
+  'amigo_season_lazy',
+  'amigo_season_cheat',
+  NAME_CHANGE_ACCOUNT_KEYS.timestamps,
+  NAME_CHANGE_ACCOUNT_KEYS.violationCount,
+  NAME_CHANGE_ACCOUNT_KEYS.freezeUntil,
+  NAME_CHANGE_ACCOUNT_KEYS.violationLogs,
+]);
 
 /**
  * 一段人生的开始与结束：出生登记（随机家族出身、特质、外貌与寿命）和重置人生（清空本段人生的存档，保留账号级数据）。
@@ -82,7 +108,12 @@ export const useLifeCycle = ({
     setDisease(null);
     try {
       localStorage.removeItem(CHILD_JOB_KEY);
-    } catch (e) {}
+    } catch (err) {
+      console.warn('[出生登记] 清理童工存档失败', err);
+    }
+    saveRetainers(EMPTY_RETAINERS);
+    saveTaxState(EMPTY_TAX_STATE);
+    saveSlaveStatus(DEFAULT_SLAVE_STATUS);
     setIsRegistered(true);
     setGender(generatedGender);
     setBirthRegisteredYear(gameYear);
@@ -94,7 +125,9 @@ export const useLifeCycle = ({
       localStorage.setItem('amigo_gender', generatedGender);
       localStorage.setItem('amigo_birth_registered_year', gameYear.toString());
       localStorage.setItem('amigo_player_name', finalName);
-    } catch (e) {}
+    } catch (err) {
+      console.warn('[出生登记] 写入角色基础信息失败', err);
+    }
     clearLifeLog();
     setSimEvents([]);
     setHistoricalRecords([]);
@@ -179,7 +212,9 @@ export const useLifeCycle = ({
         }
       }
       keysToRemove.forEach((key) => localStorage.removeItem(key));
-    } catch (e) {}
+    } catch (err) {
+      console.warn('[重置人生] 清理本地人生存档失败', err);
+    }
     // 显式写入重置后的初始值：若数值本来就等于初始值，持久化 effect 不会再次触发
     saveStored('amigo_coins', 10000);
     saveStored('amigo_health', 100);

@@ -409,6 +409,10 @@ describe('1920.02 帝国覆亡与阿苏初期变革', () => {
       demotedFromClassId: 'royal',
       liquidatedDeposit: 800_000,
       liquidatedLoan: 20_000,
+      freedSlaves: 0,
+      disarmedTroops: 0,
+      dispersedGuards: 0,
+      selfEmancipated: false,
     });
     expect(r.bankAccounts.russia_invest.deposit).toBe(0);
     expect(r.bankAccounts.russia_invest.loan).toBe(0);

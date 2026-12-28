@@ -7,6 +7,7 @@ import type { SimEventDef } from './simEvents';
 import { optionBlocked } from './simEvents';
 import type { StockHolding, StockItem, StockTradeLog } from './stockMarket';
 import { stockText } from './stockMarket';
+import { stockStampDuty } from './stockTrading';
 import {
   FERTILITY_TRAITS,
   MAINTENANCE_COST,
@@ -35,7 +36,7 @@ export const autoOptionIndex = (def: SimEventDef, coins: number): number | null 
 export const recommendJobs = <T extends { dailySalary: number }>(jobs: T[], classId: string, rng: () => number, count = 3): T[] => {
   const sorted = [...jobs].sort((a, b) => a.dailySalary - b.dailySalary);
   const rank = Math.max(0, classRank(classId));
-  const tier = rank <= 1 ? 0 : rank <= 3 ? 1 : 2;
+  const tier = rank <= 2 ? 0 : rank <= 4 ? 1 : 2;
   const size = Math.ceil(sorted.length / 3);
   const band = sorted.slice(tier * size, (tier + 1) * size);
   const pool = [...band];
@@ -68,7 +69,7 @@ export interface TradeResult {
   summary: string[];
 }
 
-/** 一键买入：用 budget 平均买入推荐的股票（整股，买不起一股的跳过） */
+/** 一键买入：用 budget 平均买入推荐的股票（含 0.3% 印花税，整股买入） */
 export const buyRecommended = (stocks: StockItem[], holdings: StockHolding[], budget: number, tradingDay: number, count = 3): TradeResult => {
   const picks = recommendStocks(stocks, count);
   const each = Math.floor(budget / Math.max(1, picks.length));
@@ -77,16 +78,23 @@ export const buyRecommended = (stocks: StockItem[], holdings: StockHolding[], bu
   const summary: string[] = [];
   let spent = 0;
   picks.forEach((s, i) => {
-    const shares = Math.floor(each / s.price);
-    if (shares <= 0) return;
-    const cost = Math.round(shares * s.price);
+    const unitWithDuty = s.price * 1.003;
+    let shares = Math.floor(each / unitWithDuty);
+    while (shares > 0 && Math.round(shares * s.price) + stockStampDuty(Math.round(shares * s.price)) > each) {
+      shares -= 1;
+    }
+    if (shares <= 0) {
+      return;
+    }
+    const grossCost = Math.round(shares * s.price);
+    const cost = grossCost + stockStampDuty(grossCost);
     spent += cost;
     const h = next.find((x) => x.stockId === s.id);
     if (h) {
       h.avgCost = parseFloat(((h.shares * h.avgCost + cost) / (h.shares + shares)).toFixed(2));
       h.shares += shares;
     } else {
-      next.push({ stockId: s.id, shares, avgCost: s.price });
+      next.push({ stockId: s.id, shares, avgCost: parseFloat((cost / shares).toFixed(2)) });
     }
     logs.push({
       id: `simple_buy_${tradingDay}_${i}_${s.id}`,
@@ -104,7 +112,7 @@ export const buyRecommended = (stocks: StockItem[], holdings: StockHolding[], bu
   return { holdings: next, logs, cashDelta: -spent, summary };
 };
 
-/** 一键卖出全部持仓 */
+/** 一键卖出全部持仓（扣除 0.3% 印花税） */
 export const sellAll = (stocks: StockItem[], holdings: StockHolding[], tradingDay: number): TradeResult & { profit: number } => {
   const logs: StockTradeLog[] = [];
   const summary: string[] = [];
@@ -112,8 +120,11 @@ export const sellAll = (stocks: StockItem[], holdings: StockHolding[], tradingDa
   let profit = 0;
   holdings.forEach((h, i) => {
     const s = stocks.find((x) => x.id === h.stockId);
-    if (!s || h.shares <= 0) return;
-    const total = Math.round(h.shares * s.price);
+    if (!s || h.shares <= 0) {
+      return;
+    }
+    const gross = Math.round(h.shares * s.price);
+    const total = Math.max(0, gross - stockStampDuty(gross));
     income += total;
     profit += total - Math.round(h.shares * h.avgCost);
     logs.push({

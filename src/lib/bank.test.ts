@@ -4,10 +4,15 @@ import {
   BANK_ACCOUNTS_KEY,
   BANK_LIST,
   BankAccounts,
+  LOAN_INCOME_MULTIPLE,
+  MIN_LOAN_DEPOSIT_SPREAD,
   bankTxText,
   buildDefaultAccounts,
+  calculateAnnualLoanIncome,
+  calculateLoanLimit,
   loadAccounts,
   loanRateFor,
+  maxMarketDepositRate,
   migrateBankTransaction,
   refundArchivedFunds,
   settleMonthlyInterest,
@@ -85,6 +90,45 @@ describe('理财基金归档退款', () => {
     expect(once.accounts[MAIN.id].deposit).toBe(6000);
     expect(twice.refunded).toBe(0);
     expect(twice.accounts[MAIN.id].deposit).toBe(6000);
+  });
+});
+
+describe('防套利利率结构与信贷收入上限', () => {
+  it('任何银行的贷款年利率均不低于全市场最高存款年利率加最低利差，跨行借贷存高息银行必亏', () => {
+    const maxDeposit = maxMarketDepositRate();
+    for (const bank of BANK_LIST) {
+      expect(loanRateFor(bank, QUIET_YEAR)).toBeGreaterThanOrEqual(maxDeposit + MIN_LOAN_DEPOSIT_SPREAD);
+    }
+
+    const accounts = buildDefaultAccounts(0, 1_000_000);
+    accounts.joint_bank = { ...accounts.joint_bank, opened: true, deposit: 1_000_000, loan: 0, transactions: [] };
+    const normal = settleMonthlyInterest(accounts, 1_000_000, QUIET_YEAR, 1, () => 1, 1);
+    const shrewd = settleMonthlyInterest(accounts, 1_000_000, QUIET_YEAR, 1, () => 1, 1.2);
+    expect(normal.loanInterest).toBeGreaterThan(normal.depositInterest);
+    expect(shrewd.loanInterest).toBeGreaterThan(shrewd.depositInterest);
+  });
+
+  it('全行累计贷款额度受年收入倍数与本行最高额度双重约束，无收入时可借额度为 0', () => {
+    const accounts = buildDefaultAccounts(0, 100_000);
+    accounts.aminoac_savings = { ...accounts.aminoac_savings, opened: true, deposit: 0, loan: 50_000, transactions: [] };
+
+    const annualIncome = calculateAnnualLoanIncome({
+      monthlySalary: 10_000,
+      stipend: 1_500,
+      monthlyRentalIncome: 1_000,
+    });
+    expect(annualIncome).toBe(150_000);
+
+    const savings = BANK_LIST.find((b) => b.id === 'aminoac_savings')!;
+    const limit = calculateLoanLimit(savings, accounts, annualIncome);
+    expect(limit.incomeCap).toBe(annualIncome * LOAN_INCOME_MULTIPLE);
+    expect(limit.totalLoan).toBe(150_000);
+    expect(limit.incomeRemaining).toBe(300_000);
+    expect(limit.available).toBe(300_000);
+
+    const noIncomeLimit = calculateLoanLimit(MAIN, accounts, 0);
+    expect(noIncomeLimit.incomeCap).toBe(0);
+    expect(noIncomeLimit.available).toBe(0);
   });
 });
 

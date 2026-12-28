@@ -57,15 +57,42 @@
     "estate": "產業"
   },
   "vehicles": {
-    "draft_horses": { "name": "挽馬（一對）", "desc": "壯實耐勞的挽馬，套上馬車才能出行。" },
-    "riding_horse": { "name": "騎乘馬", "desc": "溫順的騎乘馬，不用馬車也能代步。" },
-    "thoroughbred": { "name": "名駒", "desc": "血統純正的阿哈爾捷金名駒，權貴競相收藏。" },
-    "carriage": { "name": "四輪馬車", "desc": "輕便四輪馬車，需配挽馬，由持照的本人或車夫駕駛。" },
-    "car": { "name": "汽車", "desc": "從歐洲進口的內燃機汽車，需持汽車執照駕駛。" },
-    "yacht": { "name": "蒸汽遊艇", "desc": "停泊在廳和港的私人蒸汽遊艇，宴請賓客的排場。" },
-    "tank": { "name": "坦克", "desc": "大戰中出現的履帶裝甲車，退役後流入私人收藏。" },
-    "helicopter": { "name": "直升飛機", "desc": "能垂直起降的旋翼飛機。" },
-    "ranch": { "name": "馬場", "desc": "城郊的家族馬場，繁育幼馬出售，戰亂年份軍馬搶手。" }
+    "draft_horses": {
+      "name": "挽馬（一對）",
+      "desc": "壯實耐勞的挽馬，套上馬車才能出行。"
+    },
+    "riding_horse": {
+      "name": "騎乘馬",
+      "desc": "溫順的騎乘馬，不用馬車也能代步。"
+    },
+    "thoroughbred": {
+      "name": "名駒",
+      "desc": "血統純正的阿哈爾捷金名駒，權貴競相收藏。"
+    },
+    "carriage": {
+      "name": "四輪馬車",
+      "desc": "輕便四輪馬車，需配挽馬，由持照的本人或車夫駕駛。"
+    },
+    "car": {
+      "name": "汽車",
+      "desc": "從歐洲進口的內燃機汽車，需持汽車執照駕駛。"
+    },
+    "yacht": {
+      "name": "蒸汽遊艇",
+      "desc": "停泊在廳和港的私人蒸汽遊艇，宴請賓客的排場。"
+    },
+    "tank": {
+      "name": "坦克",
+      "desc": "大戰中出現的履帶裝甲車，退役後流入私人收藏。"
+    },
+    "helicopter": {
+      "name": "直升飛機",
+      "desc": "能垂直起降的旋翼飛機。"
+    },
+    "ranch": {
+      "name": "馬場",
+      "desc": "城郊的家族馬場，繁育幼馬出售，戰亂年份軍馬搶手。"
+    }
   },
   "blocked": {
     "notRegistered": "請先完成出生登記",
@@ -77,6 +104,10 @@
     "vehicleYear": "{{year}} 年後才有{{name}}出售",
     "cashShort": "現金不足：需要 {{price}}",
     "hasCoachman": "家裡已經有車夫",
-    "slaveAbolished": "帝國滅亡後奴隸買賣已被廢除"
-  }
+    "slaveAbolished": "帝國滅亡後奴隸買賣已被廢除",
+    "enslaved": "身負奴籍期間不可購奴或僱工"
+  },
+  "retainersLinkTitle": "府邸家奴、莊園奴工與私裝",
+  "retainersLinkDesc": "蓄養家奴抵扣生活費、購入馬場/莊園奴工，或招募私兵與死士護衛府邸。",
+  "retainersLinkBtn": "前往管理"
 }

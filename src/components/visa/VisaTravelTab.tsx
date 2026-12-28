@@ -9,12 +9,19 @@ import { HistoricalFlag } from '../HistoricalFlag';
 export interface VisaTravelTabProps {
   issuedVisas: IssuedVisa[];
   isTravelling: boolean;
+  healthRecoverableThisYear: boolean;
   onGoHall: () => void;
   onDepart: (visa: IssuedVisa) => void;
 }
 
 /** 海外出境游历与登船启程列表 */
-export const VisaTravelTab: React.FC<VisaTravelTabProps> = ({ issuedVisas, isTravelling, onGoHall, onDepart }) => {
+export const VisaTravelTab: React.FC<VisaTravelTabProps> = ({
+  issuedVisas,
+  isTravelling,
+  healthRecoverableThisYear,
+  onGoHall,
+  onDepart,
+}) => {
   const { t } = useTranslation('visa');
   const validVisas = issuedVisas.filter((v) => v.status === 'valid');
 
@@ -36,6 +43,9 @@ export const VisaTravelTab: React.FC<VisaTravelTabProps> = ({ issuedVisas, isTra
           <div className="text-xs">
             <div className="text-white font-bold">{t('travel.noticeTitle')}</div>
             <div className="text-gray-400 text-[11px] mt-0.5 leading-relaxed">{t('travel.notice')}</div>
+            <div className={`text-[10px] font-bold mt-1 ${healthRecoverableThisYear ? 'text-emerald-400' : 'text-amber-300'}`}>
+              {healthRecoverableThisYear ? t('travel.healthReady') : t('travel.healthUsed')}
+            </div>
           </div>
         </div>
 

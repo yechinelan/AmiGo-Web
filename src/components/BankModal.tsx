@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, Landmark, Wallet, Building, TrendingUp, ChevronRight, AlertTriangle } from 'lucide-react';
 import { addLifeLog } from '../lib/lifeLog';
-import { BANK_LIST, BankAccounts, loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent, loanRateFor, formatRate, bankText, rateEventText, bankTxText, isBankLiquidated } from '../lib/bank';
+import { BANK_LIST, BankAccounts, LOAN_INCOME_MULTIPLE, calculateLoanLimit, loadAccounts, saveAccounts as persistBankAccounts, currentRateEvent, loanRateFor, formatRate, bankText, rateEventText, bankTxText, isBankLiquidated } from '../lib/bank';
 import { CURRENCY } from '../data/seasons';
 import { useTranslation } from 'react-i18next';
 
@@ -20,6 +20,7 @@ export const BankModal = ({
   onOpenWealthChart,
   gameYear,
   gameMonth = 1,
+  annualIncome = 0,
 }: {
   onClose: () => void;
   coins: number;
@@ -33,11 +34,14 @@ export const BankModal = ({
   gameYear: number;
   /** 当前游戏月份：配合年份判断 1920.02 后俄资银行停业清算 */
   gameMonth?: number;
+  /** 用于信贷额度审核的当前稳定年收入（在职收入与租金） */
+  annualIncome?: number;
 }) => {
   const { t } = useTranslation('bank');
   const [selectedBankId, setSelectedBankId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'deposit' | 'investment' | 'loan' | 'history'>('deposit');
   const [amountInput, setAmountInput] = useState('');
+  const [loanAmountInput, setLoanAmountInput] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -225,17 +229,38 @@ export const BankModal = ({
     showToast(t('toast.withdrawn', { amount: val.toLocaleString(), symbol: CURRENCY.symbol }));
   };
 
+  const currentLoanLimit = currentBank ? calculateLoanLimit(currentBank, accounts, annualIncome) : null;
+
   // 申请贷款
   const handleApplyLoan = (loanAmount: number) => {
-    if (!selectedBankId || !currentAccount || !currentBank) {
+    if (!selectedBankId || !currentAccount || !currentBank || !currentLoanLimit) {
       return;
     }
     if (currentBankLiquidated) {
       showToast(t('toast.liquidated'));
       return;
     }
+    if (!Number.isFinite(loanAmount) || loanAmount <= 0) {
+      showToast(t('toast.loanInvalid'));
+      return;
+    }
     if (currentAccount.loan + loanAmount > currentBank.maxLoan) {
       showToast(t('toast.overLimit', { limit: currentBank.maxLoan.toLocaleString(), symbol: CURRENCY.symbol }));
+      return;
+    }
+    if (currentLoanLimit.incomeCap <= 0) {
+      showToast(t('toast.noIncomeForLoan'));
+      return;
+    }
+    if (loanAmount > currentLoanLimit.incomeRemaining) {
+      showToast(
+        t('toast.overIncomeLimit', {
+          multiple: LOAN_INCOME_MULTIPLE,
+          cap: currentLoanLimit.incomeCap.toLocaleString(),
+          remaining: currentLoanLimit.incomeRemaining.toLocaleString(),
+          symbol: CURRENCY.symbol,
+        }),
+      );
       return;
     }
 
@@ -261,6 +286,7 @@ export const BankModal = ({
     };
     saveAccounts(updated);
     setCoins(prev => prev + loanAmount);
+    setLoanAmountInput('');
     if (loanAmount >= 100000) {
       addLifeLog('财富', `向${currentBank.shortName}贷款`, `借入 ${loanAmount.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
         key: 'bankLoan',
@@ -685,15 +711,25 @@ export const BankModal = ({
                   <div className="flex justify-between text-xs">
                     <span className="text-gray-400 font-bold">{t('remainingLimit')}</span>
                     <span className="text-emerald-400 font-black font-mono">
-                      {Math.max(0, (currentBank?.maxLoan || 1000000) - (currentAccount?.loan || 0)).toLocaleString()} {CURRENCY.symbol}
+                      {(currentLoanLimit?.available ?? 0).toLocaleString()} {CURRENCY.symbol}
                     </span>
                   </div>
+                  {currentLoanLimit && (
+                    <div className="flex justify-between text-[11px] text-gray-400">
+                      <span className="font-bold">
+                        {t('incomeCapLabel', { multiple: LOAN_INCOME_MULTIPLE, income: annualIncome.toLocaleString(), symbol: CURRENCY.symbol })}
+                      </span>
+                      <span className="text-amber-300 font-mono font-bold">
+                        {currentLoanLimit.incomeRemaining.toLocaleString()} / {currentLoanLimit.incomeCap.toLocaleString()} {CURRENCY.symbol}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-gray-300 text-xs font-bold block">{t('quickLoan')}</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[50000, 200000, 500000].map((amt) => (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[10000, 50000, 200000, 500000].map((amt) => (
                       <button
                         key={amt}
                         onClick={() => handleApplyLoan(amt)}
@@ -702,6 +738,31 @@ export const BankModal = ({
                         {t('loanAmount', { n: amt / 10000, symbol: CURRENCY.symbol })}
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  <label className="text-gray-300 text-xs font-bold block">{t('customLoanLabel')}</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      placeholder={t('customLoanPlaceholder')}
+                      value={loanAmountInput}
+                      onChange={(e) => setLoanAmountInput(e.target.value)}
+                      className="flex-1 bg-[#1b1c25] text-white font-black text-xs px-3 py-2 rounded-xl border-2 border-black focus:border-yellow-400 focus:outline-none font-mono"
+                    />
+                    <button
+                      onClick={() => setLoanAmountInput(String(currentLoanLimit?.available ?? 0))}
+                      className="bg-gray-700 hover:bg-gray-600 text-yellow-300 font-black text-xs px-2.5 rounded-xl border-2 border-black cursor-pointer shadow-[0_2px_0_#000]"
+                    >
+                      {t('maxLoanBtn')}
+                    </button>
+                    <button
+                      onClick={() => handleApplyLoan(parseInt(loanAmountInput, 10))}
+                      className="bg-amber-400 hover:bg-amber-300 text-black font-black text-xs px-3.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer"
+                    >
+                      {t('applyLoan')}
+                    </button>
                   </div>
                 </div>
 

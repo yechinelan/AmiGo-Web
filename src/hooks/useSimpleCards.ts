@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Game } from './useGameState';
 import type { SimpleCard } from '../components/SimpleModeView';
 import {
-  MARRIAGE_FEE,
   MARRIAGE_MIN_AGE,
   buildFamilyMembers,
+  emancipateFamily,
   generateSpouseCandidates,
   listHeirs,
   marry,
   type Gender,
 } from '../lib/family';
+import { marriageCostForClass } from '../lib/livingCost';
+import { DEFAULT_SLAVE_STATUS, currentRedemptionCost, loadSlaveStatus, saveSlaveStatus } from '../lib/slavery';
 import { traitNames } from '../lib/traits';
 import { REP } from '../lib/reputation';
 import { unlockAchievement } from '../lib/achievements';
@@ -28,6 +30,7 @@ import {
 import { loadLicenses, meetsLicense } from '../lib/vehicles';
 import { barredByRecord, candidateCount, hasActiveRecord, isInPrison } from '../lib/prison';
 import { HOUSING_MARKET_PROPERTIES, propertyText } from '../components/HousingModal';
+import { canBuyProperty } from '../lib/housing';
 import { loadStored, saveStored } from '../lib/storage';
 import { seededRng } from '../lib/appearance';
 import { relationLabel } from '../lib/kinship';
@@ -119,11 +122,35 @@ export const useSimpleCards = ({
     if (isInPrison()) {
       return null;
     }
+    const isSlave = familyClass.id === 'slave';
+    if (isSlave) {
+      const redeemCost = currentRedemptionCost(loadSlaveStatus(), gameYear, gameMonth);
+      if (coins >= redeemCost && !snoozed('redeem')) {
+        return {
+          kind: 'home',
+          emoji: '🔓',
+          question: i18n.t('simple:card.redeemQuestion'),
+          hint: i18n.t('simple:card.redeemHint', { cost: redeemCost.toLocaleString(), symbol: CURRENCY.symbol }),
+          laterLabel: i18n.t('simple:card.later'),
+          choices: [
+            {
+              id: 'redeem_self',
+              title: i18n.t('simple:card.redeemChoice'),
+              detail: i18n.t('simple:card.redeemDetail', { cost: redeemCost.toLocaleString(), symbol: CURRENCY.symbol }),
+            },
+          ],
+        };
+      }
+    }
     const hasJob = !!readCurrentJobId();
     const childJob = readChildJob();
     if (!militaryService && currentAge >= 16 && !hasJob && !childJob && !snoozed('job')) {
       const availableJobs = JOB_POSITIONS.filter(
-        (j) => meetsLicense(j, loadLicenses()) && !barredByRecord(j, hasActiveRecord(gameYear, gameMonth)),
+        (j) =>
+          (!isSlave || j.slaveAllowed) &&
+          (!j.minReputation || game.state.reputation >= j.minReputation) &&
+          meetsLicense(j, loadLicenses()) &&
+          !barredByRecord(j, hasActiveRecord(gameYear, gameMonth)),
       );
       return {
         kind: 'job',
@@ -164,12 +191,13 @@ export const useSimpleCards = ({
       };
     }
 
-    if (currentAge >= MARRIAGE_MIN_AGE && currentAge < 45 && !family.spouse && !snoozed('marriage')) {
+    const marriageFee = marriageCostForClass(familyClass.id, gameYear, gameMonth);
+    if (!isSlave && currentAge >= MARRIAGE_MIN_AGE && currentAge < 45 && !family.spouse && !snoozed('marriage')) {
       return {
         kind: 'marriage',
         emoji: '💍',
         question: i18n.t('simple:card.marriageQuestion'),
-        hint: i18n.t('simple:card.marriageHint', { fee: MARRIAGE_FEE.toLocaleString(), symbol: CURRENCY.symbol }),
+        hint: i18n.t('simple:card.marriageHint', { fee: marriageFee.toLocaleString(), symbol: CURRENCY.symbol }),
         laterLabel: i18n.t('simple:card.later'),
         choices: simpleSpouseCandidates.map((c, i) => ({
           id: String(i),
@@ -189,12 +217,13 @@ export const useSimpleCards = ({
       try {
         const value = JSON.parse(localStorage.getItem('amigo_owned_properties') || '[]');
         return Array.isArray(value) ? value.length : 0;
-      } catch {
+      } catch (err) {
+        console.warn('[简洁模式] 读取名下房产数量失败', err);
         return 0;
       }
     })();
     const cheapest = Math.min(...HOUSING_MARKET_PROPERTIES.map((h) => h.price));
-    if (shouldSuggestHome(currentAge, ownedCount > 0, coins, cheapest) && !snoozed('home')) {
+    if (!isSlave && shouldSuggestHome(currentAge, ownedCount > 0, coins, cheapest) && !snoozed('home')) {
       const home = recommendHome(HOUSING_MARKET_PROPERTIES, coins);
       if (home) {
         return {
@@ -238,8 +267,8 @@ export const useSimpleCards = ({
         }
         try {
           localStorage.setItem(CHILD_JOB_KEY, j.id);
-        } catch {
-          // 存储不可用时忽略
+        } catch (err) {
+          console.warn('[简洁模式] 保存童工选择失败', err);
         }
         addLifeLog('事业', `开始做童工「${j.title}」`, j.desc, undefined, {
           key: 'childJobStarted',
@@ -259,8 +288,8 @@ export const useSimpleCards = ({
         if (!history.includes(job.id)) {
           localStorage.setItem(JOB_HISTORY_KEY, JSON.stringify([job.id, ...history]));
         }
-      } catch {
-        // 存储不可用时忽略
+      } catch (err) {
+        console.warn('[简洁模式] 保存在职岗位与履历失败', err);
       }
       const jt = jobText(job);
       addLifeLog('事业', `入职「${job.title}」`, `进入${job.department}任职，日薪 ${job.dailySalary} ${CURRENCY.symbol}。`, undefined, {
@@ -277,11 +306,12 @@ export const useSimpleCards = ({
       if (!candidate) {
         return;
       }
-      if (coins < MARRIAGE_FEE) {
-        showToast(i18n.t('simple:toast.marriageNoMoney', { fee: MARRIAGE_FEE.toLocaleString(), symbol: CURRENCY.symbol }));
+      const fee = marriageCostForClass(familyClass.id, gameYear, gameMonth);
+      if (coins < fee) {
+        showToast(i18n.t('simple:toast.marriageNoMoney', { fee: fee.toLocaleString(), symbol: CURRENCY.symbol }));
         return;
       }
-      setCoins((prev) => prev - MARRIAGE_FEE);
+      setCoins((prev) => prev - fee);
       setFamily((prev) => marry(prev, candidate, gameYear, gameMonth));
       changeReputation(REP.marriage);
       addLifeLog('大事', `与 ${candidate.name} 结婚`, `${candidate.gender} · ${candidate.age} 岁 · ${candidate.occupation}，在帝国民政署登记结婚。`, undefined, {
@@ -292,9 +322,27 @@ export const useSimpleCards = ({
       return;
     }
 
+    if (card.kind === 'home' && choiceId === 'redeem_self') {
+      const redeemCost = currentRedemptionCost(loadSlaveStatus(), gameYear, gameMonth);
+      if (coins < redeemCost) {
+        return;
+      }
+      setCoins((prev) => prev - redeemCost);
+      setFamily((prev) =>
+        emancipateFamily(prev, 'commoner', gameYear, gameMonth, `支付赎身款 ${redeemCost.toLocaleString()} ${CURRENCY.symbol}，正式重获自由。`),
+      );
+      saveSlaveStatus(DEFAULT_SLAVE_STATUS);
+      addLifeLog('大事', '赎身脱籍', `向主人缴足赎身款 ${redeemCost.toLocaleString()} ${CURRENCY.symbol}，脱离奴籍成为自由平民。`, undefined, {
+        key: 'slaveRedeemed',
+        params: { amount: `${redeemCost.toLocaleString()} ${CURRENCY.symbol}` },
+      });
+      showToast(i18n.t('retainers:toast.redeemed'));
+      return;
+    }
+
     if (card.kind === 'home') {
       const home = HOUSING_MARKET_PROPERTIES.find((h) => h.id === choiceId);
-      if (!home || coins < home.price) {
+      if (!home || !canBuyProperty(currentAge, familyClass.id) || coins < home.price) {
         return;
       }
       try {
@@ -320,8 +368,8 @@ export const useSimpleCards = ({
         if (list.length === 0) {
           localStorage.removeItem('amigo_current_rental');
         }
-      } catch {
-        // 存储不可用时忽略
+      } catch (err) {
+        console.warn('[简洁模式] 保存购置房产失败', err);
       }
       setCoins((prev) => prev - home.price);
       addLifeLog('财富', `购入房产「${home.title}」`, `位于${home.district}，花费 ${home.price.toLocaleString()} ${CURRENCY.symbol}。`, undefined, {
@@ -340,7 +388,8 @@ export const useSimpleCards = ({
   };
 
   const handleSimpleLater = (card: SimpleCard) => {
-    const key = card.kind === 'job' && card.emoji === '🧹' ? 'child' : card.kind;
+    const key =
+      card.emoji === '🔓' ? 'redeem' : card.kind === 'job' && card.emoji === '🧹' ? 'child' : card.kind;
     setSimpleSnooze((s) => ({ ...s, [key]: simpleMonthIndex + 12 }));
   };
 

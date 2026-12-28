@@ -9,6 +9,7 @@ import type { MaintenanceApi } from '../hooks/useMaintenance';
 import type { useAvatar } from '../hooks/useAvatar';
 import type { SimpleModeApi } from '../hooks/useSimpleMode';
 import type { useLifeCycle } from '../hooks/useLifeCycle';
+import type { MonthAdvanceOutcome } from '../hooks/useMonthAdvance';
 import type { AppUser } from '../lib/bilibiliToy';
 import type { Resolution } from '../lib/simEvents';
 
@@ -21,7 +22,7 @@ export interface GameAppActions {
   autoPlayCreditsIfComplete: () => void;
   setShowCredits: (show: boolean) => void;
   activateGodMode: () => string | Promise<string>;
-  handleNextMonth: () => void;
+  handleNextMonth: () => MonthAdvanceOutcome;
   handleRegisterBirth: ReturnType<typeof useLifeCycle>['handleRegisterBirth'];
   handleResetLife: () => void;
   handleLogout: () => Promise<boolean>;

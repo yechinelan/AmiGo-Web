@@ -648,9 +648,25 @@
       "title": "監護託管",
       "desc": "{{guardian}}代為管理一半家產 {{held}} {{symbol}}，成年後返還。"
     },
+    "guardianshipStartWithProperties": {
+      "title": "監護託管",
+      "desc": "{{guardian}}代為管理一半家產 {{held}} {{symbol}} 與 {{count}} 戶繼承房產，成年後返還。"
+    },
     "guardianshipReturned": {
       "title": "領回託管資產",
       "desc": "成年了！{{guardian}}返還託管資產 {{held}} {{symbol}}。"
+    },
+    "guardianshipReturnedWithProperties": {
+      "title": "領回託管資產與房產",
+      "desc": "成年了！{{guardian}}返還託管資產 {{held}} {{symbol}}，並移交 {{count}} 戶繼承房產。"
+    },
+    "guardianshipPropertiesReturned": {
+      "title": "領回託管房產",
+      "desc": "成年了！{{guardian}}將代管的 {{count}} 戶繼承房產移交到你名下。"
+    },
+    "guardianshipGuardianDeceasedProperties": {
+      "title": "繼承房產移交名下",
+      "desc": "監護人{{guardian}}已離世，代管的 {{count}} 戶繼承房產直接移交到你名下。"
     },
     "guardianshipEnded": {
       "title": "贍養義務結束",
@@ -795,6 +811,82 @@
     "horseStudSold": {
       "title": "種馬配種收入：{{name}}",
       "desc": "對外出售公馬「{{name}}」一次配種權，獲得配種費 {{fee}}。"
+    },
+    "coachmanEmancipated": {
+      "title": "車夫{{name}}獲解放",
+      "desc": "阿米諾斯蘇維埃人民共和國廢除奴隸制，買來的車夫無償重獲自由。"
+    },
+    "troopMutiny": {
+      "title": "私兵欠餉譁變",
+      "desc": "無力發餉，{{count}} 名私兵譁變散去，劫走 {{loot}} {{symbol}}，聲望 -3。"
+    },
+    "retainerSlavesEscaped": {
+      "title": "{{count}} 名奴僕逃亡",
+      "desc": "家中 {{count}} 名家奴或莊園奴工趁機逃散。"
+    },
+    "slaveRevolt": {
+      "title": "奴工動亂劫財",
+      "desc": "趁時局動盪，家中奴工譁變劫走 {{amount}} {{symbol}}，衝突中受了輕傷。"
+    },
+    "guardHushPaid": {
+      "title": "暗衛風聲走漏",
+      "desc": "沙俄憲兵疑心府中私養死士，花 {{amount}} {{symbol}} 打點封口。"
+    },
+    "guardExposed": {
+      "title": "私養死士遭彈劾",
+      "desc": "無力打點憲兵，府中私養死士之事傳開，聲望 -5。"
+    },
+    "annualTaxBill": {
+      "title": "{{year}} 年度稅單",
+      "desc": "應繳稅款 {{due}} {{symbol}}，已繳 {{paid}} {{symbol}}，目前欠稅 {{arrears}} {{symbol}}。"
+    },
+    "taxArrearsPaid": {
+      "title": "補繳欠稅",
+      "desc": "向帝國稅務署補繳欠稅 {{paid}}，尚欠 {{remaining}}。"
+    },
+    "guardFoiledCoup": {
+      "title": "死士平息逼宮",
+      "desc": "子嗣聯合族人發動逼宮，忠心死士挺身而出平息了變亂。"
+    },
+    "guardSavedPlayer": {
+      "title": "死士捨身護主",
+      "desc": "險境之中，忠心死士拚死殿後替你脫險，免於重傷與牢獄之災。"
+    },
+    "debtEnslaved": {
+      "title": "欠債淪為債奴",
+      "desc": "連續 12 個月資不抵債，原有銀行欠款與欠稅核銷，由法院判處抵債為奴（贖身債額 {{price}} {{symbol}}）。"
+    },
+    "estateSettled": {
+      "title": "遺產印花稅與析產",
+      "desc": "繳納遺產印花稅 {{duty}} {{symbol}}，其餘成年子女分產 {{split}} {{symbol}}。"
+    },
+    "domesticSlaveBought": {
+      "title": "購入家奴",
+      "desc": "花費 {{price}} 購入 1 名家奴照料府邸，聲望 {{rep}}。"
+    },
+    "estateSlaveBought": {
+      "title": "購入莊園奴工",
+      "desc": "花費 {{price}} 購入 1 名馬場/莊園奴工，聲望 {{rep}}。"
+    },
+    "privateTroopRecruited": {
+      "title": "招募私兵",
+      "desc": "花費 {{price}} 招募並武裝 1 名府中私兵。"
+    },
+    "swornGuardRecruited": {
+      "title": "蓄養死士",
+      "desc": "秘耗 {{price}} 招納 1 名死士貼身護衛，聲望 {{rep}}。"
+    },
+    "slaveRedeemed": {
+      "title": "贖身脫籍",
+      "desc": "向主人繳足贖身款 {{amount}}，脫離奴籍成為自由平民。"
+    },
+    "slaveEscapedSuccess": {
+      "title": "冒險逃亡脫籍",
+      "desc": "逃離奴主掌控成為自由人，但背負 {{years}} 年逃奴通緝前科。"
+    },
+    "slaveEscapedFail": {
+      "title": "逃亡失敗受刑",
+      "desc": "逃跑途中被抓回鞭笞，健康 -{{loss}}，半年內嚴加看管。"
     }
   }
 }

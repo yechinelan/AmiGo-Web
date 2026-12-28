@@ -12,6 +12,8 @@
 import i18n from '../i18n';
 import { loadStored, saveStored } from './storage';
 import { currentRateEvent } from './bank';
+import { isSovietEra } from './historicalEvents';
+import { adjustForCpi } from './cpi';
 import type { LifeLogI18n } from './lifeLog';
 
 export type LicenseId = 'carriage' | 'car';
@@ -90,15 +92,15 @@ export interface Coachman {
   kind: CoachmanKind;
   name: string;
 }
-/** 雇佣车夫的月薪 */
-export const HIRED_COACHMAN_WAGE = 3_000;
-/** 买奴隶：一次性身价、每月口粮、声望变化 */
-export const SLAVE_PRICE = 8_000;
+/** 雇佣车夫的基准月薪（1870 年，按物价指数折算） */
+export const HIRED_COACHMAN_WAGE = 1_200;
+/** 买奴隶：一次性身价、每月基础口粮、声望变化 */
+export const SLAVE_PRICE = 12_000;
 export const SLAVE_FOOD = 300;
 export const SLAVE_REPUTATION = -3;
 /** 释放奴隶时声望回升 */
 export const FREE_SLAVE_REPUTATION = 1;
-/** 帝国灭亡的年份起不能再买奴隶 */
+/** 帝国灭亡的年份起不能再买奴隶（精确节点为 1920.02） */
 export const SLAVE_TRADE_ENDS = 1920;
 /** 买来的车夫每月逃跑概率：平时、历史大事件期间、欠口粮的月份 */
 export const SLAVE_ESCAPE_CHANCE = 0.02;
@@ -107,14 +109,14 @@ export const SLAVE_ESCAPE_CHANCE_UNFED = 0.3;
 
 // ---------- 马场 ----------
 
-/** 马场每月分红占马场价格的比例区间（平均约 1.3%，年化约 15%） */
-export const RANCH_RETURN_MIN = 0.006;
-export const RANCH_RETURN_MAX = 0.02;
-/** 历史大事件期间军马需求大，分红 ×1.5 */
-export const RANCH_EVENT_MULTIPLIER = 1.5;
+/** 马场每月分红占马场价格的比例区间（平均约 0.8%，年化约 9.6% 毛回报） */
+export const RANCH_RETURN_MIN = 0.005;
+export const RANCH_RETURN_MAX = 0.011;
+/** 历史大事件期间军马需求大，分红 ×1.35 */
+export const RANCH_EVENT_MULTIPLIER = 1.35;
 /** 每月闹马瘟的概率与兽医费 */
 export const RANCH_PLAGUE_CHANCE = 0.05;
-export const RANCH_VET_FEE = 3_000;
+export const RANCH_VET_FEE = 2_500;
 
 // ---------- 存档 ----------
 
@@ -153,6 +155,8 @@ export interface GarageContext {
   coins: number;
   licenses: LicenseId[];
   vehicles: VehicleId[];
+  /** 当前家族阶层（奴籍不可考取执照或购置车马、产业） */
+  classId?: string;
 }
 
 /** 不能考这本执照的原因；可以考时返回 null */
@@ -160,6 +164,9 @@ export const licenseBlocked = (def: LicenseDef, ctx: GarageContext): string | nu
   const name = licenseName(def);
   if (!ctx.isRegistered) {
     return i18n.t('license:blocked.notRegistered');
+  }
+  if (ctx.classId === 'slave') {
+    return i18n.t('license:blocked.enslaved');
   }
   if (ctx.licenses.includes(def.id)) {
     return i18n.t('license:blocked.alreadyLicensed', { name });
@@ -182,6 +189,9 @@ export const purchaseBlocked = (def: VehicleDef, ctx: GarageContext): string | n
   if (!ctx.isRegistered) {
     return i18n.t('license:blocked.notRegistered');
   }
+  if (ctx.classId === 'slave') {
+    return i18n.t('license:blocked.enslaved');
+  }
   if (ctx.vehicles.includes(def.id)) {
     return i18n.t('license:blocked.alreadyOwned', { name });
   }
@@ -194,15 +204,25 @@ export const purchaseBlocked = (def: VehicleDef, ctx: GarageContext): string | n
   return null;
 };
 
-/** 不能买奴隶的原因；可以买时返回 null */
-export const slaveBlocked = (ctx: { isRegistered: boolean; year: number; coins: number; coachman: Coachman | null }): string | null => {
+/** 不能买奴隶的原因；可以买时返回 null（1920.02 阿苏建立起废除奴隶买卖） */
+export const slaveBlocked = (ctx: {
+  isRegistered: boolean;
+  year: number;
+  month?: number;
+  coins: number;
+  coachman: Coachman | null;
+  classId?: string;
+}): string | null => {
   if (!ctx.isRegistered) {
     return i18n.t('license:blocked.notRegistered');
+  }
+  if (ctx.classId === 'slave') {
+    return i18n.t('license:blocked.enslaved');
   }
   if (ctx.coachman) {
     return i18n.t('license:blocked.hasCoachman');
   }
-  if (ctx.year >= SLAVE_TRADE_ENDS) {
+  if (isSovietEra(ctx.year, ctx.month ?? 2)) {
     return i18n.t('license:blocked.slaveAbolished');
   }
   if (ctx.coins < SLAVE_PRICE) {
@@ -213,7 +233,13 @@ export const slaveBlocked = (ctx: { isRegistered: boolean; year: number; coins: 
 
 export const vehicleUpkeep = (def: VehicleDef) => (def.kind === 'estate' ? 0 : Math.round(def.price * VEHICLE_UPKEEP_RATE));
 export const vehicleResale = (def: VehicleDef) => Math.round(def.price * VEHICLE_RESALE_RATE);
-export const coachmanCost = (c: Coachman | null) => (!c ? 0 : c.kind === 'hired' ? HIRED_COACHMAN_WAGE : SLAVE_FOOD);
+export const coachmanCost = (c: Coachman | null, year = 1870, month = 1) => {
+  if (!c) {
+    return 0;
+  }
+  const base = c.kind === 'hired' ? HIRED_COACHMAN_WAGE : SLAVE_FOOD;
+  return adjustForCpi(base, year, month);
+};
 
 /** 家族马匹、车辆与马场按转卖价计的总价值（计入资产净值） */
 export const vehiclesValue = (vehicles: VehicleId[]) =>
@@ -242,6 +268,11 @@ export interface GarageMonthInput {
   /** 付完其他开销后可用的现金（不含本月马场分红） */
   cash: number;
   year: number;
+  month?: number;
+  /** 马场奴工带来的分红加成比例（例如 2 名奴工 = 0.24） */
+  estateSlaveRanchBonus?: number;
+  /** 家族在编私兵人数（大于 0 时压低奴隶逃跑率） */
+  privateTroops?: number;
 }
 
 export interface GarageSettlement {
@@ -261,10 +292,22 @@ export interface GarageSettlement {
 }
 
 export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.random): GarageSettlement => {
-  const { vehicles, licenses, year } = input;
+  const { vehicles, licenses, year, month = 1 } = input;
   const notes: string[] = [];
   const logs: Array<[string, string, LifeLogI18n?]> = [];
   const event = currentRateEvent(year);
+
+  let coachman = input.coachman;
+  // 1920.02 阿苏建立后无偿强制解放存量奴隶车夫
+  if (coachman?.kind === 'slave' && isSovietEra(year, month)) {
+    notes.push(i18n.t('game:monthNotes.slaveCoachmanEmancipated', { name: coachman.name }));
+    logs.push([
+      `车夫${coachman.name}获解放`,
+      '阿米诺斯苏维埃人民共和国废除奴隶制，买来的车夫无偿重获自由。',
+      { key: 'coachmanEmancipated', params: { name: coachman.name } },
+    ]);
+    coachman = null;
+  }
 
   // 马场：先结算分红（马瘟当月没有收入，还要付兽医费）
   let ranchIncome = 0;
@@ -281,7 +324,8 @@ export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.r
       ]);
     } else {
       const rate = RANCH_RETURN_MIN + rng() * (RANCH_RETURN_MAX - RANCH_RETURN_MIN);
-      ranchIncome = Math.round(ranch.price * rate * (event ? RANCH_EVENT_MULTIPLIER : 1));
+      const slaveMultiplier = 1 + Math.max(0, input.estateSlaveRanchBonus ?? 0);
+      ranchIncome = Math.round(ranch.price * rate * (event ? RANCH_EVENT_MULTIPLIER : 1) * slaveMultiplier);
       notes.push(
         event
           ? i18n.t('game:monthNotes.ranchIncomeWar', { amount: ranchIncome.toLocaleString() })
@@ -290,8 +334,7 @@ export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.r
     }
   }
 
-  let coachman = input.coachman;
-  const upkeep = vehicles.reduce((sum, id) => sum + vehicleUpkeep(vehicleById(id)!), 0) + coachmanCost(coachman) + vetFee;
+  const upkeep = vehicles.reduce((sum, id) => sum + vehicleUpkeep(vehicleById(id)!), 0) + coachmanCost(coachman, year, month) + vetFee;
   let paid = 0;
   let unpaid = false;
   if (upkeep > 0) {
@@ -304,7 +347,7 @@ export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.r
     }
   }
 
-  // 车夫：欠薪的雇工辞工；买来的车夫可能逃跑
+  // 车夫：欠薪的雇工辞工；买来的车夫可能逃跑（家有私兵时日常与动乱逃跑率减半）
   if (coachman?.kind === 'hired' && unpaid) {
     notes.push(i18n.t('game:monthNotes.coachmanQuit', { name: coachman.name }));
     logs.push([
@@ -314,7 +357,8 @@ export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.r
     ]);
     coachman = null;
   } else if (coachman?.kind === 'slave') {
-    const chance = unpaid ? SLAVE_ESCAPE_CHANCE_UNFED : event ? SLAVE_ESCAPE_CHANCE_EVENT : SLAVE_ESCAPE_CHANCE;
+    const baseChance = unpaid ? SLAVE_ESCAPE_CHANCE_UNFED : event ? SLAVE_ESCAPE_CHANCE_EVENT : SLAVE_ESCAPE_CHANCE;
+    const chance = !unpaid && (input.privateTroops ?? 0) > 0 ? baseChance * 0.5 : baseChance;
     if (rng() < chance) {
       notes.push(i18n.t('game:monthNotes.coachmanEscaped', { name: coachman.name }));
       logs.push([

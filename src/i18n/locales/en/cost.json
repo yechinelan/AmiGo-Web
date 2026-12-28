@@ -1,0 +1,25 @@
+{
+  "title": "Prices & Living Costs",
+  "cpiTitle": "{{year}} Imperial Price Index",
+  "wageLag": "Nominal Wage Factor",
+  "realPurchasingPower": "Real Purchasing Power",
+  "noSubsidyNote": "No price subsidies exist in the Caronia Empire; wartime spikes raise living expenses and rations faster than nominal wages.",
+  "livingTitle": "Monthly Class & Family Living Cost",
+  "coveredByParents": "Minor (Covered by Parents)",
+  "baseClass": "Base Class Upkeep",
+  "spouseCost": "Spouse Household Share",
+  "childrenCost": "Minor Children Upkeep ({{count}})",
+  "serviceDiscount": "Domestic Slave/Servant Offset (-{{pct}}%)",
+  "retainersTitle": "Household Staff, Troops & Sworn Guards",
+  "retainersMonthly": "{{amount}} / mo total",
+  "manageRetainers": "Manage Estate",
+  "retainersSummary": "Domestic Slaves {{domestic}} · Servants {{servants}} · Estate Slaves {{estate}} · Troops {{troops}} · Guards {{guards}}",
+  "shocks": {
+    "gnatis": "Gnatis strikes and martial law pushed prices up +6%.",
+    "eagle": "Eagle Army Uprising and Russian intervention raised prices +12%.",
+    "rev1905": "1905 revolutionary unrest disrupted trade, raising prices +10%.",
+    "ww1": "WWI mobilization caused wartime shortages, driving prices up +25%.",
+    "collapse": "Imperial collapse and warlordism triggered severe inflation (+50%).",
+    "soviet": "Early Aminoac Soviet transition and rationing kept prices elevated (+40%)."
+  }
+}

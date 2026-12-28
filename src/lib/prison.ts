@@ -75,10 +75,15 @@ export const sentenceTo = (crime: string, months: number, year: number, month: n
   month,
 });
 
-/** 出狱时留下的前科（从出狱当月起算 10 年） */
-export const recordOnRelease = (crime: string, year: number, month: number): CriminalRecord => ({
+/** 出狱或逃亡脱籍时留下的前科（默认从当月起算 10 年，可自定义年限） */
+export const recordOnRelease = (
+  crime: string,
+  year: number,
+  month: number,
+  years = CRIMINAL_RECORD_YEARS,
+): CriminalRecord => ({
   crime,
-  until: monthIndex(year, month) + CRIMINAL_RECORD_YEARS * 12,
+  until: monthIndex(year, month) + years * 12,
 });
 
 /** 每月服刑：剩余刑期减一；刑满时返回 released */

@@ -81,13 +81,68 @@ export const RENOVATION_TIER_KEYS = ['renovation.t0', 'renovation.t1', 'renovati
 export const RENOVATION_COST_RATIO = [0, 0.1, 0.25, 0.45] as const;
 
 /** 各装潢等级对应的房产估值倍数 */
-export const RENOVATION_VALUE_BONUS = [1, 1.18, 1.45, 1.85] as const;
+export const RENOVATION_VALUE_BONUS = [1, 1.1, 1.25, 1.45] as const;
 
 /** 各装潢等级对应的基础租金倍数 */
-export const RENOVATION_RENT_BONUS = [1, 1.25, 1.6, 2.2] as const;
+export const RENOVATION_RENT_BONUS = [1, 1.12, 1.28, 1.48] as const;
+
+/** 出租房产平时与动乱年份的月度空置概率 */
+export const RENTAL_VACANCY_CHANCE = 0.08;
+export const RENTAL_VACANCY_CHANCE_EVENT = 0.25;
 
 /** 房产出售扣除 4% 交易税费后的到账比例 */
 export const PROPERTY_SELL_NET_RATE = 0.96;
+
+/** 购买房产的最低法定年龄 */
+export const MIN_BUY_PROPERTY_AGE = 18;
+
+/** 判断当前年龄与阶层是否满足购买房产的法定条件（奴籍禁止置产） */
+export const canBuyProperty = (age: number, classId?: string): boolean => age >= MIN_BUY_PROPERTY_AGE && classId !== 'slave';
+
+/** 从本地存储读取名下房产列表 */
+export const loadOwnedProperties = (): OwnedProperty[] => {
+  try {
+    const saved = localStorage.getItem(HOUSING_KEYS.ownedProperties);
+    if (saved) {
+      const parsed: unknown = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        return parsed as OwnedProperty[];
+      }
+    }
+  } catch (err) {
+    console.warn('[房产] 读取名下房产存档失败', err);
+  }
+  return [];
+};
+
+/** 将名下房产列表写入本地存储 */
+export const saveOwnedProperties = (list: OwnedProperty[]): void => {
+  try {
+    localStorage.setItem(HOUSING_KEYS.ownedProperties, JSON.stringify(list));
+  } catch (err) {
+    console.warn('[房产] 保存名下房产存档失败', err);
+  }
+};
+
+/** 将成年后交接的继承房产并入名下列表；若当前既无主居所也未租房，将首套未出租房产设为主居所 */
+export const mergeInheritedProperties = <T extends { isPrimaryResidence?: boolean; isRentedOut?: boolean }>(
+  existing: T[],
+  incoming: T[],
+  hasActiveRental: boolean,
+): T[] => {
+  if (incoming.length === 0) {
+    return existing;
+  }
+  const normalizedIncoming = incoming.map((p) => ({ ...p, isPrimaryResidence: false }));
+  const hasPrimary = existing.some((p) => p.isPrimaryResidence);
+  if (!hasPrimary && !hasActiveRental) {
+    const firstAvailable = normalizedIncoming.find((p) => !p.isRentedOut);
+    if (firstAvailable) {
+      firstAvailable.isPrimaryResidence = true;
+    }
+  }
+  return [...existing, ...normalizedIncoming];
+};
 
 /** 租赁签约预付押金月数 */
 export const RENT_DEPOSIT_MONTHS = 2;
@@ -102,7 +157,7 @@ export const HOUSING_MARKET_PROPERTIES: PropertyItem[] = [
     district: '工业区西街',
     category: '住宅公寓',
     price: 8500,
-    rentPerMonth: 280,
+    rentPerMonth: 56,
     area: 36,
     comfortBonus: 2,
     renovationTier: 0,
@@ -120,7 +175,7 @@ export const HOUSING_MARKET_PROPERTIES: PropertyItem[] = [
     district: '文化老城区',
     category: '住宅公寓',
     price: 32000,
-    rentPerMonth: 950,
+    rentPerMonth: 200,
     area: 68,
     comfortBonus: 5,
     renovationTier: 1,
@@ -138,7 +193,7 @@ export const HOUSING_MARKET_PROPERTIES: PropertyItem[] = [
     district: '港务商贸区',
     category: '商住洋楼',
     price: 98000,
-    rentPerMonth: 2800,
+    rentPerMonth: 590,
     area: 145,
     comfortBonus: 10,
     renovationTier: 1,
@@ -156,7 +211,7 @@ export const HOUSING_MARKET_PROPERTIES: PropertyItem[] = [
     district: '使馆林荫区',
     category: '独栋公馆',
     price: 360000,
-    rentPerMonth: 9800,
+    rentPerMonth: 2100,
     area: 320,
     comfortBonus: 18,
     renovationTier: 2,
@@ -174,7 +229,7 @@ export const HOUSING_MARKET_PROPERTIES: PropertyItem[] = [
     district: '近郊自然区',
     category: '豪华庄园',
     price: 950000,
-    rentPerMonth: 26000,
+    rentPerMonth: 5400,
     area: 880,
     comfortBonus: 30,
     renovationTier: 3,
@@ -192,7 +247,7 @@ export const HOUSING_MARKET_PROPERTIES: PropertyItem[] = [
     district: '金融中心商务区',
     category: '地标商业',
     price: 2800000,
-    rentPerMonth: 75000,
+    rentPerMonth: 15200,
     area: 2100,
     comfortBonus: 50,
     renovationTier: 3,

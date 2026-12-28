@@ -16,7 +16,8 @@
     "inPrison": "⛓️ 正在狱中服刑，出狱后才能处理",
     "achievement": "🏆 成就达成：{{title}} —— {{desc}}",
     "immunity": "🛡️ 痊愈后获得了{{disease}}抗体",
-    "logoutSyncFailed": "⚠️ 无法同步存档到云端，请检查网络后再退出"
+    "logoutSyncFailed": "⚠️ 无法同步存档到云端，请检查网络后再退出",
+    "guardSaved": "⚔️ 死士舍身挡灾，助你免于重伤与牢狱！"
   },
   "jailed": "⛓️ 因{{crime}}入狱 {{months}} 个月",
   "donate": {

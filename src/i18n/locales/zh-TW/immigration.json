@@ -1,6 +1,7 @@
 {
   "toast": {
     "notRegistered": "❌ 請先完成出生登記，取得合法公民身分後方可申辦海外居留",
+    "enslaved": "❌ 身負奴籍期間不可申辦海外居留與入籍，請先脫離奴籍",
     "alreadyHas": "⚠️ 你已持有【{{country}}】永久居留身分，無需重複申領",
     "feeShort": "❌ 申請規費不足！需要 {{cost}} {{symbol}}，目前擁有 {{coins}} {{symbol}}",
     "assetsShort": "❌ 資產儲備不達標！【{{country}}】要求個人儲備資金 ≥ {{amount}} {{symbol}}",

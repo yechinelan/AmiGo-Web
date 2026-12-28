@@ -126,6 +126,8 @@ export interface FunctTabProps {
   onOpenStock?: () => void;
   onOpenHospital?: () => void;
   onOpenJob?: () => void;
+  onOpenTax?: () => void;
+  onOpenCost?: () => void;
   /** 社会福利（帝国时期为教会救济，第 67.5 题） */
   onOpenWelfare?: () => void;
   /** 驾照管理（马车 / 汽车执照，第 67.4 题） */
@@ -151,6 +153,8 @@ export const FunctTab: React.FC<FunctTabProps> = ({
   onOpenStock,
   onOpenHospital,
   onOpenJob,
+  onOpenTax,
+  onOpenCost,
   onOpenWelfare,
   onOpenLicense,
   onOpenLeisure,
@@ -178,6 +182,8 @@ export const FunctTab: React.FC<FunctTabProps> = ({
     gender: onOpenGender,
     housing: onOpenHousing,
     job: onOpenJob,
+    tax: onOpenTax,
+    cost: onOpenCost,
     hospital: onOpenHospital,
     welfare: onOpenWelfare,
     license: onOpenLicense,

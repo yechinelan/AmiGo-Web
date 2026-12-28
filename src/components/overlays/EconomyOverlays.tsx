@@ -1,17 +1,26 @@
 import React from 'react';
 import { useGameApp } from '../../contexts/GameAppContext';
 import { useAuctionActions } from '../../hooks/useAuctionActions';
+import { calculateAnnualLoanIncome } from '../../lib/bank';
 import { getHeirlooms } from '../../lib/family';
+import { loadOwnedProperties } from '../../lib/housing';
+import { CHILD_LABOR_MAX_AGE, readChildJob } from '../../lib/lineage';
+import { BASE_STIPEND, monthlySalary } from '../../lib/monthly';
+import { isInPrison } from '../../lib/prison';
 import { findFinanceBackground } from '../../lib/stockMarket';
+import { salaryMultiplier } from '../../lib/traits';
 import { BankModal } from '../BankModal';
 import { StockModal } from '../StockModal';
 import { WealthChartModal } from '../WealthChartModal';
-import { JobModal, JOB_POSITIONS, jobText, readJobHistoryIds } from '../JobModal';
+import { JobModal, JOB_POSITIONS, jobText, readCurrentJobId, readJobHistoryIds } from '../JobModal';
 import { HousingModal } from '../HousingModal';
 import { LicenseModal } from '../LicenseModal';
 import { VisaModal } from '../VisaModal';
 import { ImmigrationModal } from '../ImmigrationModal';
 import { AuctionModal } from '../AuctionModal';
+import { TaxModal } from '../TaxModal';
+import { CostModal } from '../CostModal';
+import { RetainersModal } from '../RetainersModal';
 
 export type EconomyOverlayId =
   | 'bank'
@@ -22,18 +31,69 @@ export type EconomyOverlayId =
   | 'license'
   | 'visa'
   | 'immigrate'
-  | 'auction';
+  | 'auction'
+  | 'tax'
+  | 'cost'
+  | 'retainers';
 
 /**
  * 经济、资产、职业与出行相关全屏弹窗渲染器。
  */
 export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
   const { game, derived, overlays, actions } = useGameApp();
-  const { isRegistered, playerName, coins, health, gameYear, gameMonth, bankDeposit, bankLoan, auction, family, militaryService } = game.state;
-  const { setCoins, setHealth, setBankDeposit, setBankLoan } = game.setters;
+  const {
+    isRegistered,
+    playerName,
+    coins,
+    health,
+    gameYear,
+    gameMonth,
+    bankDeposit,
+    bankLoan,
+    auction,
+    family,
+    guardianship,
+    militaryService,
+    secretSocietyInvited,
+    reputation,
+    playerTraits,
+  } = game.state;
+  const { setCoins, setHealth, setBankDeposit, setBankLoan, setFamily } = game.setters;
   const { currentAge, familyClass, familyMembersView } = derived;
   const { open, close, swap } = overlays;
   const auctionActions = useAuctionActions(game);
+
+  const computeAnnualLoanIncome = (): number => {
+    if (!isRegistered) {
+      return 0;
+    }
+    const owned = loadOwnedProperties();
+    const monthlyRentalIncome = owned
+      .filter((p) => p.isRentedOut && p.rentPerMonth > 0)
+      .reduce((sum, p) => sum + p.rentPerMonth, 0);
+    if (isInPrison() || Boolean(militaryService)) {
+      return calculateAnnualLoanIncome({ monthlySalary: 0, stipend: 0, monthlyRentalIncome });
+    }
+    const currentJobId = readCurrentJobId();
+    const currentJob = currentJobId ? JOB_POSITIONS.find((j) => j.id === currentJobId) : null;
+    const formalSalary = Math.round(monthlySalary(currentJob?.dailySalary, currentAge) * salaryMultiplier(playerTraits));
+    if (formalSalary > 0) {
+      return calculateAnnualLoanIncome({
+        monthlySalary: formalSalary,
+        stipend: BASE_STIPEND,
+        monthlyRentalIncome,
+      });
+    }
+    const childJob = currentAge <= CHILD_LABOR_MAX_AGE && familyClass.childLabor ? readChildJob() : null;
+    if (childJob) {
+      return calculateAnnualLoanIncome({
+        monthlySalary: childJob.salary,
+        stipend: BASE_STIPEND,
+        monthlyRentalIncome,
+      });
+    }
+    return calculateAnnualLoanIncome({ monthlySalary: 0, stipend: 0, monthlyRentalIncome });
+  };
 
   switch (id) {
     case 'bank':
@@ -49,6 +109,7 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           onOpenWealthChart={() => open('wealthChart')}
           gameYear={gameYear}
           gameMonth={gameMonth}
+          annualIncome={computeAnnualLoanIncome()}
         />
       );
     case 'stock':
@@ -91,6 +152,8 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           age={currentAge}
           childLaborAllowed={isRegistered && familyClass.childLabor}
           inMilitaryService={Boolean(militaryService)}
+          reputation={reputation}
+          classId={familyClass.id}
           gameYear={gameYear}
           gameMonth={gameMonth}
         />
@@ -104,6 +167,9 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           gameYear={gameYear}
           gameMonth={gameMonth}
           isRegistered={isRegistered}
+          age={currentAge}
+          classId={familyClass.id}
+          guardianship={guardianship}
           playerName={playerName}
           health={health}
           setHealth={setHealth}
@@ -119,7 +185,10 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           changeReputation={actions.changeReputation}
           isRegistered={isRegistered}
           age={currentAge}
+          classId={familyClass.id}
           gameYear={gameYear}
+          gameMonth={gameMonth}
+          onOpenRetainers={() => swap('license', 'retainers')}
         />
       );
     case 'visa':
@@ -131,10 +200,12 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           gameYear={gameYear}
           gameMonth={gameMonth}
           isRegistered={isRegistered}
+          classId={familyClass.id}
           playerName={playerName}
           health={health}
           setHealth={setHealth}
           onOpenBirth={() => swap('visa', 'birth')}
+          onAdvanceMonth={actions.handleNextMonth}
         />
       );
     case 'immigrate':
@@ -146,6 +217,7 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           gameYear={gameYear}
           gameMonth={gameMonth}
           isRegistered={isRegistered}
+          classId={familyClass.id}
           playerName={playerName}
           health={health}
           setHealth={setHealth}
@@ -165,6 +237,52 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           onBuyTicket={auctionActions.buyTicket}
           onAction={auctionActions.handleLotAction}
           onConsign={auctionActions.consignOwnedHeirloom}
+        />
+      );
+    case 'tax':
+      return (
+        <TaxModal
+          onClose={() => close('tax')}
+          coins={coins}
+          setCoins={setCoins}
+          isRegistered={isRegistered}
+          age={currentAge}
+          classId={familyClass.id}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
+        />
+      );
+    case 'cost':
+      return (
+        <CostModal
+          onClose={() => close('cost')}
+          coins={coins}
+          isRegistered={isRegistered}
+          age={currentAge}
+          classId={familyClass.id}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
+          family={family}
+          familyMembers={familyMembersView}
+          onOpenRetainers={() => swap('cost', 'retainers')}
+        />
+      );
+    case 'retainers':
+      return (
+        <RetainersModal
+          onClose={() => close('retainers')}
+          coins={coins}
+          setCoins={setCoins}
+          health={health}
+          setHealth={setHealth}
+          changeReputation={actions.changeReputation}
+          isRegistered={isRegistered}
+          classId={familyClass.id}
+          gameYear={gameYear}
+          gameMonth={gameMonth}
+          secretSocietyInvited={secretSocietyInvited}
+          family={family}
+          setFamily={setFamily}
         />
       );
   }

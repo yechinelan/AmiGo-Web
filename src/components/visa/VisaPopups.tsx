@@ -329,8 +329,17 @@ export const TravelResultPopup: React.FC<{
           {tl.story}
         </p>
 
-        <div className="bg-emerald-950/40 border border-emerald-500/50 p-2.5 rounded-xl text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5">
-          <Sparkles size={14} className="text-emerald-400 flex-shrink-0" />
+        <div
+          className={`p-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border ${
+            (log.gainCoins ?? 0) < 0
+              ? 'bg-rose-950/40 border-rose-500/50 text-rose-300'
+              : 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300'
+          }`}
+        >
+          <Sparkles
+            size={14}
+            className={`flex-shrink-0 ${(log.gainCoins ?? 0) < 0 ? 'text-rose-400' : 'text-emerald-400'}`}
+          />
           <span>{tl.rewardText}</span>
         </div>
 

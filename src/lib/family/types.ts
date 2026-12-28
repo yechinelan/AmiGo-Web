@@ -634,6 +634,50 @@ export const abolishNobility = (
   };
 };
 
+/** 脱籍解放：奴籍家族通过赎身、逃亡或 1920.02 时代变革转为自由身份 */
+export const emancipateFamily = (
+  state: FamilyState,
+  targetClassId: 'commoner' | 'beggar',
+  year: number,
+  month: number,
+  reason: string,
+): FamilyState => {
+  const origin = getOrigin(state);
+  const targetLabel = targetClassId === 'commoner' ? '平民' : '乞丐';
+  return {
+    ...state,
+    baseClassId: targetClassId,
+    demotionStreak: 0,
+    origin: { ...origin, classId: targetClassId, classLabel: targetLabel },
+    events: [
+      ...state.events,
+      { year, month, title: '脱离奴籍', desc: `${origin.surname}家族脱离奴籍成为${targetLabel}。${reason}` },
+    ],
+  };
+};
+
+/** 欠债沦为债奴：普通阶层因长期资不抵债被贬入奴籍 */
+export const enslaveFamily = (
+  state: FamilyState,
+  year: number,
+  month: number,
+  reason: string,
+): FamilyState => {
+  const origin = getOrigin(state);
+  return {
+    ...state,
+    baseClassId: 'slave',
+    demotionStreak: 0,
+    lover: null,
+    coupStreak: {},
+    origin: { ...origin, classId: 'slave', classLabel: '奴隶' },
+    events: [
+      ...state.events,
+      { year, month, title: '沦为债奴', desc: `${origin.surname}家族由${origin.classLabel}沦为奴籍。${reason}` },
+    ],
+  };
+};
+
 /** 按游戏年月汇总并排序截止当月的家族大事记 */
 export const buildChronicles = (state: FamilyState, gameYear: number, gameMonth: number): FamilyEvent[] =>
   [...(getOrigin(state).isValentine ? ANCESTRAL_CHRONICLES : []), ...state.events]

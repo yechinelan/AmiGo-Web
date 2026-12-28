@@ -6,6 +6,7 @@ import {
   HOUSING_CATEGORIES,
   HOUSING_CATEGORY_ALL,
   HousingSortOption,
+  MIN_BUY_PROPERTY_AGE,
   OwnedProperty,
   PropertyItem,
   calculateAnnualYield,
@@ -23,6 +24,7 @@ export interface HousingMarketTabProps {
   sortBy: HousingSortOption;
   onSortByChange: (sortBy: HousingSortOption) => void;
   isRegistered: boolean;
+  canBuy: boolean;
   coins: number;
   onSelectDetail: (item: PropertyItem) => void;
   onRent: (item: PropertyItem) => void;
@@ -38,6 +40,7 @@ export const HousingMarketTab: React.FC<HousingMarketTabProps> = ({
   sortBy,
   onSortByChange,
   isRegistered,
+  canBuy,
   coins,
   onSelectDetail,
   onRent,
@@ -190,14 +193,14 @@ export const HousingMarketTab: React.FC<HousingMarketTabProps> = ({
                   <button
                     type="button"
                     onClick={() => onBuy(item)}
-                    disabled={!isRegistered || coins < item.price}
+                    disabled={!isRegistered || !canBuy || coins < item.price}
                     className={`px-3 py-1.5 rounded-xl border-2 border-black text-[11px] sm:text-xs font-black shadow-[0_2px_0_#000] active:translate-y-0.5 transition-all flex items-center gap-1 whitespace-nowrap ${
-                      !isRegistered || coins < item.price
+                      !isRegistered || !canBuy || coins < item.price
                         ? 'bg-gray-700 text-gray-400 border-gray-600 cursor-not-allowed opacity-60'
                         : 'bg-amber-400 hover:bg-amber-300 text-black cursor-pointer'
                     }`}
                   >
-                    <span>{t('list.buy')}</span>
+                    <span>{!canBuy ? t('list.buyUnderage', { age: MIN_BUY_PROPERTY_AGE }) : t('list.buy')}</span>
                   </button>
                 </div>
               </div>

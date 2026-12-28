@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   GarageContext,
-  HIRED_COACHMAN_WAGE,
   LICENSE_MIN_AGE,
+  RANCH_EVENT_MULTIPLIER,
   RANCH_RETURN_MAX,
   RANCH_RETURN_MIN,
   RANCH_VET_FEE,
-  SLAVE_FOOD,
   SLAVE_TRADE_ENDS,
   VEHICLES_KEY,
   canTravel,
+  coachmanCost,
   licenseBlocked,
   licenseById,
   loadVehicles,
@@ -108,17 +108,18 @@ describe('车夫', () => {
 
   it('雇来的车夫欠薪就辞工', () => {
     const hired = { kind: 'hired' as const, name: '伊万' };
-    const r = settleGarage({ vehicles: [], licenses: [], coachman: hired, cash: HIRED_COACHMAN_WAGE - 1, year: CALM }, always(0.99));
+    const wage = coachmanCost(hired, CALM);
+    const r = settleGarage({ vehicles: [], licenses: [], coachman: hired, cash: wage - 1, year: CALM }, always(0.99));
     expect(r.unpaid).toBe(true);
     expect(r.coachman).toBeNull();
-    const ok = settleGarage({ vehicles: [], licenses: [], coachman: hired, cash: HIRED_COACHMAN_WAGE, year: CALM }, always(0.99));
+    const ok = settleGarage({ vehicles: [], licenses: [], coachman: hired, cash: wage, year: CALM }, always(0.99));
     expect(ok.coachman).toBe(hired);
-    expect(ok.paid).toBe(HIRED_COACHMAN_WAGE);
+    expect(ok.paid).toBe(wage);
   });
 
   it('买来的车夫平时少逃跑，动乱年份与断粮时更容易逃', () => {
     const slave = { kind: 'slave' as const, name: '伊万' };
-    const fed = SLAVE_FOOD;
+    const fed = coachmanCost(slave, TURMOIL);
     expect(settleGarage({ vehicles: [], licenses: [], coachman: slave, cash: fed, year: CALM }, always(0.05)).coachman).toBe(slave);
     expect(settleGarage({ vehicles: [], licenses: [], coachman: slave, cash: fed, year: TURMOIL }, always(0.05)).coachman).toBeNull();
     expect(settleGarage({ vehicles: [], licenses: [], coachman: slave, cash: 0, year: CALM }, always(0.2)).coachman).toBeNull();
@@ -135,14 +136,14 @@ describe('每月结算', () => {
     expect(broke).toMatchObject({ paid: 0, unpaid: true, healthBonus: 0 });
   });
 
-  it('马场分红在区间内，大事件期间 ×1.5；闹马瘟时没有收成还要付兽医费', () => {
+  it('马场分红在区间内，大事件期间按战乱倍数上浮；闹马瘟时没有收成还要付兽医费', () => {
     const price = vehicleById('ranch')!.price;
     // 第一次随机决定是否马瘟，第二次决定分红比例
     const seq = (...vals: number[]) => () => vals.shift() ?? 0.5;
     const calm = settleGarage({ vehicles: ['ranch'], licenses: [], coachman: null, cash: 0, year: CALM }, seq(0.5, 1));
     expect(calm.ranchIncome).toBe(Math.round(price * RANCH_RETURN_MAX));
     const low = settleGarage({ vehicles: ['ranch'], licenses: [], coachman: null, cash: 0, year: TURMOIL }, seq(0.5, 0));
-    expect(low.ranchIncome).toBe(Math.round(price * RANCH_RETURN_MIN * 1.5));
+    expect(low.ranchIncome).toBe(Math.round(price * RANCH_RETURN_MIN * RANCH_EVENT_MULTIPLIER));
     const plague = settleGarage({ vehicles: ['ranch'], licenses: [], coachman: null, cash: RANCH_VET_FEE, year: CALM }, seq(0));
     expect(plague).toMatchObject({ ranchIncome: 0, paid: RANCH_VET_FEE });
   });

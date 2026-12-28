@@ -57,15 +57,42 @@
     "estate": "Estates"
   },
   "vehicles": {
-    "draft_horses": { "name": "Draft Horses (Pair)", "desc": "Sturdy workhorses required to pull a carriage." },
-    "riding_horse": { "name": "Riding Horse", "desc": "A gentle saddle horse for direct travel without a carriage." },
-    "thoroughbred": { "name": "Thoroughbred", "desc": "A purebred Akhal-Teke steed coveted by nobles and dignitaries." },
-    "carriage": { "name": "Four-Wheel Carriage", "desc": "Light four-wheel carriage requiring draft horses and a licensed driver or coachman." },
-    "car": { "name": "Automobile", "desc": "Internal-combustion motorcar imported from Europe; requires an automobile license." },
-    "yacht": { "name": "Steam Yacht", "desc": "Private steam yacht moored at Tinghe Harbor, a symbol of grand hospitality." },
-    "tank": { "name": "Armored Tank", "desc": "Tracked armored vehicle from the Great War, retired into private collections." },
-    "helicopter": { "name": "Helicopter", "desc": "Rotorcraft capable of vertical takeoff and landing." },
-    "ranch": { "name": "Horse Ranch", "desc": "Suburban family stud farm breeding colts for sale; wartime demand boosts returns." }
+    "draft_horses": {
+      "name": "Draft Horses (Pair)",
+      "desc": "Sturdy workhorses required to pull a carriage."
+    },
+    "riding_horse": {
+      "name": "Riding Horse",
+      "desc": "A gentle saddle horse for direct travel without a carriage."
+    },
+    "thoroughbred": {
+      "name": "Thoroughbred",
+      "desc": "A purebred Akhal-Teke steed coveted by nobles and dignitaries."
+    },
+    "carriage": {
+      "name": "Four-Wheel Carriage",
+      "desc": "Light four-wheel carriage requiring draft horses and a licensed driver or coachman."
+    },
+    "car": {
+      "name": "Automobile",
+      "desc": "Internal-combustion motorcar imported from Europe; requires an automobile license."
+    },
+    "yacht": {
+      "name": "Steam Yacht",
+      "desc": "Private steam yacht moored at Tinghe Harbor, a symbol of grand hospitality."
+    },
+    "tank": {
+      "name": "Armored Tank",
+      "desc": "Tracked armored vehicle from the Great War, retired into private collections."
+    },
+    "helicopter": {
+      "name": "Helicopter",
+      "desc": "Rotorcraft capable of vertical takeoff and landing."
+    },
+    "ranch": {
+      "name": "Horse Ranch",
+      "desc": "Suburban family stud farm breeding colts for sale; wartime demand boosts returns."
+    }
   },
   "blocked": {
     "notRegistered": "Please complete Birth Registration first",
@@ -77,6 +104,10 @@
     "vehicleYear": "{{name}} available for purchase from {{year}}",
     "cashShort": "Insufficient cash: {{price}} required",
     "hasCoachman": "Household already has a coachman",
-    "slaveAbolished": "Slave trade was abolished after the fall of the empire"
-  }
+    "slaveAbolished": "Slave trade was abolished after the fall of the empire",
+    "enslaved": "Unavailable while enslaved"
+  },
+  "retainersLinkTitle": "Household Slaves, Estate Staff & Troops",
+  "retainersLinkDesc": "Manage domestic slaves, free servants, ranch labor, private troops, and sworn guards.",
+  "retainersLinkBtn": "Open Hall"
 }

@@ -163,6 +163,8 @@ export const GameWorkspace: React.FC = () => {
           childrenCount={family.children.length}
           diseaseName={currentDisease ? diseaseLabel(currentDisease.id) : undefined}
           militaryService={militaryService}
+          classId={familyClass.id}
+          onOpenRetainers={() => open('retainers')}
           onOpenSuccession={actions.openSuccession}
         />
       )}
@@ -172,6 +174,8 @@ export const GameWorkspace: React.FC = () => {
           onOpenStock={() => open('stock')}
           onOpenHospital={() => open('hospital')}
           onOpenJob={() => open('job')}
+          onOpenTax={() => open('tax')}
+          onOpenCost={() => open('cost')}
           onOpenWelfare={() => open('welfare')}
           onOpenLicense={() => open('license')}
           onOpenLeisure={() => open('leisure')}
@@ -245,6 +249,7 @@ export const GameWorkspace: React.FC = () => {
           setGiftInventory={setGiftInventory}
           auctionOpen={auctionOpen}
           onOpenAuction={() => open('auction')}
+          onOpenRetainers={() => open('retainers')}
         />
       )}
 

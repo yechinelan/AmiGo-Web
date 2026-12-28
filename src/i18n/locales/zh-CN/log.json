@@ -648,9 +648,25 @@
       "title": "监护托管",
       "desc": "{{guardian}}代为管理一半家产 {{held}} {{symbol}}，成年后返还。"
     },
+    "guardianshipStartWithProperties": {
+      "title": "监护托管",
+      "desc": "{{guardian}}代为管理一半家产 {{held}} {{symbol}} 与 {{count}} 套继承房产，成年后返还。"
+    },
     "guardianshipReturned": {
       "title": "领回托管资产",
       "desc": "成年了！{{guardian}}返还托管资产 {{held}} {{symbol}}。"
+    },
+    "guardianshipReturnedWithProperties": {
+      "title": "领回托管资产与房产",
+      "desc": "成年了！{{guardian}}返还托管资产 {{held}} {{symbol}}，并移交 {{count}} 套继承房产。"
+    },
+    "guardianshipPropertiesReturned": {
+      "title": "领回托管房产",
+      "desc": "成年了！{{guardian}}将代管的 {{count}} 套继承房产移交到你名下。"
+    },
+    "guardianshipGuardianDeceasedProperties": {
+      "title": "继承房产移交名下",
+      "desc": "监护人{{guardian}}已离世，代管的 {{count}} 套继承房产直接移交到你名下。"
     },
     "guardianshipEnded": {
       "title": "赡养义务结束",
@@ -795,6 +811,82 @@
     "horseStudSold": {
       "title": "种马配种收入：{{name}}",
       "desc": "对外出售公马「{{name}}」一次配种权，获得配种费 {{fee}}。"
+    },
+    "coachmanEmancipated": {
+      "title": "车夫{{name}}获解放",
+      "desc": "阿米诺斯苏维埃人民共和国废除奴隶制，买来的车夫无偿重获自由。"
+    },
+    "troopMutiny": {
+      "title": "私兵欠饷哗变",
+      "desc": "无力发饷，{{count}} 名私兵哗变散去，劫走 {{loot}} {{symbol}}，声望 -3。"
+    },
+    "retainerSlavesEscaped": {
+      "title": "{{count}} 名奴仆逃亡",
+      "desc": "家中 {{count}} 名家奴或庄园奴工趁机逃散。"
+    },
+    "slaveRevolt": {
+      "title": "奴工动乱劫财",
+      "desc": "趁时局动荡，家中奴工哗变劫走 {{amount}} {{symbol}}，冲突中受了轻伤。"
+    },
+    "guardHushPaid": {
+      "title": "暗卫风声走漏",
+      "desc": "沙俄宪兵疑心府中私养死士，花 {{amount}} {{symbol}} 打点封口。"
+    },
+    "guardExposed": {
+      "title": "私养死士遭弹劾",
+      "desc": "无力打点宪兵，府中私养死士之事传开，声望 -5。"
+    },
+    "annualTaxBill": {
+      "title": "{{year}} 年度税单",
+      "desc": "应缴税款 {{due}} {{symbol}}，已缴 {{paid}} {{symbol}}，当前欠税 {{arrears}} {{symbol}}。"
+    },
+    "taxArrearsPaid": {
+      "title": "补缴欠税",
+      "desc": "向帝国税务署补缴欠税 {{paid}}，尚欠 {{remaining}}。"
+    },
+    "guardFoiledCoup": {
+      "title": "死士平息逼宫",
+      "desc": "子嗣联合族人发动逼宫，忠心死士挺身而出平息了变乱。"
+    },
+    "guardSavedPlayer": {
+      "title": "死士舍身护主",
+      "desc": "险境之中，忠心死士拼死殿后替你脱险，免于重伤与牢狱之灾。"
+    },
+    "debtEnslaved": {
+      "title": "欠债沦为债奴",
+      "desc": "连续 12 个月资不抵债，原有银行欠款与欠税核销，由法院判处抵债为奴（赎身债额 {{price}} {{symbol}}）。"
+    },
+    "estateSettled": {
+      "title": "遗产印花税与析产",
+      "desc": "缴纳遗产印花税 {{duty}} {{symbol}}，其余成年子女分产 {{split}} {{symbol}}。"
+    },
+    "domesticSlaveBought": {
+      "title": "购入家奴",
+      "desc": "花费 {{price}} 购入 1 名家奴照料府邸，声望 {{rep}}。"
+    },
+    "estateSlaveBought": {
+      "title": "购入庄园奴工",
+      "desc": "花费 {{price}} 购入 1 名马场/庄园奴工，声望 {{rep}}。"
+    },
+    "privateTroopRecruited": {
+      "title": "招募私兵",
+      "desc": "花费 {{price}} 招募并武装 1 名府中私兵。"
+    },
+    "swornGuardRecruited": {
+      "title": "蓄养死士",
+      "desc": "秘耗 {{price}} 招纳 1 名死士贴身护卫，声望 {{rep}}。"
+    },
+    "slaveRedeemed": {
+      "title": "赎身脱籍",
+      "desc": "向主人缴足赎身款 {{amount}}，脱离奴籍成为自由平民。"
+    },
+    "slaveEscapedSuccess": {
+      "title": "冒险逃亡脱籍",
+      "desc": "逃离奴主掌控成为自由人，但背负 {{years}} 年逃奴通缉前科。"
+    },
+    "slaveEscapedFail": {
+      "title": "逃亡失败受刑",
+      "desc": "逃跑途中被抓回鞭笞，健康 -{{loss}}，半年内严加看管。"
     }
   }
 }

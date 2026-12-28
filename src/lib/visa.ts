@@ -83,6 +83,9 @@ export const PASSPORT_FEE = 300;
 /** 单次出境游历远洋船票开销 */
 export const TRAVEL_EXPENSE = 400;
 
+/** 出境游历每年首次触发的健康恢复值 */
+export const TRAVEL_HEALTH_BONUS = 15;
+
 /** 护照、签证与出境游历的本地存档键名（含历史旧键兼容读取） */
 export const VISA_KEYS = {
   passport: 'aminoac_passport_info',
@@ -91,6 +94,7 @@ export const VISA_KEYS = {
   issuedVisasLegacy: 'amigo_issued_visas',
   travelLogs: 'aminoac_travel_history',
   travelLogsLegacy: 'amigo_travel_history',
+  lastHealthYear: 'aminoac_travel_health_year',
 } as const;
 
 /** 各国签证目录 */
@@ -367,7 +371,26 @@ export const HISTORICAL_VISAS: VisaItem[] = [
   },
 ];
 
-/** 各国出境游历的收益数值池 */
+/** 各国出境游历的对称波动幅度（单位：主货币），实际收支在 [-幅度, +幅度] 均匀抽取，数学期望为 0 */
+export const TRAVEL_SWING_BY_COUNTRY: Record<string, number> = {
+  GBR: 2000,
+  PRU: 2200,
+  FRA: 1500,
+  USA: 3500,
+  RUS: 2000,
+  JPN: 2000,
+  AUT: 1800,
+  ITA: 1800,
+  ESP: 1600,
+  NLD: 2400,
+  CHE: 2200,
+  SWE: 2000,
+  TUR: 2000,
+  BRA: 3200,
+  QNG: 2400,
+};
+
+/** 历史旧存档游历记录迁移回译用的基础统计表 */
 export const TRAVEL_OUTCOME_STATS: Record<string, Array<{ c: number; h: number }>> = {
   GBR: [{ c: 3200, h: 10 }, { c: 2600, h: 15 }, { c: 2900, h: 10 }],
   PRU: [{ c: 3800, h: 10 }, { c: 3400, h: 15 }],
@@ -518,6 +541,48 @@ export const migrateTravelLogs = (logs: TravelLog[]): { logs: TravelLog[]; chang
   return { logs: changed ? next : logs, changed };
 };
 
+/** 判断当年是否仍可触发出境游历健康恢复（每个游戏年最多生效一次） */
+export const canRecoverTravelHealth = (lastHealthYear: number | null, currentYear: number): boolean =>
+  lastHealthYear !== currentYear;
+
+/** 判断已签发签证在当前游戏年月是否已过期或用尽入境次数 */
+export const isVisaExpired = (visa: IssuedVisa, gameYear: number, gameMonth: number): boolean => {
+  if (visa.status !== 'valid' || visa.entriesRemaining <= 0) {
+    return true;
+  }
+  if (gameYear > visa.expireYear) {
+    return true;
+  }
+  return gameYear === visa.expireYear && gameMonth > visa.expireMonth;
+};
+
+/** 在对称区间 [-swing, +swing] 内按百元整档均匀随机生成零期望旅途收支 */
+export const rollZeroMeanTravelCoins = (
+  countryCode: string,
+  rng: () => number = Math.random,
+): number => {
+  const swing = TRAVEL_SWING_BY_COUNTRY[countryCode] ?? 2000;
+  const steps = Math.max(1, Math.round(swing / 100));
+  const clamped = Math.min(0.999999999, Math.max(0, rng()));
+  const bucket = Math.floor(clamped * (2 * steps + 1)) - steps;
+  return bucket * 100;
+};
+
+/** 依据旅途净收支与健康恢复值格式化多语言结算说明 */
+export const formatTravelRewardText = (gainCoins: number, gainHealth: number): string => {
+  const coinPart =
+    gainCoins > 0
+      ? String(translateVisa('trip.coinProfit', { amount: gainCoins, symbol: CURRENCY.symbol }))
+      : gainCoins < 0
+      ? String(translateVisa('trip.coinLoss', { amount: Math.abs(gainCoins), symbol: CURRENCY.symbol }))
+      : String(translateVisa('trip.coinEven', { symbol: CURRENCY.symbol }));
+  const healthPart =
+    gainHealth > 0
+      ? String(translateVisa('trip.healthGain', { health: gainHealth }))
+      : String(translateVisa('trip.healthCapped'));
+  return String(translateVisa('trip.rewardJoin', { coins: coinPart, health: healthPart }));
+};
+
 /** 读取出境游历记录在当前语言下的展示文案 */
 export const travelLogDisplay = (
   log: TravelLog,
@@ -532,14 +597,7 @@ export const travelLogDisplay = (
       : normalized.story;
   const rewardText =
     typeof normalized.gainCoins === 'number' && typeof normalized.gainHealth === 'number'
-      ? String(
-          translateVisa(`stories.${storyKeyCode}.reward`, {
-            coins: normalized.gainCoins,
-            health: normalized.gainHealth,
-            symbol: CURRENCY.symbol,
-            defaultValue: normalized.rewardText,
-          }),
-        )
+      ? formatTravelRewardText(normalized.gainCoins, normalized.gainHealth)
       : normalized.rewardText;
   const matchedVisa = normalized.visaId ? HISTORICAL_VISAS.find((v) => v.id === normalized.visaId) : undefined;
   const eventType = matchedVisa ? visaText(matchedVisa).visaType : normalized.eventType;
@@ -628,15 +686,47 @@ export type VisaApplicationCheck =
   | { ok: false; reason: 'insufficient_cost'; totalCost: number; expediteFee: number }
   | { ok: false; reason: 'insufficient_assets'; minAssets: number };
 
+/** 依据当前游戏年月同步已超期或无剩余次数的签证状态 */
+export const syncExpiredVisas = (
+  issuedVisas: IssuedVisa[],
+  gameYear: number,
+  gameMonth: number,
+): IssuedVisa[] => {
+  let changed = false;
+  const next = issuedVisas.map((v) => {
+    if (v.status === 'valid' && isVisaExpired(v, gameYear, gameMonth)) {
+      changed = true;
+      return { ...v, status: 'expired' as const };
+    }
+    return v;
+  });
+  return changed ? next : issuedVisas;
+};
+
 /** 校验护照、重复持有、规费余额与验资资产门槛 */
 export const checkVisaApplication = (
   visa: VisaItem,
-  ctx: { passportIssued: boolean; issuedVisas: IssuedVisa[]; coins: number; isExpedited: boolean },
+  ctx: {
+    passportIssued: boolean;
+    issuedVisas: IssuedVisa[];
+    coins: number;
+    isExpedited: boolean;
+    gameYear?: number;
+    gameMonth?: number;
+  },
 ): VisaApplicationCheck => {
   if (!ctx.passportIssued) {
     return { ok: false, reason: 'no_passport' };
   }
-  const existing = ctx.issuedVisas.find((v) => v.visaId === visa.id && v.status === 'valid');
+  const existing = ctx.issuedVisas.find((v) => {
+    if (v.visaId !== visa.id) {
+      return false;
+    }
+    if (ctx.gameYear !== undefined && ctx.gameMonth !== undefined) {
+      return !isVisaExpired(v, ctx.gameYear, ctx.gameMonth);
+    }
+    return v.status === 'valid' && v.entriesRemaining > 0;
+  });
   if (existing) {
     return { ok: false, reason: 'already_held', existing };
   }
@@ -706,28 +796,24 @@ export const stampColorForCountry = (countryCode: string): string => {
   return '#3b82f6';
 };
 
-/** 随机生成一次海外出境游历的见闻与收益结算 */
+/** 随机生成一次海外出境游历的见闻与零期望收支结算，健康恢复受年度上限控制 */
 export const resolveTravelOutcome = (
   issued: IssuedVisa,
   gameYear: number,
   gameMonth: number,
   logId: string,
   rng: () => number = Math.random,
+  options: { canRecoverHealth?: boolean } = {},
 ): { log: TravelLog; storyCode: string; storyIdx: number; gainCoins: number; gainHealth: number } => {
   const storyCode = issued.countryCode in TRAVEL_OUTCOME_STATS ? issued.countryCode : 'QNG';
   const statsPool = TRAVEL_OUTCOME_STATS[storyCode];
-  const storyIdx = Math.floor(rng() * statsPool.length);
-  const { c: gainCoins, h: gainHealth } = statsPool[storyIdx];
+  const storyIdx = Math.floor(Math.min(0.999999999, Math.max(0, rng())) * statsPool.length);
+  const gainCoins = rollZeroMeanTravelCoins(storyCode, rng);
+  const canRecoverHealth = options.canRecoverHealth ?? true;
+  const gainHealth = canRecoverHealth ? TRAVEL_HEALTH_BONUS : 0;
   const storyItems = translateVisa(`stories.${storyCode}.items`, { returnObjects: true });
   const story = Array.isArray(storyItems) && typeof storyItems[storyIdx] === 'string' ? (storyItems[storyIdx] as string) : '';
-  const rewardText = String(
-    translateVisa(`stories.${storyCode}.reward`, {
-      coins: gainCoins,
-      health: gainHealth,
-      symbol: CURRENCY.symbol,
-      defaultValue: '',
-    }),
-  );
+  const rewardText = formatTravelRewardText(gainCoins, gainHealth);
   const localizedCountry = visaCountryName(issued.countryCode, issued.country);
   const log: TravelLog = {
     id: logId,

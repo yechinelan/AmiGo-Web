@@ -78,6 +78,8 @@ export interface HistoricalOptionContext {
   coins: number;
   inPrison?: boolean;
   inMilitaryService?: boolean;
+  /** 家族在编私兵人数（提升武装起义与自保选项成功率并减轻查抄损失） */
+  privateTroops?: number;
 }
 
 /** 历史大事件单个抉择项 */
@@ -539,7 +541,8 @@ export const resolveHistoricalOption = (
 
     case 'eagle_uprising_1880':
       if (optionId === 'join_army') {
-        if (rng() < 0.3) {
+        const troopBonus = Math.min(0.25, Math.max(0, ctx.privateTroops ?? 0) * 0.025);
+        if (rng() < 0.3 + troopBonus) {
           return {
             optionId,
             outcomeVariant: 'success',
@@ -578,7 +581,8 @@ export const resolveHistoricalOption = (
           };
         }
         const remainingCash = Math.max(0, ctx.coins - EAGLE_FUND_COST);
-        const raidLoss = Math.round(remainingCash * EAGLE_RAID_CASH_SHARE);
+        const raidFactor = (ctx.privateTroops ?? 0) >= 5 ? EAGLE_RAID_CASH_SHARE * 0.5 : EAGLE_RAID_CASH_SHARE;
+        const raidLoss = Math.round(remainingCash * raidFactor);
         return {
           optionId,
           outcomeVariant: 'fail_raid',
@@ -592,7 +596,8 @@ export const resolveHistoricalOption = (
         };
       }
       if (optionId === 'flee') {
-        const fleeCost = Math.round(Math.max(0, ctx.coins) * EAGLE_REFUGE_CASH_SHARE);
+        const fleeFactor = (ctx.privateTroops ?? 0) >= 5 ? EAGLE_REFUGE_CASH_SHARE * 0.5 : EAGLE_REFUGE_CASH_SHARE;
+        const fleeCost = Math.round(Math.max(0, ctx.coins) * fleeFactor);
         return {
           optionId,
           outcomeVariant: 'safe',
@@ -618,7 +623,8 @@ export const resolveHistoricalOption = (
 
     case 'revolution_1905':
       if (optionId === 'join_revolt') {
-        if (rng() < 0.2) {
+        const troopBonus = Math.min(0.25, Math.max(0, ctx.privateTroops ?? 0) * 0.025);
+        if (rng() < 0.2 + troopBonus) {
           return {
             optionId,
             outcomeVariant: 'success',

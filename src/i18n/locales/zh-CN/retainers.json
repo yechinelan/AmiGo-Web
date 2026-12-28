@@ -1,0 +1,79 @@
+{
+  "title": "府邸奴仆与私装",
+  "slaveSelfTitle": "奴籍身份与脱籍",
+  "tabs": {
+    "household": "家奴与奴工",
+    "armed": "私兵与死士"
+  },
+  "monthlyTotal": "本月奴仆、私兵与死士供养合计",
+  "actions": {
+    "buy": "买下",
+    "free": "释放",
+    "hire": "雇佣",
+    "dismiss": "辞退",
+    "recruit": "招募",
+    "disband": "遣散"
+  },
+  "domestic": {
+    "title": "家奴（{{count}}/{{cap}}）",
+    "desc": "身价 {{price}}，口粮 {{food}}/月；每人抵扣阶层生活费 12%，买入声望 {{rep}}，动乱年份可能逃跑或哗变。"
+  },
+  "servant": {
+    "title": "雇佣自由仆从（{{count}}/{{cap}}）",
+    "desc": "月薪 {{wage}}；每人抵扣阶层生活费 10%，无声望惩罚、不逃跑，随时可辞退。"
+  },
+  "estate": {
+    "title": "马场/庄园奴工（{{count}}/{{cap}}）",
+    "desc": "身价 {{price}}，口粮 {{food}}/月；每人提高马场分红 +{{ranchPct}}% 并减免豪华庄园维护费 {{upkeepPct}}%。"
+  },
+  "troops": {
+    "title": "家族私兵（{{count}}/{{cap}}）",
+    "bonus": "当前提供家族影响力 +{{influence}}，奴隶逃跑率减半并协助镇压动乱",
+    "desc": "招募武装 {{price}}，月饷 {{wage}}；超 {{threshold}} 人需月付俄军打点费，欠饷将哗变劫财；1920.02 强制缴械。"
+  },
+  "guards": {
+    "title": "绝密死士（{{count}}/{{cap}}）",
+    "desc": "招募 {{price}}，月供 {{wage}}，买入声望 {{rep}}；绝不逃跑，自动替主抵挡重伤、入狱与子嗣逼宫，但存在走漏风声风险。"
+  },
+  "self": {
+    "birthBadge": "世袭奴籍",
+    "debtBadge": "欠债抵奴（债奴）",
+    "desc": "身负奴籍期间仅可从事基础体力劳役且收入 65% 归主人抽成，不可置产、通婚或出境。可通过攒钱赎身、冒险逃亡或等待 1920.02 时代解放脱离奴籍。",
+    "redeemTitle": "攒钱赎身（转为平民）",
+    "redeemDesc": "按当前物价指数核算赎身价，缴足后正式脱籍并恢复全部公民权利。",
+    "redeemBtn": "赎身脱籍",
+    "escapeTitle": "冒险逃亡（转为乞丐）",
+    "escapeChance": "当前成功率：{{pct}}%（动乱年份大幅提升）",
+    "escapeDesc": "成功将流落市井并背负 {{years}} 年逃奴前科；失败将受鞭刑健康 -15 且 6 个月内不可再逃。",
+    "escapeBtn": "冒险逃亡",
+    "emancipationNote": "历史节点提示：推进至 1920.02 阿米诺斯苏维埃建立时，全部奴籍将自动无偿解放为自由平民。"
+  },
+  "blocked": {
+    "notRegistered": "请先完成出生登记",
+    "enslaved": "身负奴籍期间不可购奴或蓄养私装",
+    "sovietSlavery": "1920.02 阿苏建立后已废除奴隶制度",
+    "sovietArms": "1920.02 阿苏建立后严禁私人蓄养武装",
+    "classTooLow": "需中产及以上阶层才可蓄养或雇佣",
+    "needEstate": "需名下持有马场或豪华庄园才可购入奴工",
+    "troopClass": "需富商、贵族或皇族才可招募私兵",
+    "guardClass": "需富商及以上，或已获秘密结社引荐的中产才可蓄养死士",
+    "atCap": "已达当前阶层上限（{{cap}} 人）",
+    "cashShort": "现金不足：需要 {{amount}} {{symbol}}"
+  },
+  "toast": {
+    "boughtDomestic": "已购入 1 名家奴，声望 {{rep}}",
+    "hiredServant": "已雇佣 1 名自由仆从（月薪 {{wage}}）",
+    "boughtEstate": "已购入 1 名庄园奴工，声望 {{rep}}",
+    "recruitedTroop": "已招募 1 名家族私兵",
+    "recruitedGuard": "已秘纳 1 名死士护卫，声望 {{rep}}",
+    "freedSlave": "已释放 1 名奴仆，声望 +{{rep}}",
+    "dismissedServant": "已辞退 1 名自由仆从",
+    "disbandedTroop": "已遣散 1 名私兵",
+    "dismissedGuard": "已遣散 1 名死士",
+    "redeemNoMoney": "赎身款不足，需 {{amount}}",
+    "redeemed": "🔓 已缴足赎身款，正式脱离奴籍成为自由平民！",
+    "escapeCooldown": "看管森严，还需等待 {{months}} 个月才可再次逃亡",
+    "escapedSuccess": "🏃 逃亡成功脱离奴籍！留下 {{years}} 年逃奴前科",
+    "escapedFail": "⛓️ 逃亡失败遭鞭笞，健康 -{{loss}}，半年内严加看管"
+  }
+}

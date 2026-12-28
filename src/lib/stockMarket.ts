@@ -2,6 +2,8 @@
 import i18n from '../i18n';
 import { relationLabel } from './kinship';
 import { kinOccupationLabel } from './familyDisplay';
+import { currentRateEvent } from './bank';
+import { cpiMultiplier } from './cpi';
 
 const SECTOR_KEY_MAP: Record<string, string> = {
   '重工': 'heavy',
@@ -456,17 +458,33 @@ export interface MarketState {
   tradingDay: number;
 }
 
-/** 推进一个交易日（逻辑与原交易所「推演」按钮一致） */
-export const advanceOneDay = (state: MarketState, rng: () => number = Math.random): MarketState => {
+/** 平稳时期每日微小正向漂移（年化约 6.2%，对标 19 世纪圣彼得堡证券回报） */
+export const STOCK_DAILY_DRIFT = 0.00025;
+/** 历史动乱时期的日均熊市回撤漂移（危机年份累计回撤约 15%–30%） */
+export const STOCK_CRISIS_DAILY_DRIFT = -0.0011;
+/** 相对通胀锚定价的温和均值回归系数 */
+export const STOCK_MEAN_REVERSION = 0.003;
+
+/** 推进一个交易日：温和漂移 + 均值回归 + 动乱年份熊市回撤 */
+export const advanceOneDay = (state: MarketState, rng: () => number = Math.random, year = 1870): MarketState => {
   const nextDay = state.tradingDay + 1;
   const templateIndex = Math.floor(rng() * NEWS_TEMPLATES.length);
   const template = NEWS_TEMPLATES[templateIndex];
+  const inCrisis = currentRateEvent(year) !== null;
+  const cpi = cpiMultiplier(year);
 
   const stocks = state.stocks.map((s) => {
-    let changeRatio = (rng() - 0.48) * 0.12;
+    const baseStock = INITIAL_STOCKS.find((init) => init.id === s.id);
+    const anchor = (baseStock?.price ?? s.price) * cpi;
+    const drift = inCrisis ? STOCK_CRISIS_DAILY_DRIFT : STOCK_DAILY_DRIFT;
+    const spread = inCrisis ? 0.075 : 0.055;
+    const reversion = anchor > 0 ? Math.max(-0.02, Math.min(0.02, ((anchor - s.price) / anchor) * STOCK_MEAN_REVERSION)) : 0;
+    let changeRatio = drift + reversion + (rng() - 0.5) * spread;
     if (template.stockId === s.id) {
-      changeRatio = template.impact - 1 + (rng() - 0.5) * 0.04;
+      const impactDelta = (template.impact - 1) * 0.5;
+      changeRatio = drift + impactDelta + (rng() - 0.5) * 0.03;
     }
+    changeRatio = Math.max(-0.1, Math.min(0.1, changeRatio));
     const price = Math.max(1, parseFloat((s.price * (1 + changeRatio)).toFixed(2)));
     return {
       ...s,
@@ -495,9 +513,11 @@ export const advanceOneDay = (state: MarketState, rng: () => number = Math.rando
   return { stocks, news: [newsItem, ...state.news].slice(0, MAX_NEWS), tradingDay: nextDay };
 };
 
-export const advanceMarket = (state: MarketState, days: number, rng: () => number = Math.random): MarketState => {
+export const advanceMarket = (state: MarketState, days: number, rng: () => number = Math.random, year = 1870): MarketState => {
   let next = state;
-  for (let i = 0; i < days; i++) next = advanceOneDay(next, rng);
+  for (let i = 0; i < days; i++) {
+    next = advanceOneDay(next, rng, year);
+  }
   return next;
 };
 

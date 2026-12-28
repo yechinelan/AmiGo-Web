@@ -21,6 +21,13 @@ export const STOCK_SECTORS = [
 /** 单笔卖出盈亏达到该阈值（₽）时写入人生日志 */
 export const BIG_STOCK_LOG_THRESHOLD = 10000;
 
+/** 帝国证券交易印花税率（买卖双边各 0.3%） */
+export const STOCK_STAMP_DUTY_RATE = 0.003;
+
+/** 计算单笔股票交易应缴的印花税（至少 1 ₽，0 成交额免征） */
+export const stockStampDuty = (grossAmount: number): number =>
+  grossAmount > 0 ? Math.max(1, Math.round(grossAmount * STOCK_STAMP_DUTY_RATE)) : 0;
+
 /** 持仓市值与浮盈汇总 */
 export interface PortfolioSummary {
   totalMarketValue: number;
@@ -142,7 +149,9 @@ export const executeBuyOrder = (params: {
   if (!Number.isInteger(shares) || shares <= 0) {
     return { ok: false, reason: 'invalid_shares' };
   }
-  const cost = Math.round(shares * stock.price);
+  const grossCost = Math.round(shares * stock.price);
+  const stampDuty = stockStampDuty(grossCost);
+  const cost = grossCost + stampDuty;
   if (coins < cost) {
     return { ok: false, reason: 'insufficient_cash', cost };
   }
@@ -155,7 +164,7 @@ export const executeBuyOrder = (params: {
     const newAvgCost = parseFloat(((existing.shares * existing.avgCost + cost) / newShares).toFixed(2));
     nextHoldings[existingIndex] = { ...existing, shares: newShares, avgCost: newAvgCost };
   } else {
-    nextHoldings.push({ stockId: stock.id, shares, avgCost: stock.price });
+    nextHoldings.push({ stockId: stock.id, shares, avgCost: parseFloat((cost / shares).toFixed(2)) });
   }
 
   const log: StockTradeLog = {
@@ -205,7 +214,9 @@ export const executeSellOrder = (params: {
     return { ok: false, reason: 'insufficient_shares', availableShares: existing ? existing.shares : 0 };
   }
 
-  const revenue = Math.round(shares * stock.price);
+  const grossRevenue = Math.round(shares * stock.price);
+  const stampDuty = stockStampDuty(grossRevenue);
+  const revenue = Math.max(0, grossRevenue - stampDuty);
   const nextHoldings = [...holdings];
   if (existing.shares === shares) {
     nextHoldings.splice(existingIndex, 1);

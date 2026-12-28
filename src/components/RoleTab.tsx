@@ -119,6 +119,9 @@ export interface RoleTabProps {
   diseaseName?: string;
   /** 正在服役的兵役状态 */
   militaryService?: MilitaryServiceState | null;
+  /** 当前家族阶层（奴籍时在首页展示脱籍入口） */
+  classId?: string;
+  onOpenRetainers?: () => void;
   /** 打开传承界面（角色去世后） */
   onOpenSuccession?: () => void;
 }
@@ -144,6 +147,8 @@ export const RoleTab: React.FC<RoleTabProps> = ({
   childrenCount = 0,
   diseaseName,
   militaryService = null,
+  classId = '',
+  onOpenRetainers,
   onOpenSuccession,
 }) => {
   const { t } = useTranslation('role');
@@ -190,6 +195,18 @@ export const RoleTab: React.FC<RoleTabProps> = ({
             <span className="mt-1 text-[10px] font-black bg-amber-400 text-black px-2 py-0.5 rounded-full border border-black">
               {t('militaryBadge', { left: militaryService.monthsLeft })}
             </span>
+          )}
+          {classId === 'slave' && isRegistered && !isDeceased && onOpenRetainers && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenRetainers();
+              }}
+              className="mt-1 text-[10px] font-black bg-rose-500 hover:bg-rose-400 text-black px-2.5 py-0.5 rounded-full border border-black cursor-pointer"
+            >
+              {t('slaveBadge')}
+            </button>
           )}
         </div>
 

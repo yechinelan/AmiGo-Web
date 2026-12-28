@@ -43,6 +43,7 @@
     "children": "Children"
   },
   "guardianHolding": "👪 Guardianship Trust: {{guardian}} holds half your estate ({{amount}} {{symbol}}) until you turn 18.",
+  "guardianHoldingWithProperties": "👪 Guardianship Trust: {{guardian}} holds half your estate ({{amount}} {{symbol}}) and {{count}} inherited properties until you turn 18.",
   "guardianSupport": "🙏 Supporting {{guardian}}: {{amount}} {{symbol}}/mo, {{months}} months left.",
   "discontentTitle": "⚠️ Family Discontent (collateral kin below {{threshold}}% affinity for {{months}} consecutive months will split off)",
   "discontentRow": "{{relation}} {{name}}: Affinity {{affinity}}%, discontent for {{months}} mo",
@@ -135,15 +136,42 @@
     "antique": "Tea & Antiques"
   },
   "gifts": {
-    "tin_soldier": { "name": "Tin Soldiers", "desc": "A painted box of uniformed tin toy soldiers." },
-    "clockwork_train": { "name": "Clockwork Train", "desc": "A brass toy locomotive that runs along its track when wound." },
-    "music_box": { "name": "Automaton Music Box", "desc": "Open the lid and tiny figurines waltz to the melody." },
-    "silk_handkerchief": { "name": "Silk Handkerchief", "desc": "A fine silk kerchief embroidered with family motifs." },
-    "pearl_brooch": { "name": "Pearl Brooch", "desc": "A silver brooch set with freshwater pearls." },
-    "sapphire_necklace": { "name": "Sapphire Necklace", "desc": "A deep blue sapphire pendant on a delicate gold chain." },
-    "black_tea": { "name": "Caspian Black Tea", "desc": "A canister of choice black tea from the Caspian coast." },
-    "meerschaum_pipe": { "name": "Meerschaum Pipe", "desc": "A lion-carved meerschaum pipe with a leather pouch." },
-    "mantel_clock": { "name": "Antique Mantel Clock", "desc": "A gilded vintage mantel clock with a deep, resonant chime." }
+    "tin_soldier": {
+      "name": "Tin Soldiers",
+      "desc": "A painted box of uniformed tin toy soldiers."
+    },
+    "clockwork_train": {
+      "name": "Clockwork Train",
+      "desc": "A brass toy locomotive that runs along its track when wound."
+    },
+    "music_box": {
+      "name": "Automaton Music Box",
+      "desc": "Open the lid and tiny figurines waltz to the melody."
+    },
+    "silk_handkerchief": {
+      "name": "Silk Handkerchief",
+      "desc": "A fine silk kerchief embroidered with family motifs."
+    },
+    "pearl_brooch": {
+      "name": "Pearl Brooch",
+      "desc": "A silver brooch set with freshwater pearls."
+    },
+    "sapphire_necklace": {
+      "name": "Sapphire Necklace",
+      "desc": "A deep blue sapphire pendant on a delicate gold chain."
+    },
+    "black_tea": {
+      "name": "Caspian Black Tea",
+      "desc": "A canister of choice black tea from the Caspian coast."
+    },
+    "meerschaum_pipe": {
+      "name": "Meerschaum Pipe",
+      "desc": "A lion-carved meerschaum pipe with a leather pouch."
+    },
+    "mantel_clock": {
+      "name": "Antique Mantel Clock",
+      "desc": "A gilded vintage mantel clock with a deep, resonant chime."
+    }
   },
   "heirloomQuality": {
     "普通": "Common",
@@ -341,12 +369,30 @@
     }
   },
   "curioItems": {
-    "curio_candlestick": { "name": "Silver-Plated Candelabra", "desc": "An ornate vintage three-branch candelabra often displayed on aristocratic dining tables." },
-    "curio_snuffbox": { "name": "Enamel Snuffbox", "desc": "A collector's snuffbox decorated with delicate painted floral enamel." },
-    "curio_tapestry": { "name": "Caucasian Wool Tapestry", "desc": "A handwoven wool wall hanging featuring rich geometric motifs." },
-    "curio_clock": { "name": "Brass Mantel Clock", "desc": "A carved brass mechanical clock with a steady, resonant tick." },
-    "curio_painting": { "name": "Bujin Harbor Landscape Painting", "desc": "An original gallery oil painting depicting winter sails at Bujin Harbor." },
-    "curio_chess": { "name": "Carved Ivory Chess Set", "desc": "A finely carved antique chess set housed in a walnut board case." }
+    "curio_candlestick": {
+      "name": "Silver-Plated Candelabra",
+      "desc": "An ornate vintage three-branch candelabra often displayed on aristocratic dining tables."
+    },
+    "curio_snuffbox": {
+      "name": "Enamel Snuffbox",
+      "desc": "A collector's snuffbox decorated with delicate painted floral enamel."
+    },
+    "curio_tapestry": {
+      "name": "Caucasian Wool Tapestry",
+      "desc": "A handwoven wool wall hanging featuring rich geometric motifs."
+    },
+    "curio_clock": {
+      "name": "Brass Mantel Clock",
+      "desc": "A carved brass mechanical clock with a steady, resonant tick."
+    },
+    "curio_painting": {
+      "name": "Bujin Harbor Landscape Painting",
+      "desc": "An original gallery oil painting depicting winter sails at Bujin Harbor."
+    },
+    "curio_chess": {
+      "name": "Carved Ivory Chess Set",
+      "desc": "A finely carved antique chess set housed in a walnut board case."
+    }
   },
   "orphanage": "Imperial Foundling Home",
   "generations": {
@@ -458,6 +504,9 @@
   },
   "guardianshipNotes": {
     "returned": "Came of age! {{guardian}} returned {{amount}} {{symbol}} held in trust",
+    "returnedWithProperties": "Came of age! {{guardian}} returned {{amount}} {{symbol}} and transferred {{count}} inherited properties",
+    "propertiesOnly": "Came of age! {{guardian}} transferred {{count}} inherited properties into your name",
+    "guardianDeceasedProperties": "Guardian {{guardian}} passed away; {{count}} inherited properties transferred directly into your name",
     "supportEnded": "Your support obligation to {{guardian}} has ended"
   },
   "occFormat": {
@@ -541,7 +590,13 @@
     "市立学堂学生": "Municipal School Student",
     "自立门户": "Independent Adult",
     "退居幕后": "Retired Head",
-    "待业": "Unemployed"
+    "待业": "Unemployed",
+    "庄园奴工": "Estate Bonded Laborer",
+    "织坊奴婢": "Loom Bondmaid",
+    "马厩苦役": "Stable Bonded Hand",
+    "浆洗奴婢": "Laundry Bondmaid",
+    "矿场苦役": "Mine Bonded Laborer",
+    "灶房奴婢": "Kitchen Bondmaid"
   },
   "tags": {
     "当家人": "Head of House",
@@ -652,5 +707,7 @@
     "retireDesc": "{{pred}} (age {{age}}) stepped down and passed leadership to {{relation}} {{heir}}.",
     "inheritTitle": "Succession",
     "inheritDesc": "{{pred}} passed away at age {{age}}. {{relation}} {{heir}} inherited leadership of the house."
-  }
+  },
+  "retainersBtn": "🛡️ Household Slaves, Troops & Guards",
+  "retainersBtnSlave": "⛓️ Bondage & Freedom (Redeem / Escape)"
 }

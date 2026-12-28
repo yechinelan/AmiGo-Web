@@ -5,8 +5,10 @@ import { randomAppearance, applyBeauty, BEAUTY_TRAIT } from '../lib/appearance';
 import { classById, idleOccupationLabel, rollPlayerLifespan, type SocialClass } from '../lib/lineage';
 import { diseaseInfo, type DiseaseInfo } from '../lib/disease';
 import { effectiveFamilyInfluence, familyCohesion as familyCohesionOf, familyNetWorth, rankFamilies } from '../lib/familyRank';
+import { heldCashValue, heldPropertiesValue } from '../lib/guardianship';
 import { curiosValue, heirloomById, heirloomsValue } from '../lib/heirlooms';
 import { kinIncomeTotal } from '../lib/kinJobs';
+import { loadRetainers } from '../lib/retainers';
 import { militaryOccupationLabel } from '../lib/historicalEvents';
 import { JOB_POSITIONS, jobText, readCurrentJobId } from '../components/JobModal';
 
@@ -118,7 +120,7 @@ export const useGameDerived = (game: Game): GameDerived => {
         coins,
         bankDeposit,
         bankLoan,
-        guardianship?.held ?? 0,
+        heldCashValue(guardianship) + heldPropertiesValue(guardianship),
         heirloomsValue(getHeirlooms(family)) + curiosValue(getCurios(family)),
         kinIncomeTotal(familyMembersView),
       ),
@@ -131,8 +133,8 @@ export const useGameDerived = (game: Game): GameDerived => {
   );
 
   const familyInfluence = useMemo(
-    () => effectiveFamilyInfluence(reputation, validHeirloomCount),
-    [reputation, validHeirloomCount],
+    () => effectiveFamilyInfluence(reputation, validHeirloomCount, loadRetainers().privateTroops),
+    [reputation, validHeirloomCount, gameYear, gameMonth, coins],
   );
 
   const familyRanking = useMemo(

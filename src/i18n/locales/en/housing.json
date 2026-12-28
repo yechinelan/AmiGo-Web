@@ -10,6 +10,7 @@
   "noResidence": "No Fixed Home (Inn / Lodging)",
   "toast": {
     "registerToBuy": "Please complete Birth Registration before purchasing real estate",
+    "underageToBuy": "Must be at least {{age}} years old to purchase property",
     "buyNoMoney": "Insufficient funds: {{price}} {{symbol}} required, {{coins}} {{symbol}} available",
     "bought": "Purchased [{{title}}] — deed recorded",
     "soldWithArrears": "Sold [{{title}}]: after 4% transfer tax and {{arrears}} {{symbol}} arrears, received +{{refund}} {{symbol}}",
@@ -27,7 +28,8 @@
     "registerToRent": "Please complete Birth Registration first",
     "rentNoMoney": "Insufficient funds: deposit + first month rent requires {{deposit}} {{symbol}}",
     "rented": "Lease signed for [{{title}}]; paid {{deposit}} {{symbol}} deposit and first rent",
-    "moveOut": "Lease ended; refunded security deposit +{{refund}} {{symbol}}"
+    "moveOut": "Lease ended; refunded security deposit +{{refund}} {{symbol}}",
+    "enslavedToBuy": "Cannot buy property while enslaved; gain freedom first"
   },
   "back": "Back",
   "detailTitle": "{{title}} · Property Details",
@@ -65,7 +67,8 @@
     "backToList": "Back",
     "goManage": "Manage Property",
     "rentNow": "Rent ({{amount}}{{symbol}})",
-    "buyNow": "Buy ({{amount}} {{symbol}})"
+    "buyNow": "Buy ({{amount}} {{symbol}})",
+    "buyUnderage": "Age {{age}}+ to Buy"
   },
   "owned": {
     "totalValue": "Total Property Value",
@@ -92,7 +95,10 @@
     "stopRent": "Reclaim",
     "listRent": "Lease Out",
     "renovate": "Renovate ({{amount}}{{symbol}})",
-    "sell": "Sell (-4% tax)"
+    "sell": "Sell (-4% tax)",
+    "trustTitle": "Inherited Properties Held in Trust ({{count}})",
+    "trustAgeBadge": "Transfers at Age {{age}}",
+    "trustDesc": "Held in trust by {{guardian}} until you turn {{age}}. Properties transfer into your name automatically upon adulthood."
   },
   "stats": {
     "count": "Properties Owned",
@@ -130,9 +136,11 @@
     "owned": "Already Owned",
     "detail": "Details",
     "rent": "Rent {{amount}}{{symbol}}",
-    "buy": "Buy"
+    "buy": "Buy",
+    "buyUnderage": "Age {{age}}+"
   },
   "freehold": "Freehold · Individual Deed",
+  "underageBuyNotice": "Under age {{age}}: purchasing real estate is locked until adulthood (leasing remains available). Inherited properties held by a guardian transfer automatically at age {{age}}.",
   "unregistered": {
     "title": "Birth Registration Required",
     "desc": "Without a Citizen ID you can only browse listings. Complete Birth Registration to buy or lease property.",
@@ -170,9 +178,18 @@
       "floor": "3F / 5F",
       "orientation": "South-Facing",
       "unitType": "Studio Flat",
-      "tags": ["Budget Pick", "Private Heating", "Near Rail Depot", "Bright Light"],
+      "tags": [
+        "Budget Pick",
+        "Private Heating",
+        "Near Rail Depot",
+        "Bright Light"
+      ],
       "description": "A red-brick single flat near the factory district with gas piping and stove heating — ideal for working-class living or leasing.",
-      "features": ["Private running water", "Coal hearth heating", "Close to station & workshops"]
+      "features": [
+        "Private running water",
+        "Coal hearth heating",
+        "Close to station & workshops"
+      ]
     },
     "prop_pushkin_apt": {
       "title": "Boulevard Two-Room Apartment",
@@ -181,9 +198,18 @@
       "floor": "2F / 4F",
       "orientation": "North-South",
       "unitType": "2-Room Flat",
-      "tags": ["Prime Location", "3.6m Ceilings", "Twin Balconies", "Near Opera House"],
+      "tags": [
+        "Prime Location",
+        "3.6m Ceilings",
+        "Twin Balconies",
+        "Near Opera House"
+      ],
       "description": "Central Old Town apartment with 3.6-meter ceilings, herringbone hardwood floors, and a private washroom.",
-      "features": ["Solid oak flooring", "Street-facing balcony", "Walk to Opera House & bookshops"]
+      "features": [
+        "Solid oak flooring",
+        "Street-facing balcony",
+        "Walk to Opera House & bookshops"
+      ]
     },
     "prop_neva_rowhouse": {
       "title": "Riverside Merchant Rowhouse",
@@ -192,9 +218,18 @@
       "floor": "3-Story Townhome",
       "orientation": "Riverfront",
       "unitType": "3F Rowhouse",
-      "tags": ["Mixed-Use", "Ground Shopfront", "River View", "Wine Cellar"],
+      "tags": [
+        "Mixed-Use",
+        "Ground Shopfront",
+        "River View",
+        "Wine Cellar"
+      ],
       "description": "Three-story brick-and-stone rowhouse with a commercial ground floor and airy upper residences overlooking river barges.",
-      "features": ["Street-level storefront", "River-view terrace", "Underground wine cellar"]
+      "features": [
+        "Street-level storefront",
+        "River-view terrace",
+        "Underground wine cellar"
+      ]
     },
     "prop_imperial_mansion": {
       "title": "Embassy Avenue Mansion",
@@ -203,9 +238,18 @@
       "floor": "2F Detached + Basement",
       "orientation": "360° Daylight",
       "unitType": "Private Mansion",
-      "tags": ["Private Garden", "Marble Hearth", "Fountain Court", "Servants' Wing"],
+      "tags": [
+        "Private Garden",
+        "Marble Hearth",
+        "Fountain Court",
+        "Servants' Wing"
+      ],
       "description": "Neoclassical two-story private mansion featuring a fountain courtyard, marble fireplaces, and a full staff suite.",
-      "features": ["Carriage fountain courtyard", "Marble spiral staircase", "Servants' & coachman's wing"]
+      "features": [
+        "Carriage fountain courtyard",
+        "Marble spiral staircase",
+        "Servants' & coachman's wing"
+      ]
     },
     "prop_royal_estate": {
       "title": "Suburban Private Estate",
@@ -214,9 +258,18 @@
       "floor": "Manor House + Annex",
       "orientation": "Full South View",
       "unitType": "Legacy Estate",
-      "tags": ["Private Woods", "Stables", "Thermal Conservatory", "Hunting Grounds"],
+      "tags": [
+        "Private Woods",
+        "Stables",
+        "Thermal Conservatory",
+        "Hunting Grounds"
+      ],
       "description": "Expansive private manor with oak hunting woods, vineyards, private stables, heated conservatory, and silver dining hall.",
-      "features": ["Hunting woods & vineyard", "Heated conservatory garden", "Heirloom art gallery"]
+      "features": [
+        "Hunting woods & vineyard",
+        "Heated conservatory garden",
+        "Heirloom art gallery"
+      ]
     },
     "prop_central_plaza": {
       "title": "First Central Commerce Tower",
@@ -225,9 +278,18 @@
       "floor": "7-Story Steel Frame",
       "orientation": "Panoramic",
       "unitType": "Landmark CBD",
-      "tags": ["City Landmark", "Steam Elevator", "High Yield", "Anchor Tenants"],
+      "tags": [
+        "City Landmark",
+        "Steam Elevator",
+        "High Yield",
+        "Anchor Tenants"
+      ],
       "description": "Seven-story landmark steel-and-stone commercial tower housing major banks and merchant firms.",
-      "features": ["Steam-driven elevator system", "Penthouse panoramic suite", "Multinational merchant tenants"]
+      "features": [
+        "Steam-driven elevator system",
+        "Penthouse panoramic suite",
+        "Multinational merchant tenants"
+      ]
     }
   }
 }

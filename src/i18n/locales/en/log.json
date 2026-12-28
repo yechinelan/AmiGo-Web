@@ -648,9 +648,25 @@
       "title": "Guardianship Trust",
       "desc": "{{guardian}} holds half the estate ({{held}} {{symbol}}) in trust until adulthood."
     },
+    "guardianshipStartWithProperties": {
+      "title": "Guardianship Trust",
+      "desc": "{{guardian}} holds half the estate ({{held}} {{symbol}}) and {{count}} inherited properties in trust until adulthood."
+    },
     "guardianshipReturned": {
       "title": "Trust Estate Returned",
       "desc": "Came of age! {{guardian}} returned {{held}} {{symbol}} held in trust."
+    },
+    "guardianshipReturnedWithProperties": {
+      "title": "Trust Estate & Properties Returned",
+      "desc": "Came of age! {{guardian}} returned {{held}} {{symbol}} and transferred {{count}} inherited properties."
+    },
+    "guardianshipPropertiesReturned": {
+      "title": "Inherited Properties Returned",
+      "desc": "Came of age! {{guardian}} transferred {{count}} inherited properties into your name."
+    },
+    "guardianshipGuardianDeceasedProperties": {
+      "title": "Inherited Properties Transferred",
+      "desc": "Guardian {{guardian}} passed away; {{count}} inherited properties transferred directly into your name."
     },
     "guardianshipEnded": {
       "title": "Guardian Support Ended",
@@ -795,6 +811,82 @@
     "horseStudSold": {
       "title": "Stud Fee Earned: {{name}}",
       "desc": "Sold one breeding service for stallion \"{{name}}\", earning {{fee}}."
+    },
+    "coachmanEmancipated": {
+      "title": "Coachman {{name}} Emancipated",
+      "desc": "Slavery was abolished by the Aminoac Soviet Republic; the enslaved coachman was freed without compensation."
+    },
+    "troopMutiny": {
+      "title": "Private Troop Mutiny",
+      "desc": "Unable to pay wages, {{count}} private soldiers mutinied, looting {{loot}} {{symbol}} (-3 Rep)."
+    },
+    "retainerSlavesEscaped": {
+      "title": "{{count}} Slave(s) Escaped",
+      "desc": "{{count}} domestic or estate slave(s) fled the household."
+    },
+    "slaveRevolt": {
+      "title": "Slave Unrest & Looting",
+      "desc": "During turmoil, enslaved workers looted {{amount}} {{symbol}} and caused minor injuries."
+    },
+    "guardHushPaid": {
+      "title": "Sworn Guard Rumor Silenced",
+      "desc": "Paid {{amount}} {{symbol}} to silence Russian gendarmerie inquiries about secret sworn guards."
+    },
+    "guardExposed": {
+      "title": "Secret Sworn Guards Exposed",
+      "desc": "Unable to bribe investigators, word of secret sworn guards spread (-5 Rep)."
+    },
+    "annualTaxBill": {
+      "title": "{{year}} Annual Tax Bill",
+      "desc": "Assessed {{due}} {{symbol}}; paid {{paid}} {{symbol}}; arrears {{arrears}} {{symbol}}."
+    },
+    "taxArrearsPaid": {
+      "title": "Tax Arrears Paid",
+      "desc": "Paid {{paid}} toward tax arrears; remaining balance {{remaining}}."
+    },
+    "guardFoiledCoup": {
+      "title": "Sworn Guard Foiled Coup",
+      "desc": "A loyal sworn guard stepped in and quelled an ambitious heir coup."
+    },
+    "guardSavedPlayer": {
+      "title": "Sworn Guard Shielded Master",
+      "desc": "A loyal sworn guard sacrificed themselves to shield you from severe injury and arrest."
+    },
+    "debtEnslaved": {
+      "title": "Enslaved for Debt",
+      "desc": "After 12 months of insolvency, bank loans and tax arrears were converted into debt bondage (redemption price {{price}} {{symbol}})."
+    },
+    "estateSettled": {
+      "title": "Estate Stamp Duty & Split",
+      "desc": "Paid {{duty}} {{symbol}} in estate stamp duty and distributed {{split}} {{symbol}} to non-heir adult children."
+    },
+    "domesticSlaveBought": {
+      "title": "Purchased Domestic Slave",
+      "desc": "Purchased 1 domestic slave for {{price}} (Reputation {{rep}})."
+    },
+    "estateSlaveBought": {
+      "title": "Purchased Estate Slave",
+      "desc": "Purchased 1 ranch/estate slave for {{price}} (Reputation {{rep}})."
+    },
+    "privateTroopRecruited": {
+      "title": "Recruited Private Soldier",
+      "desc": "Recruited and equipped 1 private soldier for {{price}}."
+    },
+    "swornGuardRecruited": {
+      "title": "Recruited Sworn Guard",
+      "desc": "Secretly recruited 1 sworn death-guard for {{price}} (Reputation {{rep}})."
+    },
+    "slaveRedeemed": {
+      "title": "Redeemed Freedom",
+      "desc": "Paid {{amount}} in full redemption and became a free commoner."
+    },
+    "slaveEscapedSuccess": {
+      "title": "Escaped Bondage",
+      "desc": "Escaped bondage into freedom, carrying a {{years}}-year fugitive criminal record."
+    },
+    "slaveEscapedFail": {
+      "title": "Escape Attempt Failed",
+      "desc": "Caught fleeing and whipped (-{{loss}} health); kept under strict lockdown for 6 months."
     }
   }
 }

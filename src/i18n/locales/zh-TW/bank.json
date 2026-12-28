@@ -9,6 +9,9 @@
     "depositShort": "該銀行帳戶儲蓄餘額不足！",
     "withdrawn": "成功提領 {{amount}} {{symbol}} 現金！",
     "overLimit": "超出本行最高信貸額度 ({{limit}} {{symbol}})！",
+    "loanInvalid": "請輸入有效的貸款金額",
+    "noIncomeForLoan": "目前無穩定在職薪資或租金收入，暫無法申請銀行信貸！",
+    "overIncomeLimit": "全行累計貸款不得超過年收入的 {{multiple}} 倍（總額度 {{cap}} {{symbol}}，目前剩餘 {{remaining}} {{symbol}}）！",
     "loaned": "成功貸款 {{amount}} {{symbol}}，資金已入帳！",
     "repayInvalid": "請輸入有效的還款金額",
     "repayNoCash": "現金不足，無法還款！",
@@ -57,9 +60,14 @@
   "borrowed": "本行已借貸款：",
   "currentRate": "目前貸款年利率：",
   "interestRule": "利息每月結算：現金不足先扣本行存款，再不足計入本金",
-  "remainingLimit": "本行剩餘可用額度：",
+  "remainingLimit": "目前可借額度：",
+  "incomeCapLabel": "總信貸上限（年收入 {{income}} {{symbol}} × {{multiple}}）：",
   "quickLoan": "快捷申請信貸：",
   "loanAmount": "貸款 {{n}}萬 {{symbol}}",
+  "customLoanLabel": "自訂借款金額：",
+  "customLoanPlaceholder": "輸入借款金額",
+  "maxLoanBtn": "可借滿額",
+  "applyLoan": "申請貸款",
   "repayLabel": "歸還本行貸款：",
   "repayPlaceholder": "輸入還款金額",
   "repay": "歸還欠款",
@@ -70,7 +78,7 @@
       "name": "Bank Of Aminoac（阿米諾斯銀行）",
       "shortName": "Bank Of Aminoac",
       "type": "商業巨頭",
-      "rate": "4.8% 活期年化",
+      "rate": "3.2% 活期年化",
       "badge": "免開戶費",
       "desc": "阿米諾斯帝國商業與民用核心銀行，資金結算迅捷，提供靈活資金週轉。"
     },
@@ -78,7 +86,7 @@
       "name": "阿米諾斯儲蓄銀行",
       "shortName": "阿米諾斯儲蓄銀行",
       "type": "官方儲蓄",
-      "rate": "5.8% 定期年化",
+      "rate": "4.0% 定期年化",
       "badge": "保本保息",
       "desc": "由阿米諾斯皇家財政部直轄擔保，專精定期沉澱儲蓄與穩健長效回報。"
     },
@@ -86,7 +94,7 @@
       "name": "俄羅斯投資銀行",
       "shortName": "俄羅斯投資銀行",
       "type": "資本投資",
-      "rate": "8.5%~16% 浮動",
+      "rate": "4.0%~6.0% 浮動",
       "badge": "高額信貸",
       "desc": "跨國重工業與能源風險投資銀團，提供高額信用借貸。"
     },
@@ -94,9 +102,9 @@
       "name": "Совместный банк России и Аминоас諾匯銀行",
       "shortName": "俄羅斯與阿米諾斯聯合銀行",
       "type": "跨國銀團",
-      "rate": "12.0% 尊享年化",
+      "rate": "6.0% 尊享年化",
       "badge": "VIP尊享",
-      "desc": "俄阿兩國超級財團聯合創立，VIP黑卡通道，享有極高利息與千萬信貸。"
+      "desc": "俄阿兩國超級財團聯合創立，VIP黑卡通道，享有高額穩健利息與千萬信貸。"
     }
   },
   "rateEvents": {

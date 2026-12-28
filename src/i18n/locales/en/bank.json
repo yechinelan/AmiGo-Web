@@ -9,6 +9,9 @@
     "depositShort": "Insufficient savings balance at this bank!",
     "withdrawn": "Withdrew {{amount}} {{symbol}} in cash!",
     "overLimit": "Exceeds this bank's maximum credit limit ({{limit}} {{symbol}})!",
+    "loanInvalid": "Please enter a valid loan amount",
+    "noIncomeForLoan": "No verifiable salary or rental income on record; unable to borrow right now!",
+    "overIncomeLimit": "Total debt across all banks cannot exceed {{multiple}}x annual income (cap {{cap}} {{symbol}}, remaining {{remaining}} {{symbol}})!",
     "loaned": "Borrowed {{amount}} {{symbol}}; funds credited!",
     "repayInvalid": "Please enter a valid repayment amount",
     "repayNoCash": "Insufficient cash to repay!",
@@ -57,9 +60,14 @@
   "borrowed": "Current Loan Balance:",
   "currentRate": "Current Annual Loan Rate:",
   "interestRule": "Interest settles monthly: deducted from cash first, then bank deposits, then added to principal",
-  "remainingLimit": "Remaining Credit Limit:",
+  "remainingLimit": "Available Credit:",
+  "incomeCapLabel": "Total Credit Cap ({{income}} {{symbol}}/yr × {{multiple}}):",
   "quickLoan": "Quick Loan:",
   "loanAmount": "Borrow {{n}}0k {{symbol}}",
+  "customLoanLabel": "Custom Loan Amount:",
+  "customLoanPlaceholder": "Enter loan amount",
+  "maxLoanBtn": "Max",
+  "applyLoan": "Borrow",
   "repayLabel": "Repay Loan:",
   "repayPlaceholder": "Enter repayment amount",
   "repay": "Repay",
@@ -70,7 +78,7 @@
       "name": "Bank Of Aminoac",
       "shortName": "Bank Of Aminoac",
       "type": "Commercial Giant",
-      "rate": "4.8% APR Demand",
+      "rate": "3.2% APR Demand",
       "badge": "No Open Fee",
       "desc": "Core commercial and retail bank of the Aminoac Empire, offering fast settlement and flexible liquidity."
     },
@@ -78,7 +86,7 @@
       "name": "Aminoac Savings Bank",
       "shortName": "Aminoac Savings Bank",
       "type": "Official Savings",
-      "rate": "5.8% APR Term",
+      "rate": "4.0% APR Term",
       "badge": "Guaranteed",
       "desc": "Backed directly by the Royal Treasury of Aminoac, specializing in steady term deposits and long-term yield."
     },
@@ -86,7 +94,7 @@
       "name": "Russian Investment Bank",
       "shortName": "Russian Investment Bank",
       "type": "Capital Investment",
-      "rate": "8.5%–16% Floating",
+      "rate": "4.0%–6.0% Floating",
       "badge": "High Credit",
       "desc": "Multinational heavy-industry and energy venture syndicate offering high credit limits."
     },
@@ -94,9 +102,9 @@
       "name": "Joint Russo-Aminoac Bank (Nohui)",
       "shortName": "Russo-Aminoac Joint Bank",
       "type": "Multinational Syndicate",
-      "rate": "12.0% APR Premier",
+      "rate": "6.0% APR Premier",
       "badge": "VIP Exclusive",
-      "desc": "Founded by top Russian and Aminoac syndicates; VIP black-card access with ultra-high interest and 10M credit."
+      "desc": "Founded by top Russian and Aminoac syndicates; VIP black-card access with competitive interest and 10M credit."
     }
   },
   "rateEvents": {

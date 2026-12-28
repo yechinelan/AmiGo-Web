@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { CURRENCY } from '../data/seasons';
 import { addLifeLog } from '../lib/lifeLog';
 import { isInPrison, prisonBlockText } from '../lib/prison';
+import type { MonthAdvanceOutcome } from '../hooks/useMonthAdvance';
 import {
   CountryVisaGroup,
   HISTORICAL_VISAS,
@@ -28,14 +29,17 @@ import {
   VISA_KEYS,
   VisaItem,
   VisaSortOption,
+  canRecoverTravelHealth,
   checkVisaApplication,
   consumeVisaEntry,
   createIssuedVisa,
   filterAndSortCountryVisas,
   filterCountryVisaGroups,
   groupVisasByCountry,
+  isVisaExpired,
   migrateTravelLogs,
   resolveTravelOutcome,
+  syncExpiredVisas,
   visaText,
 } from '../lib/visa';
 import { CurrencyIcon } from './CurrencyIcon';
@@ -61,10 +65,13 @@ export interface VisaModalProps {
   gameYear: number;
   gameMonth: number;
   isRegistered: boolean;
+  classId?: string;
   playerName: string;
   health: number;
   setHealth: React.Dispatch<React.SetStateAction<number>>;
   onOpenBirth?: () => void;
+  /** 每次出境游历推进 1 个月游戏时间，返回推进后的年月与角色是否辞世 */
+  onAdvanceMonth?: () => MonthAdvanceOutcome;
 }
 
 /** 护照、签证申办、出境游历与海关记录主弹窗 */
@@ -75,8 +82,11 @@ export const VisaModal: React.FC<VisaModalProps> = ({
   gameYear,
   gameMonth,
   isRegistered,
+  classId = '',
   playerName,
+  health,
   setHealth,
+  onAdvanceMonth,
 }) => {
   const { t, i18n } = useTranslation('visa');
   const [activeTab, setActiveTab] = useState<'hall' | 'my_visas' | 'passport' | 'travel' | 'customs'>('hall');
@@ -150,6 +160,21 @@ export const VisaModal: React.FC<VisaModalProps> = ({
     return [];
   });
 
+  const [lastTravelHealthYear, setLastTravelHealthYear] = useState<number | null>(() => {
+    try {
+      const saved = localStorage.getItem(VISA_KEYS.lastHealthYear);
+      if (saved) {
+        const parsed = parseInt(saved, 10);
+        if (Number.isFinite(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (err) {
+      console.warn('[签证] 读取年度游历回血记录失败', err);
+    }
+    return null;
+  });
+
   const [isApplying, setIsApplying] = useState(false);
   const [applyingStep, setApplyingStep] = useState<number>(0);
   const [applyingVisaInfo, setApplyingVisaInfo] = useState<{ visa: VisaItem; isExpedited: boolean } | null>(null);
@@ -190,10 +215,33 @@ export const VisaModal: React.FC<VisaModalProps> = ({
   }, [travelLogs]);
 
   useEffect(() => {
+    try {
+      if (lastTravelHealthYear !== null) {
+        localStorage.setItem(VISA_KEYS.lastHealthYear, String(lastTravelHealthYear));
+      } else {
+        localStorage.removeItem(VISA_KEYS.lastHealthYear);
+      }
+    } catch (err) {
+      console.warn('[签证] 保存年度游历回血记录失败', err);
+    }
+  }, [lastTravelHealthYear]);
+
+  useEffect(() => {
     if (playerName && passport.holderName !== playerName) {
       setPassport((prev) => ({ ...prev, holderName: playerName }));
     }
   }, [playerName, passport.holderName]);
+
+  const normalizedVisas = useMemo(
+    () => syncExpiredVisas(issuedVisas, gameYear, gameMonth),
+    [issuedVisas, gameYear, gameMonth],
+  );
+
+  useEffect(() => {
+    if (normalizedVisas !== issuedVisas) {
+      setIssuedVisas(normalizedVisas);
+    }
+  }, [normalizedVisas, issuedVisas]);
 
   const countryVisaGroups = useMemo(() => groupVisasByCountry(HISTORICAL_VISAS), []);
   const currentLang = i18n.language;
@@ -212,6 +260,10 @@ export const VisaModal: React.FC<VisaModalProps> = ({
     }
     if (!isRegistered) {
       showToast(t('toast.notRegistered'), 'error');
+      return;
+    }
+    if (classId === 'slave') {
+      showToast(t('toast.enslaved'), 'error');
       return;
     }
     if (coins < PASSPORT_FEE) {
@@ -241,12 +293,18 @@ export const VisaModal: React.FC<VisaModalProps> = ({
     if (isApplying) {
       return;
     }
+    if (classId === 'slave') {
+      showToast(t('toast.enslaved'), 'error');
+      return;
+    }
     const vt = visaText(visa);
     const check = checkVisaApplication(visa, {
       passportIssued: passport.issued,
-      issuedVisas,
+      issuedVisas: normalizedVisas,
       coins,
       isExpedited,
+      gameYear,
+      gameMonth,
     });
     if (!check.ok) {
       if (check.reason === 'no_passport') {
@@ -308,11 +366,20 @@ export const VisaModal: React.FC<VisaModalProps> = ({
     if (isTravelling) {
       return;
     }
+    if (!isRegistered) {
+      showToast(t('toast.notRegistered'), 'error');
+      return;
+    }
+    if (health <= 0) {
+      showToast(t('toast.deceasedCannotTravel'), 'error');
+      return;
+    }
     if (isInPrison()) {
       showToast(`⛓️ ${prisonBlockText()}`, 'error');
       return;
     }
-    if (issued.status !== 'valid' || issued.entriesRemaining <= 0) {
+    if (isVisaExpired(issued, gameYear, gameMonth)) {
+      setIssuedVisas((prev) => prev.map((v) => (v.id === issued.id ? { ...v, status: 'expired' } : v)));
       showToast(t('toast.invalid'), 'error');
       return;
     }
@@ -323,19 +390,30 @@ export const VisaModal: React.FC<VisaModalProps> = ({
 
     setIsTravelling(true);
     schedule(() => {
-      setCoins((prev) => prev - TRAVEL_EXPENSE);
-      setIssuedVisas((prev) => consumeVisaEntry(prev, issued.id));
-
-      const outcome = resolveTravelOutcome(issued, gameYear, gameMonth, `log_${Date.now()}`);
-      if (outcome.gainCoins > 0) {
-        setCoins((prev) => prev + outcome.gainCoins);
+      const step: MonthAdvanceOutcome = onAdvanceMonth
+        ? onAdvanceMonth()
+        : { advanced: true, nextYear: gameYear, nextMonth: gameMonth, died: false };
+      if (!step.advanced || step.died) {
+        setIsTravelling(false);
+        return;
       }
+
+      const arrivedYear = step.nextYear ?? gameYear;
+      const arrivedMonth = step.nextMonth ?? gameMonth;
+      const canRecover = canRecoverTravelHealth(lastTravelHealthYear, arrivedYear);
+      setIssuedVisas((prev) => syncExpiredVisas(consumeVisaEntry(prev, issued.id), arrivedYear, arrivedMonth));
+
+      const outcome = resolveTravelOutcome(issued, arrivedYear, arrivedMonth, `log_${Date.now()}`, Math.random, {
+        canRecoverHealth: canRecover,
+      });
+      setCoins((prev) => Math.max(0, prev - TRAVEL_EXPENSE + outcome.gainCoins));
       if (outcome.gainHealth > 0) {
-        setHealth((prev) => Math.min(100, prev + outcome.gainHealth));
+        setHealth((prev) => (prev <= 0 ? 0 : Math.min(100, prev + outcome.gainHealth)));
+        setLastTravelHealthYear(arrivedYear);
       }
 
       setTravelLogs((prev) => [outcome.log, ...prev]);
-      addLifeLog('出行', `出访${issued.country}`, outcome.log.story, undefined, {
+      addLifeLog('出行', `出访${issued.country}`, outcome.log.story, { year: arrivedYear, month: arrivedMonth }, {
         key: 'travelAbroad',
         params: {
           visaCountryCode: issued.countryCode,
@@ -378,7 +456,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
       <div className="bg-[#181a24] border-b-2 border-black px-2 py-2 flex items-center justify-between gap-1.5 flex-shrink-0 overflow-x-auto no-scrollbar">
         {[
           { id: 'hall' as const, label: t('tabs.hall'), icon: Globe },
-          { id: 'my_visas' as const, label: t('tabs.myVisas', { count: issuedVisas.filter((v) => v.status === 'valid').length }), icon: Stamp },
+          { id: 'my_visas' as const, label: t('tabs.myVisas', { count: normalizedVisas.filter((v) => v.status === 'valid').length }), icon: Stamp },
           { id: 'travel' as const, label: t('tabs.travel'), icon: Compass },
           { id: 'passport' as const, label: t('tabs.passport'), icon: BookOpen },
           { id: 'customs' as const, label: t('tabs.customs'), icon: Award },
@@ -441,7 +519,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
             onSortByChange={setSortBy}
             viewMode={viewMode}
             onViewModeChange={setViewMode}
-            issuedVisas={issuedVisas}
+            issuedVisas={normalizedVisas}
             isApplying={isApplying}
             onSelectVisaDetail={setSelectedVisaDetail}
             onApplyVisa={handleApplyVisa}
@@ -449,13 +527,17 @@ export const VisaModal: React.FC<VisaModalProps> = ({
         )}
 
         {activeTab === 'my_visas' && (
-          <MyVisasTab issuedVisas={issuedVisas} onGoHall={() => setActiveTab('hall')} onGoTravel={() => setActiveTab('travel')} />
+          <MyVisasTab issuedVisas={normalizedVisas} onGoHall={() => setActiveTab('hall')} onGoTravel={() => setActiveTab('travel')} />
         )}
 
         {activeTab === 'travel' && (
           <VisaTravelTab
-            issuedVisas={issuedVisas}
+            issuedVisas={normalizedVisas}
             isTravelling={isTravelling}
+            healthRecoverableThisYear={canRecoverTravelHealth(
+              lastTravelHealthYear,
+              onAdvanceMonth ? (gameMonth === 12 ? gameYear + 1 : gameYear) : gameYear,
+            )}
             onGoHall={() => setActiveTab('hall')}
             onDepart={handleDepartTravel}
           />
@@ -471,7 +553,7 @@ export const VisaModal: React.FC<VisaModalProps> = ({
       {selectedVisaDetail && (
         <VisaDetailPopup
           visa={selectedVisaDetail}
-          isHeld={issuedVisas.some((v) => v.visaId === selectedVisaDetail.id && v.status === 'valid')}
+          isHeld={normalizedVisas.some((v) => v.visaId === selectedVisaDetail.id && v.status === 'valid')}
           isApplying={isApplying}
           onClose={() => setSelectedVisaDetail(null)}
           onApply={handleApplyVisa}

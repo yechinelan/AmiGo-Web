@@ -9,7 +9,8 @@
     "adoptNoMoney": "Insufficient cash! Adoption fee is {{fee}} {{symbol}}",
     "adopted": "🏠 Adopted {{name}} (Age {{age}})",
     "loverEnded": "Ended secret relationship with {{name}}",
-    "loverStarted": "🌹 Began a secret affair with {{name}}"
+    "loverStarted": "🌹 Began a secret affair with {{name}}",
+    "enslaved": "Cannot register marriage while enslaved; gain freedom first"
   },
   "notRegistered": "Complete Birth Registration before registering a marriage at the Civil Office.",
   "goRegister": "Go to Birth Registration",

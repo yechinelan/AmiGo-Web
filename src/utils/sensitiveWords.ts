@@ -4,6 +4,14 @@ import { SENSITIVE_WORDS_CONFIG, findSensitiveWord } from '../lib/sensitiveWordL
 
 export { SENSITIVE_WORDS_CONFIG };
 
+/** 改名次数、政治违规与冻结记录键名（账号级数据，重置人生保留并随云存档同步） */
+export const NAME_CHANGE_ACCOUNT_KEYS = {
+  timestamps: 'amigo_name_change_timestamps',
+  violationCount: 'amigo_political_violation_count',
+  freezeUntil: 'amigo_name_freeze_until',
+  violationLogs: 'amigo_political_violation_logs',
+} as const;
+
 const CATEGORY_KEY_MAP: Record<string, string> = {
   '官方与系统伪冒': 'official',
   '低俗/辱骂与不文明': 'abusive',

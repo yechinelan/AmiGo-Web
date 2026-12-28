@@ -19,18 +19,17 @@ import {
   getFormerSpouses,
   DIVORCE_FEE,
   MARRIAGE_MIN_AGE,
-  MARRIAGE_FEE,
   INTIMACY_MULTIPLIER,
   ADOPTION_FEE,
   ADOPTION_MARRIED_YEARS,
   adoptionBlocked,
   adoptChild,
   BIRTH_CHANCE,
-  BIRTH_MAX_AGE,
   MAX_CHILDREN,
   SPOUSE_CANDIDATE_COUNT,
 } from '../lib/family';
 import { CURRENCY } from '../data/seasons';
+import { marriageCostForClass } from '../lib/livingCost';
 import { isInPrison, prisonBlockText, candidateCount, hasActiveRecord } from '../lib/prison';
 import { useTranslation } from 'react-i18next';
 
@@ -106,19 +105,25 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2600);
   };
 
+  const marriageFee = marriageCostForClass(classId, gameYear, gameMonth);
+
   const handleMarry = (c: SpouseCandidate) => {
-    // 狱中不能结婚（第 67.7 题）
+    if (classId === 'slave') {
+      showToast(t('toast.enslaved'));
+      setConfirming(null);
+      return;
+    }
     if (isInPrison()) {
       showToast(`⛓️ ${prisonBlockText()}`);
       setConfirming(null);
       return;
     }
-    if (coins < MARRIAGE_FEE) {
-      showToast(t('toast.marryNoMoney', { fee: MARRIAGE_FEE.toLocaleString(), symbol: CURRENCY.symbol }));
+    if (coins < marriageFee) {
+      showToast(t('toast.marryNoMoney', { fee: marriageFee.toLocaleString(), symbol: CURRENCY.symbol }));
       setConfirming(null);
       return;
     }
-    setCoins((prev) => prev - MARRIAGE_FEE);
+    setCoins((prev) => prev - marriageFee);
     setFamily((prev) => marry(prev, c, gameYear, gameMonth));
     onReputationChange?.(REP.marriage);
     setConfirming(null);
@@ -326,7 +331,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
         <div className={`${card} flex items-center justify-between`}>
           <div>
             <div className="text-white font-black text-sm">{t('candidates')}</div>
-            <div className="text-gray-400 text-[11px] font-bold">{t('candidatesFee', { fee: MARRIAGE_FEE.toLocaleString(), coins: coins.toLocaleString(), symbol: CURRENCY.symbol })}</div>
+            <div className="text-gray-400 text-[11px] font-bold">{t('candidatesFee', { fee: marriageFee.toLocaleString(), coins: coins.toLocaleString(), symbol: CURRENCY.symbol })}</div>
           </div>
           <button
             onClick={() => setCandidates(generateSpouseCandidates(age, Math.random, spouseCount, opposite))}
@@ -420,7 +425,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
             <p className="text-white font-black text-sm text-center">
               {t('confirmMarry', { name: confirming.name })}
             </p>
-            <p className="text-gray-400 text-xs font-bold text-center">{t('confirmMarryFee', { fee: MARRIAGE_FEE.toLocaleString(), symbol: CURRENCY.symbol })}</p>
+            <p className="text-gray-400 text-xs font-bold text-center">{t('confirmMarryFee', { fee: marriageFee.toLocaleString(), symbol: CURRENCY.symbol })}</p>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => setConfirming(null)} className="bg-gray-600 hover:bg-gray-500 text-white text-xs font-black py-2 rounded-xl border-2 border-black cursor-pointer">
                 {t('cancel')}

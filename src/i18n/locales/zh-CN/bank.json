@@ -9,6 +9,9 @@
     "depositShort": "该银行账户储蓄余额不足！",
     "withdrawn": "成功支取 {{amount}} {{symbol}} 现金！",
     "overLimit": "超出本行最高信贷额度 ({{limit}} {{symbol}})！",
+    "loanInvalid": "请输入有效的贷款金额",
+    "noIncomeForLoan": "当前无稳定在职薪资或租金收入，暂无法申请银行信贷！",
+    "overIncomeLimit": "全行累计贷款不得超过年收入的 {{multiple}} 倍（总额度 {{cap}} {{symbol}}，当前剩余 {{remaining}} {{symbol}}）！",
     "loaned": "成功贷款 {{amount}} {{symbol}}，资金已入账！",
     "repayInvalid": "请输入有效的还款金额",
     "repayNoCash": "现金不足，无法还款！",
@@ -57,9 +60,14 @@
   "borrowed": "本行已借贷款：",
   "currentRate": "当前贷款年利率：",
   "interestRule": "利息每月结算：现金不足先扣本行存款，再不足计入本金",
-  "remainingLimit": "本行剩余可用额度：",
+  "remainingLimit": "当前可借额度：",
+  "incomeCapLabel": "总信贷上限（年收入 {{income}} {{symbol}} × {{multiple}}）：",
   "quickLoan": "快捷申请信贷：",
   "loanAmount": "贷款 {{n}}万 {{symbol}}",
+  "customLoanLabel": "自定义借款金额：",
+  "customLoanPlaceholder": "输入借款金额",
+  "maxLoanBtn": "可借满额",
+  "applyLoan": "申请贷款",
   "repayLabel": "归还本行贷款：",
   "repayPlaceholder": "输入还款金额",
   "repay": "归还欠款",
@@ -70,7 +78,7 @@
       "name": "Bank Of Aminoac（阿米诺斯银行）",
       "shortName": "Bank Of Aminoac",
       "type": "商业巨头",
-      "rate": "4.8% 活期年化",
+      "rate": "3.2% 活期年化",
       "badge": "免开户费",
       "desc": "阿米诺斯帝国商业与民用核心银行，资金结算迅捷，提供灵活资金周转。"
     },
@@ -78,7 +86,7 @@
       "name": "阿米诺斯储蓄银行",
       "shortName": "阿米诺斯储蓄银行",
       "type": "官方储蓄",
-      "rate": "5.8% 定期年化",
+      "rate": "4.0% 定期年化",
       "badge": "保本保息",
       "desc": "由阿米诺斯皇家财政部直辖担保，专精定期沉淀储蓄与稳健长效回报。"
     },
@@ -86,7 +94,7 @@
       "name": "俄罗斯投资银行",
       "shortName": "俄罗斯投资银行",
       "type": "资本投资",
-      "rate": "8.5%~16% 浮动",
+      "rate": "4.0%~6.0% 浮动",
       "badge": "高额信贷",
       "desc": "跨国重工业与能源风险投资银团，提供高额信用借贷。"
     },
@@ -94,9 +102,9 @@
       "name": "Совместный банк России и Аминоас诺汇银行",
       "shortName": "俄罗斯与阿米诺斯联合银行",
       "type": "跨国银团",
-      "rate": "12.0% 尊享年化",
+      "rate": "6.0% 尊享年化",
       "badge": "VIP尊享",
-      "desc": "俄阿两国超级财团联合创立，VIP黑卡通道，享有极高利息与千万信贷。"
+      "desc": "俄阿两国超级财团联合创立，VIP黑卡通道，享有高额稳健利息与千万信贷。"
     }
   },
   "rateEvents": {
