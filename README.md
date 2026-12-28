@@ -8,6 +8,7 @@
 
 - [ECONOMY_DESIGN.md](ECONOMY_DESIGN.md)：卡罗尼亚帝国经济体系、物价指数、税制、奴隶与私装系统设计文档。
 - [FARM_DESIGN.md](FARM_DESIGN.md)：农场经营扩展玩法设计预设（仅文档方案，尚未写入业务代码）。
+- [SOVIET_ECONOMY_DESIGN.md](SOVIET_ECONOMY_DESIGN.md)：第二赛季阿米诺斯苏维埃时期（1920.02–1991.05）经济与政治体制设计预设（仅文档方案）。
 - [bug.md](bug.md)：已知 Bug 与修复记录。
 - [undefined.md](undefined.md)：玩法与数值的待定问题及决定记录（文中「第 N 题」均指此文档）。
 - [worker/SAVE_DESIGN.md](worker/SAVE_DESIGN.md)：服务器存档数据分级、历史快照、多设备冲突与导出删除规范。
