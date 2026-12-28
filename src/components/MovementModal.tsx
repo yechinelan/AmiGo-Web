@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CURRENCY } from '../data/seasons';
+import type { RenouncedTitleRecord } from '../lib/family';
 import { classLabel } from '../lib/lineage';
 import type { SimEventInstance } from '../lib/simEvents';
 import {
@@ -22,6 +23,7 @@ import {
   HistoricalEventIcon,
   HistoricalEventRecord,
   MilitaryServiceState,
+  RENOUNCE_1920_MERIT_REP,
   WW1_SERVICE_HEALTH_LOSS,
   WW1_SERVICE_REWARD_COINS,
   WW1_SERVICE_REWARD_REP,
@@ -56,6 +58,7 @@ export interface MovementModalProps {
   pendingEvents: SimEventInstance[];
   militaryService: MilitaryServiceState | null;
   secretSocietyInvited: boolean;
+  renouncedTitle?: RenouncedTitleRecord;
   onGoToSim?: () => void;
 }
 
@@ -74,6 +77,7 @@ export const MovementModal: React.FC<MovementModalProps> = ({
   pendingEvents,
   militaryService,
   secretSocietyInvited,
+  renouncedTitle,
   onGoToSim,
 }) => {
   const { t } = useTranslation('movement');
@@ -108,6 +112,15 @@ export const MovementModal: React.FC<MovementModalProps> = ({
         parts.push(
           t('reform.demoted', {
             fromClass: classLabel(record.demotedFromClassId),
+          }),
+        );
+      } else if (record.renouncedFromClassId) {
+        parts.push(
+          t('reform.renouncedHonored', {
+            fromClass: classLabel(record.renouncedFromClassId),
+            year: String(record.renouncedYear ?? ''),
+            troops: String(record.renouncedTroops ?? 0),
+            rep: RENOUNCE_1920_MERIT_REP,
           }),
         );
       }
@@ -247,6 +260,24 @@ export const MovementModal: React.FC<MovementModalProps> = ({
                 <div className="space-y-0.5">
                   <div className="text-xs font-black text-purple-200">{t('secretSociety.title')}</div>
                   <p className="text-[11px] text-purple-100/80 leading-relaxed">{t('secretSociety.desc')}</p>
+                </div>
+              </div>
+            )}
+
+            {/* 昔日弃爵带兵投义记录 */}
+            {renouncedTitle && (
+              <div className="bg-[#331f22] border-2 border-rose-500/70 rounded-2xl p-3 shadow-[0_4px_0_#000] flex items-start gap-2.5">
+                <Flag size={16} className="text-rose-300 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="text-xs font-black text-rose-200">{t('renounced.title')}</div>
+                  <p className="text-[11px] text-rose-100/85 leading-relaxed">
+                    {t('renounced.desc', {
+                      year: renouncedTitle.year,
+                      month: padMonth(renouncedTitle.month),
+                      fromClass: classLabel(renouncedTitle.fromClassId),
+                      troops: renouncedTitle.troopsCommitted,
+                    })}
+                  </p>
                 </div>
               </div>
             )}

@@ -31,6 +31,7 @@
   "resultHeirloom": "传家宝：{{name}}",
   "resultMilitary": "应征服役 {{months}} 个月",
   "resultSecretSociety": "获秘密结社引荐资格",
+  "resultRenouncedTitle": "已弃爵转为平民（移交 {{troops}} 名私兵）",
   "resultCriminalRecord": "留下逃役前科（10 年）",
   "resultScore": "推演积分 +{{score}}",
   "tapToClose": "点击任意处关闭",

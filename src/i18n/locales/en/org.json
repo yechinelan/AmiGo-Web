@@ -24,7 +24,9 @@
     "legalSoviet": "Legalized in 1920.02",
     "invitedBadge": "Secret Society Invitation Held",
     "joinBtn": "Join",
-    "joinedBadge": "Member"
+    "joinedBadge": "Member",
+    "renounceJoinBtn": "Renounce Title & Join",
+    "renounceHint": "Become commoner & commit {{troops}} troops (+{{rep}} Rep)"
   },
   "reasons": {
     "unregistered": "Birth registration required",
@@ -41,6 +43,7 @@
   },
   "toast": {
     "joined": "Joined {{name}}",
+    "renouncedJoined": "Renounced title to commoner, committed {{troops}} troops, and joined {{name}} (+{{rep}} Rep)",
     "left": "Left {{name}}",
     "donatedRep": "Donated {{amount}} to {{name}} (+{{rep}} Rep)",
     "donatedPlain": "Donated {{amount}} to {{name}} (monthly Rep already claimed)",

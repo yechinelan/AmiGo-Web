@@ -37,9 +37,9 @@ import {
   settleMonthlyEducation,
   tuitionForSchool,
 } from './education';
-import { INITIAL_FAMILY_STATE, LEGACY_ORIGIN } from './family';
+import { INITIAL_FAMILY_STATE, LEGACY_ORIGIN, RENOUNCE_REP_NOBLE, RENOUNCE_REP_ROYAL, renounceRepReward, renounceTitleForRevolution } from './family';
 import { familyNetWorth } from './familyRank';
-import { historicalEventById, resolveHistoricalOption } from './historicalEvents';
+import { RENOUNCE_1920_MERIT_REP, historicalEventById, historicalOptionsFor, resolveHistoricalOption } from './historicalEvents';
 import { JOB_POSITIONS, checkJobApplication, jobMajorSalaryMultiplier } from './jobs';
 import { resolveLifeLogText } from './lifeLog';
 import { advanceMonth, type MonthInput } from './monthTick';
@@ -51,6 +51,7 @@ import {
   ORGS,
   SOCIETY_HIGHER_TUITION_DISCOUNT,
   canJoinOrg,
+  canRenounceToJoinBolshevik,
   chamberInsiderTip,
   donateToOrg,
   isSecretSocietyMember,
@@ -679,5 +680,127 @@ describe('第二阶段三语文案英文无中文泄漏', () => {
     expect(orgLog.desc).not.toMatch(cjk);
 
     expect(companyDefById('workshop')).toBeTruthy();
+  });
+});
+
+describe('贵族与皇族弃爵带兵投义分支', () => {
+  afterEach(async () => {
+    await changeLanguage(DEFAULT_LANGUAGE);
+    localStorage.clear();
+  });
+
+  it('在 1880/1905/1917 历史节点为贵族与皇族提供弃爵带兵投义选项，并按带兵人数加成声望与胜率', () => {
+    const ev1880 = historicalEventById('eagle_uprising_1880')!;
+    const ev1905 = historicalEventById('revolution_1905')!;
+    const ev1917 = historicalEventById('independence_1917')!;
+
+    const royalCtx = { age: 25, gender: '男', classId: 'royal', coins: 500_000, privateTroops: 15 };
+    const commonerCtx = { age: 25, gender: '男', classId: 'commoner', coins: 50_000, privateTroops: 0 };
+
+    expect(historicalOptionsFor(ev1880, royalCtx).some((o) => o.id === 'renounce_join')).toBe(true);
+    expect(historicalOptionsFor(ev1880, commonerCtx).some((o) => o.id === 'renounce_join')).toBe(false);
+    expect(historicalOptionsFor(ev1905, royalCtx).some((o) => o.id === 'renounce_revolt')).toBe(true);
+    expect(historicalOptionsFor(ev1917, royalCtx).some((o) => o.id === 'renounce_soviet')).toBe(true);
+
+    // 1880 皇族带 15 名私兵弃爵投义：胜率提升至 0.35 + 0.45 = 0.80，声望 = 25 + 9 = 34
+    const res1880 = resolveHistoricalOption(ev1880, 'renounce_join', royalCtx, () => 0.7);
+    expect(res1880?.succeeded).toBe(true);
+    expect(res1880?.reputation).toBe(renounceRepReward('royal', 15));
+    expect(res1880?.reputation).toBe(RENOUNCE_REP_ROYAL + 9);
+    expect(res1880?.grantSecretSociety).toBe(true);
+    expect(res1880?.renounceTitle).toEqual({ fromClassId: 'royal', troopsCommitted: 15 });
+
+    // 1905 失败仍记弃爵、给半数基础声望并保留入狱风险
+    const nobleCtx = { age: 28, gender: '男', classId: 'noble', coins: 100_000, privateTroops: 5 };
+    const res1905Fail = resolveHistoricalOption(ev1905, 'renounce_revolt', nobleCtx, () => 0.99);
+    expect(res1905Fail?.succeeded).toBe(false);
+    expect(res1905Fail?.jail?.months).toBe(6);
+    expect(res1905Fail?.reputation).toBe(Math.round(RENOUNCE_REP_NOBLE * 0.5));
+    expect(res1905Fail?.renounceTitle).toEqual({ fromClassId: 'noble', troopsCommitted: 5 });
+
+    // 1917 弃爵投奔苏维埃
+    const res1917 = resolveHistoricalOption(ev1917, 'renounce_soviet', royalCtx, QUIET);
+    expect(res1917?.reputation).toBe(renounceRepReward('royal', 15));
+    expect(res1917?.renounceTitle).toEqual({ fromClassId: 'royal', troopsCommitted: 15 });
+  });
+
+  it('社团页允许 1917 起贵族/皇族弃爵直入布尔什维克；1920.02 识别昔日弃爵档案免予旧贵族清算并予功勋声望', async () => {
+    expect(
+      canRenounceToJoinBolshevik(EMPTY_ORG_STATE, {
+        isRegistered: true,
+        age: 22,
+        classId: 'royal',
+        reputation: 60,
+        year: 1917,
+        month: 11,
+        inPrison: false,
+        secretSocietyInvited: false,
+        education: EMPTY_EDUCATION_STATE,
+      }),
+    ).toBe(true);
+    expect(
+      canRenounceToJoinBolshevik(EMPTY_ORG_STATE, {
+        isRegistered: true,
+        age: 22,
+        classId: 'commoner',
+        reputation: 60,
+        year: 1917,
+        month: 11,
+        inPrison: false,
+        secretSocietyInvited: false,
+        education: EMPTY_EDUCATION_STATE,
+      }),
+    ).toBe(false);
+
+    const royalFam = {
+      ...INITIAL_FAMILY_STATE,
+      origin: { ...LEGACY_ORIGIN, classId: 'royal', classLabel: '皇族', surname: '纳海' },
+    };
+    const renounced = renounceTitleForRevolution(royalFam, 1880, 4, 20, 'eagle_uprising_1880');
+    expect(renounced.changed).toBe(true);
+    expect(renounced.state.origin?.classId).toBe('commoner');
+    expect(renounced.state.renouncedTitle).toEqual({
+      fromClassId: 'royal',
+      year: 1880,
+      month: 4,
+      troopsCommitted: 20,
+      source: 'eagle_uprising_1880',
+    });
+
+    // 1920.02 推进：不再记为降级清算，而是记为昔日弃爵嘉奖并额外获声望
+    const r1920 = advanceMonth(
+      baseMonthInput({
+        year: 1920,
+        month: 1,
+        nextYear: 1920,
+        nextMonth: 2,
+        birthRegisteredYear: 1898,
+        family: renounced.state,
+      }),
+      QUIET,
+    );
+    expect(r1920.sovietReform?.demotedFromClassId).toBeNull();
+    expect(r1920.sovietReform?.renouncedHonored).toBe(true);
+    expect(r1920.repDelta).toBeGreaterThanOrEqual(RENOUNCE_1920_MERIT_REP);
+    expect(r1920.historicalRecord?.renouncedFromClassId).toBe('royal');
+    expect(r1920.historicalRecord?.renouncedTroops).toBe(20);
+
+    // 英文模式下 1920.02 弃爵嘉奖与弃爵日志均无中文残留
+    await changeLanguage('en');
+    const cjk = /[\u4e00-\u9fff]/;
+    const tLog = i18n.getFixedT('en', 'log');
+    const fallLogEntry = r1920.logs.find((l) => l[4]?.key === 'historicalEmpireFall');
+    expect(fallLogEntry).toBeTruthy();
+    const localizedFall = resolveLifeLogText({ title: fallLogEntry![1], desc: fallLogEntry![2], i18n: fallLogEntry![4] }, tLog);
+    expect(localizedFall.title).not.toMatch(cjk);
+    expect(localizedFall.desc).not.toMatch(cjk);
+    expect(localizedFall.desc).toContain('1880');
+
+    const renLog = resolveLifeLogText(
+      { title: 'fallback', desc: 'fallback', i18n: { key: 'titleRenounced', params: { fromClassId: 'royal', troops: 20, rep: 37 } } },
+      tLog,
+    );
+    expect(renLog.title).not.toMatch(cjk);
+    expect(renLog.desc).not.toMatch(cjk);
   });
 });

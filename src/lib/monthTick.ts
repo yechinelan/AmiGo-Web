@@ -51,6 +51,7 @@ import { SimEventInstance, rollMonthlyEvent } from './simEvents';
 import {
   HistoricalEventRecord,
   MilitaryServiceState,
+  RENOUNCE_1920_MERIT_REP,
   WW1_MEDAL_HEIRLOOM_ID,
   WW1_SERVICE_HEALTH_LOSS,
   evaluateHistoricalTrigger,
@@ -217,6 +218,8 @@ export interface MonthResult {
     selfEmancipated: boolean;
     nationalizedCompanies: number;
     nationalizationCompensation: number;
+    /** 昔日弃爵投义家族在 1920.02 获新政权认可并免予旧贵族清算 */
+    renouncedHonored?: boolean;
   } | null;
   /** open：开办拍卖会（传家宝不足时由普通古玩补足）；close：上个月的拍卖会结束；none：不变 */
   auction: { action: 'open'; next: Auction; invited: boolean } | { action: 'close' } | { action: 'none' };
@@ -1102,6 +1105,10 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     }
     const liquidatedDeposit = bankLiquidation?.depositCleared ?? 0;
     const liquidatedLoan = bankLiquidation?.loanCleared ?? 0;
+    const renouncedPrior = !abolition.changed ? fam.renouncedTitle : undefined;
+    if (renouncedPrior) {
+      repDelta += RENOUNCE_1920_MERIT_REP;
+    }
     sovietReform = {
       demotedFromClassId: abolition.changed ? abolition.previousClassId : null,
       liquidatedDeposit,
@@ -1112,11 +1119,16 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       selfEmancipated,
       nationalizedCompanies: sovietCompanies.nationalizedCount,
       nationalizationCompensation: sovietCompanies.compensation,
+      ...(renouncedPrior ? { renouncedHonored: true } : {}),
     };
     achievements.push('witness');
     const summaryParts: string[] = [scheduledHistorical.summary];
     if (abolition.changed) {
       summaryParts.push(`原${abolition.previousClassLabel}特权被废除，家族降为平民。`);
+    } else if (renouncedPrior) {
+      summaryParts.push(
+        `家族曾于 ${renouncedPrior.year} 年主动弃${classLabel(renouncedPrior.fromClassId)}爵位并携 ${renouncedPrior.troopsCommitted} 名私兵投义，获新政权嘉奖免予旧皇族贵族清算（声望 +${RENOUNCE_1920_MERIT_REP}）。`,
+      );
     }
     if (selfEmancipated) {
       summaryParts.push('奴隶制废除，你无偿脱离奴籍成为自由平民。');
@@ -1140,6 +1152,13 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       mode: 'regime_change',
       outcomeVariant: 'regime_change',
       ...(abolition.changed ? { demotedFromClassId: abolition.previousClassId } : {}),
+      ...(renouncedPrior
+        ? {
+            renouncedFromClassId: renouncedPrior.fromClassId,
+            renouncedYear: renouncedPrior.year,
+            renouncedTroops: renouncedPrior.troopsCommitted,
+          }
+        : {}),
       liquidatedDeposit,
       liquidatedLoan,
       summary: summaryParts.join(''),
@@ -1156,6 +1175,13 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
         key: 'historicalEmpireFall',
         params: {
           demotedFromClassId: abolition.changed ? abolition.previousClassId : '',
+          ...(renouncedPrior
+            ? {
+                renouncedFromClassId: renouncedPrior.fromClassId,
+                renouncedYear: renouncedPrior.year,
+                renouncedTroops: renouncedPrior.troopsCommitted,
+              }
+            : {}),
           liquidatedDeposit: liquidatedDeposit.toLocaleString(),
           liquidatedLoan: liquidatedLoan.toLocaleString(),
           hasDepositLoss: liquidatedDeposit > 0 ? 1 : 0,

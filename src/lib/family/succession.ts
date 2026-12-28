@@ -271,6 +271,7 @@ export const succeed = (
       heirlooms: getHeirlooms(state),
       curios: getCurios(state),
       consignedHeirloomIds: getConsignedHeirloomIds(state),
+      ...(state.renouncedTitle ? { renouncedTitle: state.renouncedTitle } : {}),
       jobs: Object.fromEntries(Object.entries(state.jobs ?? {}).filter(([id]) => id !== heir.id)),
       origin: { ...origin, members: kept },
       events: [

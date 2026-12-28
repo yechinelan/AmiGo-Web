@@ -24,7 +24,9 @@
     "legalSoviet": "1920.02 后合法免捕",
     "invitedBadge": "已获秘密结社引荐资格",
     "joinBtn": "申请加入",
-    "joinedBadge": "当前成员"
+    "joinedBadge": "当前成员",
+    "renounceJoinBtn": "弃爵带兵投义加入",
+    "renounceHint": "弃爵降为平民并编入 {{troops}} 名私兵（声望 +{{rep}}）"
   },
   "reasons": {
     "unregistered": "尚未完成出生登记",
@@ -41,6 +43,7 @@
   },
   "toast": {
     "joined": "已正式加入「{{name}}」",
+    "renouncedJoined": "已弃爵转为平民并编入 {{troops}} 名私兵，加入「{{name}}」（声望 +{{rep}}）",
     "left": "已退出「{{name}}」",
     "donatedRep": "向「{{name}}」捐助 {{amount}}，声望 +{{rep}}",
     "donatedPlain": "向「{{name}}」捐助 {{amount}}（本月已获捐助声望）",

@@ -955,6 +955,10 @@
     "orgArrested": {
       "title": "Arrested for Secret Society Activity",
       "desc": "Apprehended by gendarmes for underground activity with {{name}} and jailed for {{months}} months."
+    },
+    "titleRenounced": {
+      "title": "Renounced Title for Revolution",
+      "desc": "Voluntarily renounced {{fromClass}} status to become a commoner and committed {{troops}} private troops (+{{rep}} Reputation)."
     }
   }
 }

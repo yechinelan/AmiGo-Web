@@ -49,6 +49,7 @@ export const SystemOverlay: React.FC<{ id: SystemOverlayId }> = ({ id }) => {
     historicalRecords,
     militaryService,
     secretSocietyInvited,
+    family,
     appearance,
   } = game.state;
   const {
@@ -98,6 +99,7 @@ export const SystemOverlay: React.FC<{ id: SystemOverlayId }> = ({ id }) => {
           pendingEvents={simEvents}
           militaryService={militaryService}
           secretSocietyInvited={secretSocietyInvited}
+          renouncedTitle={family.renouncedTitle}
           onGoToSim={() => {
             close('movement');
             setActiveTab('combat');

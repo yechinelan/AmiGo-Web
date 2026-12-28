@@ -216,6 +216,30 @@ export interface KinJob {
   income: number;
 }
 
+/** 贵族或皇族主动弃爵带兵投义的家族历史档案（跨代保留，用于 1920.02 政权更迭与后续赛季识别） */
+export type RenounceSource = 'eagle_uprising_1880' | 'revolution_1905' | 'independence_1917' | 'bolshevik';
+
+export interface RenouncedTitleRecord {
+  fromClassId: 'noble' | 'royal';
+  year: number;
+  month: number;
+  troopsCommitted: number;
+  source: RenounceSource;
+}
+
+/** 弃爵投义基础声望与每编入 5 名私兵的追加声望奖励 */
+export const RENOUNCE_REP_NOBLE = 15;
+export const RENOUNCE_REP_ROYAL = 25;
+export const RENOUNCE_TROOP_REP_PER_FIVE = 3;
+export const RENOUNCE_TROOP_REP_CAP = 15;
+
+/** 计算贵族或皇族弃爵并率领私兵投义时获得的声望总奖励 */
+export const renounceRepReward = (fromClassId: 'noble' | 'royal', troopsCommitted: number): number => {
+  const base = fromClassId === 'royal' ? RENOUNCE_REP_ROYAL : RENOUNCE_REP_NOBLE;
+  const troopBonus = Math.min(RENOUNCE_TROOP_REP_CAP, Math.floor(Math.max(0, troopsCommitted) / 5) * RENOUNCE_TROOP_REP_PER_FIVE);
+  return base + troopBonus;
+};
+
 /** 持久化的家族状态快照 */
 export interface FamilyState {
   affinity: Record<string, number>;
@@ -241,6 +265,8 @@ export interface FamilyState {
   consignedHeirloomIds?: string[];
   jobs?: Record<string, KinJob>;
   startHealth?: number;
+  /** 昔日主动弃爵带兵投义的历史记录 */
+  renouncedTitle?: RenouncedTitleRecord;
 }
 
 /** 面向族谱渲染与规则判定的成员视图 */
@@ -675,6 +701,53 @@ export const enslaveFamily = (
       ...state.events,
       { year, month, title: '沦为债奴', desc: `${origin.surname}家族由${origin.classLabel}沦为奴籍。${reason}` },
     ],
+  };
+};
+
+/** 贵族或皇族主动弃爵带兵投义：提前降为平民、卸下旧贵族特权与状态，并持久化「昔日弃爵投义」家族档案 */
+export const renounceTitleForRevolution = (
+  state: FamilyState,
+  year: number,
+  month: number,
+  troopsCommitted: number,
+  source: RenounceSource,
+): { state: FamilyState; changed: boolean; previousClassId: string } => {
+  const origin = getOrigin(state);
+  if (origin.classId !== 'noble' && origin.classId !== 'royal') {
+    return { state, changed: false, previousClassId: origin.classId };
+  }
+  const fromClassId: 'noble' | 'royal' = origin.classId;
+  const troops = Math.max(0, Math.floor(troopsCommitted));
+  return {
+    changed: true,
+    previousClassId: fromClassId,
+    state: {
+      ...state,
+      baseClassId: 'commoner',
+      demotionStreak: 0,
+      lover: null,
+      coupStreak: {},
+      renouncedTitle: {
+        fromClassId,
+        year,
+        month,
+        troopsCommitted: troops,
+        source,
+      },
+      origin: { ...origin, classId: 'commoner', classLabel: '平民' },
+      events: [
+        ...state.events,
+        {
+          year,
+          month,
+          title: '弃爵带兵投义',
+          desc:
+            troops > 0
+              ? `${origin.surname}家族主动放弃${origin.classLabel}爵位，率领 ${troops} 名私兵编入革命义军，以平民之身投身时代变革。`
+              : `${origin.surname}家族主动放弃${origin.classLabel}爵位，以平民之身投身革命阵营。`,
+        },
+      ],
+    },
   };
 };
 

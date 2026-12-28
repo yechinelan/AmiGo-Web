@@ -38,7 +38,11 @@
   },
   "secretSociety": {
     "title": "Secret Society Invitation Earned",
-    "desc": "Earned by covertly funding anti-Russian societies during the 1878 Gnatis Movement. Eligible for direct membership once Societies & Parties opens."
+    "desc": "Grants direct entry to the Aminian Eagle Society in Societies & Parties and unlocks sworn guard recruitment for middle class."
+  },
+  "renounced": {
+    "title": "Renounced Title for Revolution",
+    "desc": "In {{year}}.{{month}}, voluntarily renounced {{fromClass}} status to become a commoner and committed {{troops}} private troops; honored and spared old-nobility purge in 1920.02."
   },
   "newsNotes": {
     "underage": "{{summary}} (Under age 16 at the time; only heard news of the event.)",
@@ -48,6 +52,7 @@
   },
   "reform": {
     "demoted": "Former {{fromClass}} privileges were abolished; the family was reduced to commoner status.",
+    "renouncedHonored": "Having voluntarily renounced {{fromClass}} status in {{year}} and committed {{troops}} private troops to the revolution, the family was honored and spared the old-nobility purge (Reputation +{{rep}}).",
     "depositLiquidated": "Russian-linked banks were liquidated and closed; deposits of {{amount}} {{symbol}} were wiped out.",
     "loanLiquidated": "Russian-linked banks were liquidated and closed; outstanding loans of {{amount}} {{symbol}} were written off."
   },
@@ -79,6 +84,7 @@
       "summary": "The Divine Eagle Army rose in Ibashshou and besieged Tinghe Port, triggering a Russian intervention of roughly ten thousand soldiers.",
       "options": {
         "join_army": { "label": "Join the Divine Eagle Army", "hint": "Extreme risk · Possible Eagle Emblem heirloom, or severe injury and jail" },
+        "renounce_join": { "label": "Renounce Title & March with Troops", "hint": "Step down to commoner, commit all private troops for major reputation, society invite, and higher odds" },
         "fund_uprising": { "label": "Fund the Uprising ({{amount}} {{symbol}})", "hint": "Risky · Gain reputation, risk asset seizure" },
         "flee": { "label": "Flee with Family", "hint": "Safe · Spend cash to keep everyone safe" },
         "watch": { "label": "Stay on the Sidelines", "hint": "Safe · Wait for the fighting to pass" }
@@ -86,6 +92,8 @@
       "results": {
         "join_army_success": "You fought through the siege of Ibashshou and escaped with honor (Reputation +10), earning the Divine Eagle Army Emblem heirloom.",
         "join_army_fail_jail": "Russian forces crushed the uprising; you were badly wounded and captured (Health -40, imprisoned 12 months).",
+        "renounce_join_success": "You renounced your title and led {{troops}} private troops into the Divine Eagle Army, emerging with the Eagle Emblem heirloom and secret society backing.",
+        "renounce_join_fail_jail": "You renounced your title and marched with {{troops}} private troops; Russian forces captured you for 12 months, yet your sacrifice spread across the land.",
         "fund_uprising_success": "Your covert donation of {{cost}} {{symbol}} reached the insurgents undetected (Reputation +5).",
         "fund_uprising_fail_raid": "Your {{cost}} {{symbol}} contribution brought Reputation +5, but leaked ledgers triggered a raid seizing an extra {{amount}} {{symbol}}.",
         "flee_safe": "Taking your household away from the fighting cost {{amount}} {{symbol}}, keeping everyone unharmed.",
@@ -99,11 +107,14 @@
       "summary": "Underground Caronian societies rose again in 1905, only to be swiftly suppressed by authorities.",
       "options": {
         "join_revolt": { "label": "Join the Uprising", "hint": "Extreme risk · Possible fame, high chance of jail" },
+        "renounce_revolt": { "label": "Renounce Title & Join the Revolt", "hint": "Step down to commoner, commit all private troops for major reputation, society invite, and higher odds" },
         "watch": { "label": "Stay on the Sidelines", "hint": "Safe · Lay low" }
       },
       "results": {
         "join_revolt_success": "You covered comrades' retreat before troops closed the net, earning widespread renown (Reputation +8).",
         "join_revolt_fail_jail": "Authorities swiftly crushed the revolt; police arrested you for 6 months in prison.",
+        "renounce_revolt_success": "You publicly renounced your title and led {{troops}} private troops to shield the insurgents' retreat, winning wide renown and society backing.",
+        "renounce_revolt_fail_jail": "You renounced your title and marched with {{troops}} private troops; authorities jailed you for 6 months, yet your deed won lasting respect.",
         "watch_safe": "You held back and watched another uprising fall silent under gunfire."
       }
     },
@@ -139,11 +150,13 @@
       "options": {
         "support_eagle": { "label": "Support the Divine Eagle Army", "hint": "Safe · Declare allegiance for reputation" },
         "support_soviet": { "label": "Support the Workers' Soviet", "hint": "Safe · Declare allegiance for reputation" },
+        "renounce_soviet": { "label": "Renounce Title & Rally to the Soviet", "hint": "Step down to commoner, commit all private troops for major reputation and 1920 recognition" },
         "neutral": { "label": "Remain Neutral", "hint": "Safe · Stay clear of faction strife" }
       },
       "results": {
         "support_eagle_safe": "You openly backed the Divine Eagle Army to restore order, earning Reputation +3 among nationalists.",
         "support_soviet_safe": "You voiced support for the Workers' Soviet and social reform, earning Reputation +3 among workers and peasants.",
+        "renounce_soviet_safe": "You renounced your title to become a commoner and committed {{troops}} private troops to the Workers' Soviet, earning high revolutionary acclaim.",
         "neutral_safe": "Amidst shifting banners, you stayed neutral and avoided taking sides."
       }
     },

@@ -368,13 +368,15 @@ export const SimTab: React.FC<SimTabProps> = ({
               const blocked = historicalOptionBlocked(opt, coins);
               const optText = historicalOptionText(activeHistDef, opt);
               const styleClass =
-                opt.special === 'society'
-                  ? 'bg-[#ddd6fe]'
-                  : opt.special === 'noble_free'
-                    ? 'bg-[#fde68a]'
-                    : opt.kind === 'risky'
-                      ? 'bg-[#fecaca]'
-                      : 'bg-[#e5e7eb]';
+                opt.special === 'renounce'
+                  ? 'bg-[#fca5a5]'
+                  : opt.special === 'society'
+                    ? 'bg-[#ddd6fe]'
+                    : opt.special === 'noble_free'
+                      ? 'bg-[#fde68a]'
+                      : opt.kind === 'risky'
+                        ? 'bg-[#fecaca]'
+                        : 'bg-[#e5e7eb]';
               return (
                 <button
                   key={opt.id}
@@ -674,6 +676,11 @@ export const SimTab: React.FC<SimTabProps> = ({
               )}
               {lastResult.result.grantSecretSociety && (
                 <span className="text-purple-800">{t('resultSecretSociety')}</span>
+              )}
+              {lastResult.result.renouncedTitle && (
+                <span className="text-rose-800">
+                  {t('resultRenouncedTitle', { troops: lastResult.result.renouncedTitle.troopsCommitted })}
+                </span>
               )}
               {lastResult.result.criminalRecord && (
                 <span className="text-red-800">{t('resultCriminalRecord')}</span>

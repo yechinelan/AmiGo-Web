@@ -19,6 +19,7 @@ import { relationLabel } from './kinship';
 import { guardianNameLabel, kinOccupationLabel } from './familyDisplay';
 import { verdictDisplay } from './court';
 import {
+  RENOUNCE_1920_MERIT_REP,
   historicalEventById,
   historicalEventText,
   historicalNewsText,
@@ -217,6 +218,9 @@ export const resolveLifeLogText = (
     if (typeof params.classId === 'string' && params.classId) {
       params.classLabel = classLabel(params.classId);
     }
+    if (typeof params.fromClassId === 'string' && params.fromClassId) {
+      params.fromClass = classLabel(params.fromClassId);
+    }
     if (typeof params.promotionFrom === 'string' && params.promotionFrom) {
       params.reason = promotionReason(params.promotionFrom as ClassId, String(params.reason ?? ''));
     }
@@ -372,6 +376,15 @@ export const resolveLifeLogText = (
         parts.push(
           i18n.t('movement:reform.demoted', {
             fromClass: classLabel(params.demotedFromClassId),
+          }),
+        );
+      } else if (typeof params.renouncedFromClassId === 'string' && params.renouncedFromClassId) {
+        parts.push(
+          i18n.t('movement:reform.renouncedHonored', {
+            fromClass: classLabel(params.renouncedFromClassId),
+            year: String(params.renouncedYear ?? ''),
+            troops: String(params.renouncedTroops ?? '0'),
+            rep: RENOUNCE_1920_MERIT_REP,
           }),
         );
       }

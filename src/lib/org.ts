@@ -253,6 +253,18 @@ export const canJoinOrg = (
   return { ok: true };
 };
 
+/** 校验贵族或皇族当前是否可通过「弃爵带兵投义」直接加入布尔什维克阿米诺斯支部 */
+export const canRenounceToJoinBolshevik = (state: OrgState, ctx: JoinOrgContext): boolean => {
+  const def = orgById('bolshevik');
+  if (!def || !ctx.isRegistered || state.orgId || ctx.inPrison) {
+    return false;
+  }
+  if (ctx.year < def.minYear || ctx.age < def.minAge) {
+    return false;
+  }
+  return ctx.classId === 'noble' || ctx.classId === 'royal';
+};
+
 export const joinOrg = (orgId: OrgId, year: number, month: number): OrgState => ({
   orgId,
   joinedYear: year,

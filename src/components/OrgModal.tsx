@@ -3,6 +3,7 @@ import { ChevronLeft, Flag, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CURRENCY } from '../data/seasons';
 import { loadEducation } from '../lib/education';
+import { type FamilyState, renounceRepReward, renounceTitleForRevolution } from '../lib/family';
 import { addLifeLog } from '../lib/lifeLog';
 import type { ClassId } from '../lib/lineage';
 import {
@@ -11,6 +12,7 @@ import {
   OrgId,
   OrgState,
   canJoinOrg,
+  canRenounceToJoinBolshevik,
   donateToOrg,
   joinOrg,
   leaveOrg,
@@ -22,6 +24,7 @@ import {
   saveOrg,
 } from '../lib/org';
 import { isInPrison } from '../lib/prison';
+import { loadRetainers, saveRetainers } from '../lib/retainers';
 import { CurrencyIcon } from './CurrencyIcon';
 
 /** 社团政党弹窗属性 */
@@ -37,9 +40,12 @@ export interface OrgModalProps {
   gameYear: number;
   gameMonth: number;
   secretSocietyInvited: boolean;
+  family: FamilyState;
+  setFamily: React.Dispatch<React.SetStateAction<FamilyState>>;
+  onGrantSecretSociety: () => void;
 }
 
-/** 社团政党弹窗：加入或退出商会、学会、反俄秘密结社与布尔什维克支部，并支持自愿捐助 */
+/** 社团政党弹窗：加入或退出商会、学会、反俄秘密结社与布尔什维克支部，并支持自愿捐助与贵族皇族弃爵投义 */
 export const OrgModal: React.FC<OrgModalProps> = ({
   onClose,
   coins,
@@ -52,6 +58,8 @@ export const OrgModal: React.FC<OrgModalProps> = ({
   gameYear,
   gameMonth,
   secretSocietyInvited,
+  setFamily,
+  onGrantSecretSociety,
 }) => {
   const { t } = useTranslation('org');
   const [orgState, setOrgState] = useState<OrgState>(loadOrg);
@@ -109,6 +117,40 @@ export const OrgModal: React.FC<OrgModalProps> = ({
       params: { orgId: def.id, name: def.name },
     });
     showToast(t('toast.joined', { name: orgText(def).name }));
+  };
+
+  const handleRenounceJoinBolshevik = () => {
+    if (!canRenounceToJoinBolshevik(orgState, joinCtx)) {
+      return;
+    }
+    if (classId !== 'noble' && classId !== 'royal') {
+      return;
+    }
+    const def = orgById('bolshevik')!;
+    const retainers = loadRetainers();
+    const troops = retainers.privateTroops;
+    if (troops > 0) {
+      saveRetainers({ ...retainers, privateTroops: 0 });
+    }
+    const repGain = renounceRepReward(classId, troops);
+    setFamily((prev) => renounceTitleForRevolution(prev, gameYear, gameMonth, troops, 'bolshevik').state);
+    onGrantSecretSociety();
+    changeReputation(repGain);
+    const next = joinOrg('bolshevik', gameYear, gameMonth);
+    setOrgState(next);
+    saveOrg(next);
+    addLifeLog(
+      '大事',
+      '弃爵带兵投义',
+      `放弃旧爵位转为平民，率 ${troops} 名私兵投身布尔什维克阵营，声望 +${repGain}。`,
+      undefined,
+      { key: 'titleRenounced', params: { fromClassId: classId, troops, rep: repGain } },
+    );
+    addLifeLog('大事', `加入${def.name}`, `正式成为「${def.name}」成员。`, undefined, {
+      key: 'orgJoined',
+      params: { orgId: def.id, name: def.name },
+    });
+    showToast(t('toast.renouncedJoined', { troops, rep: repGain, name: orgText(def).name }));
   };
 
   const handleLeave = () => {
@@ -265,6 +307,12 @@ export const OrgModal: React.FC<OrgModalProps> = ({
                 const dues = orgMonthlyDuesAt(org, gameYear, gameMonth);
                 const check = canJoinOrg(org.id, orgState, joinCtx);
                 const isMember = orgState.orgId === org.id;
+                const canRenounceJoin = org.id === 'bolshevik' && canRenounceToJoinBolshevik(orgState, joinCtx);
+                const troopsNow = canRenounceJoin ? loadRetainers().privateTroops : 0;
+                const renounceRep =
+                  canRenounceJoin && (classId === 'noble' || classId === 'royal')
+                    ? renounceRepReward(classId, troopsNow)
+                    : 0;
 
                 return (
                   <div key={org.id} className={card}>
@@ -310,13 +358,26 @@ export const OrgModal: React.FC<OrgModalProps> = ({
                       <div className="text-[10px] font-bold text-rose-300 min-w-0">
                         {isMember ? (
                           <span className="text-purple-300">{t('card.joinedBadge')}</span>
+                        ) : canRenounceJoin ? (
+                          <span className="text-amber-300">
+                            {t('card.renounceHint', { troops: troopsNow, rep: renounceRep })}
+                          </span>
                         ) : !check.ok ? (
                           (t(`reasons.${check.reason}` as never) as string)
                         ) : null}
                       </div>
-                      <button onClick={() => handleJoin(org.id)} disabled={!check.ok} className={btn}>
-                        {isMember ? t('card.joinedBadge') : t('card.joinBtn')}
-                      </button>
+                      {canRenounceJoin ? (
+                        <button
+                          onClick={handleRenounceJoinBolshevik}
+                          className="bg-gradient-to-b from-rose-500 to-red-700 text-amber-100 text-xs font-black px-3 py-1.5 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer shrink-0"
+                        >
+                          {t('card.renounceJoinBtn')}
+                        </button>
+                      ) : (
+                        <button onClick={() => handleJoin(org.id)} disabled={!check.ok} className={btn}>
+                          {isMember ? t('card.joinedBadge') : t('card.joinBtn')}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

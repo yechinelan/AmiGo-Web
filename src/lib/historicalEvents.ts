@@ -3,6 +3,7 @@ import i18n from '../i18n';
 import { SCORE_RISK_FAILURE, SCORE_RISK_SUCCESS, SCORE_SAFE } from './simEvents';
 import { loadStored, saveStored } from './storage';
 import { BOLSHEVIK_1917_BONUS_REP, orgHistoricalRiskBonus, type OrgId } from './org';
+import { RENOUNCE_REP_NOBLE, RENOUNCE_REP_ROYAL, renounceRepReward } from './family/types';
 
 /** 阿米诺斯苏维埃时期起始年份与月份（1920 年 2 月帝国覆亡） */
 export const SOVIET_ERA_YEAR = 1920;
@@ -31,6 +32,8 @@ export const WW1_SERVICE_REWARD_REP = 5;
 export const WW1_SERVICE_MEDAL_CHANCE = 0.1;
 export const WW1_EXEMPT_FEE = 15_000;
 export const WW1_EVADE_REP_PENALTY = -3;
+/** 1920.02 政权更迭时对昔日主动弃爵投义家族的额外功勋声望奖励 */
+export const RENOUNCE_1920_MERIT_REP = 6;
 
 export const EAGLE_HEIRLOOM_ID = 'eagle_badge';
 export const WW1_MEDAL_HEIRLOOM_ID = 'army_medal';
@@ -92,7 +95,7 @@ export interface HistoricalOption {
   hint: string;
   kind: 'safe' | 'risky';
   requires?: number;
-  special?: 'noble_free' | 'society';
+  special?: 'noble_free' | 'society' | 'renounce';
   autoDefault?: boolean;
 }
 
@@ -112,6 +115,8 @@ export interface HistoricalResolution {
   criminalRecord?: { crime: string };
   grantSecretSociety?: boolean;
   startMilitaryService?: number;
+  /** 贵族或皇族选择弃爵带兵投义时的转制与移交私兵数 */
+  renounceTitle?: { fromClassId: 'noble' | 'royal'; troopsCommitted: number };
 }
 
 /** 已历经的历史大事件时间线记录 */
@@ -124,6 +129,9 @@ export interface HistoricalEventRecord {
   outcomeVariant?: string;
   extraAmount?: number;
   demotedFromClassId?: string;
+  renouncedFromClassId?: 'noble' | 'royal';
+  renouncedYear?: number;
+  renouncedTroops?: number;
   liquidatedDeposit?: number;
   liquidatedLoan?: number;
   summary: string;
@@ -330,6 +338,15 @@ export const historicalOptionsFor = (def: HistoricalEventDef, ctx: HistoricalOpt
           hint: '极高风险 · 可能荣获神鹰军徽，也可能重伤入狱',
           kind: 'risky',
         });
+        if (EXEMPT_FREE_CLASSES.has(ctx.classId)) {
+          options.push({
+            id: 'renounce_join',
+            label: '弃爵带兵投义',
+            hint: '放弃爵位降为平民并编入全部私兵，获高额声望、结社资格与更高起义胜率',
+            kind: 'risky',
+            special: 'renounce',
+          });
+        }
       }
       options.push(
         {
@@ -356,22 +373,33 @@ export const historicalOptionsFor = (def: HistoricalEventDef, ctx: HistoricalOpt
       return options;
     }
 
-    case 'revolution_1905':
-      return [
+    case 'revolution_1905': {
+      const options: HistoricalOption[] = [
         {
           id: 'join_revolt',
           label: '参加起义',
           hint: '极高风险 · 可能名望大振，大概率入狱',
           kind: 'risky',
         },
-        {
-          id: 'watch',
-          label: '旁观',
-          hint: '稳妥 · 暂避风头',
-          kind: 'safe',
-          autoDefault: true,
-        },
       ];
+      if (EXEMPT_FREE_CLASSES.has(ctx.classId)) {
+        options.push({
+          id: 'renounce_revolt',
+          label: '弃爵带兵投义',
+          hint: '放弃爵位降为平民并编入全部私兵，获高额声望、结社资格与更高起义胜率',
+          kind: 'risky',
+          special: 'renounce',
+        });
+      }
+      options.push({
+        id: 'watch',
+        label: '旁观',
+        hint: '稳妥 · 暂避风头',
+        kind: 'safe',
+        autoDefault: true,
+      });
+      return options;
+    }
 
     case 'ww1_conscription_1914': {
       const freeExempt = EXEMPT_FREE_CLASSES.has(ctx.classId);
@@ -399,8 +427,8 @@ export const historicalOptionsFor = (def: HistoricalEventDef, ctx: HistoricalOpt
       ];
     }
 
-    case 'independence_1917':
-      return [
+    case 'independence_1917': {
+      const options: HistoricalOption[] = [
         {
           id: 'support_eagle',
           label: '支持神鹰军',
@@ -413,14 +441,25 @@ export const historicalOptionsFor = (def: HistoricalEventDef, ctx: HistoricalOpt
           hint: '稳妥 · 表明立场并获声望',
           kind: 'safe',
         },
-        {
-          id: 'neutral',
-          label: '保持中立',
-          hint: '稳妥 · 不涉派系纷争',
-          kind: 'safe',
-          autoDefault: true,
-        },
       ];
+      if (EXEMPT_FREE_CLASSES.has(ctx.classId)) {
+        options.push({
+          id: 'renounce_soviet',
+          label: '弃爵带兵投奔苏维埃',
+          hint: '放弃爵位降为平民并移交全部私兵，获高额声望与 1920 免予旧贵族清算记录',
+          kind: 'safe',
+          special: 'renounce',
+        });
+      }
+      options.push({
+        id: 'neutral',
+        label: '保持中立',
+        hint: '稳妥 · 不涉派系纷争',
+        kind: 'safe',
+        autoDefault: true,
+      });
+      return options;
+    }
 
     default:
       return [];
@@ -572,6 +611,44 @@ export const resolveHistoricalOption = (
           text: '起义遭俄军大举镇压，你身负重伤被俘，健康 -40，判刑入狱 12 个月。',
         };
       }
+      if (optionId === 'renounce_join' && (ctx.classId === 'noble' || ctx.classId === 'royal')) {
+        const fromClassId = ctx.classId;
+        const troops = Math.max(0, ctx.privateTroops ?? 0);
+        const troopBonus = Math.min(0.45, troops * 0.03);
+        const orgBonus = orgHistoricalRiskBonus(ctx.orgId);
+        const totalRep = renounceRepReward(fromClassId, troops);
+        if (rng() < Math.min(0.92, 0.35 + troopBonus + orgBonus)) {
+          return {
+            optionId,
+            outcomeVariant: 'success',
+            coins: 0,
+            health: 0,
+            reputation: totalRep,
+            score: SCORE_RISK_SUCCESS,
+            succeeded: true,
+            extraAmount: troops,
+            heirloom: EAGLE_HEIRLOOM_ID,
+            grantSecretSociety: true,
+            renounceTitle: { fromClassId, troopsCommitted: troops },
+            text: `你毅然弃爵并率 ${troops} 名私兵编入神鹰军，战阵立威后全身而退，声望 +${totalRep}，获颁「神鹰军徽」并获秘密结社引荐。`,
+          };
+        }
+        const failRep = Math.round((fromClassId === 'royal' ? RENOUNCE_REP_ROYAL : RENOUNCE_REP_NOBLE) * 0.5);
+        return {
+          optionId,
+          outcomeVariant: 'fail_jail',
+          coins: 0,
+          health: -35,
+          reputation: failRep,
+          score: SCORE_RISK_FAILURE,
+          succeeded: false,
+          extraAmount: troops,
+          grantSecretSociety: true,
+          renounceTitle: { fromClassId, troopsCommitted: troops },
+          jail: { crime: CRIME_EAGLE_UPRISING, months: 12 },
+          text: `你弃爵并率 ${troops} 名私兵投身起义，虽遭俄军重兵镇压负伤入狱 12 个月，但弃爵义举传遍民间（声望 +${failRep}）。`,
+        };
+      }
       if (optionId === 'fund_uprising') {
         if (rng() < 0.8) {
           return {
@@ -652,6 +729,43 @@ export const resolveHistoricalOption = (
           succeeded: false,
           jail: { crime: CRIME_REVOLUTION_1905, months: 6 },
           text: '起义很快遭到清剿，你被巡捕缉拿归案，入狱 6 个月。',
+        };
+      }
+      if (optionId === 'renounce_revolt' && (ctx.classId === 'noble' || ctx.classId === 'royal')) {
+        const fromClassId = ctx.classId;
+        const troops = Math.max(0, ctx.privateTroops ?? 0);
+        const troopBonus = Math.min(0.45, troops * 0.03);
+        const orgBonus = orgHistoricalRiskBonus(ctx.orgId);
+        const totalRep = renounceRepReward(fromClassId, troops);
+        if (rng() < Math.min(0.92, 0.25 + troopBonus + orgBonus)) {
+          return {
+            optionId,
+            outcomeVariant: 'success',
+            coins: 0,
+            health: 0,
+            reputation: totalRep,
+            score: SCORE_RISK_SUCCESS,
+            succeeded: true,
+            extraAmount: troops,
+            grantSecretSociety: true,
+            renounceTitle: { fromClassId, troopsCommitted: troops },
+            text: `你当众弃爵并率 ${troops} 名私兵护卫起义军撤离，义名远播，声望 +${totalRep}，并获秘密结社引荐。`,
+          };
+        }
+        const failRep = Math.round((fromClassId === 'royal' ? RENOUNCE_REP_ROYAL : RENOUNCE_REP_NOBLE) * 0.5);
+        return {
+          optionId,
+          outcomeVariant: 'fail_jail',
+          coins: 0,
+          health: 0,
+          reputation: failRep,
+          score: SCORE_RISK_FAILURE,
+          succeeded: false,
+          extraAmount: troops,
+          grantSecretSociety: true,
+          renounceTitle: { fromClassId, troopsCommitted: troops },
+          jail: { crime: CRIME_REVOLUTION_1905, months: 6 },
+          text: `你弃爵携 ${troops} 名私兵举事，遭当局围剿入狱 6 个月，但舍爵投义之名留于世间（声望 +${failRep}）。`,
         };
       }
       return {
@@ -743,6 +857,24 @@ export const resolveHistoricalOption = (
             extra > 0
               ? `你作为布尔什维克支部成员公开发声支持工人苏维埃，在工农与革命者中赢得声望 +${rep}。`
               : '你声援工人苏维埃主张变革，在底层工农中赢得声望 +3。',
+        };
+      }
+      if (optionId === 'renounce_soviet' && (ctx.classId === 'noble' || ctx.classId === 'royal')) {
+        const fromClassId = ctx.classId;
+        const troops = Math.max(0, ctx.privateTroops ?? 0);
+        const totalRep = renounceRepReward(fromClassId, troops) + (ctx.orgId === 'bolshevik' ? BOLSHEVIK_1917_BONUS_REP : 0);
+        return {
+          optionId,
+          outcomeVariant: 'safe',
+          coins: 0,
+          health: 0,
+          reputation: totalRep,
+          score: SCORE_SAFE,
+          succeeded: null,
+          extraAmount: troops,
+          grantSecretSociety: true,
+          renounceTitle: { fromClassId, troopsCommitted: troops },
+          text: `你宣布放弃爵位、将 ${troops} 名私兵编入工人苏维埃武装并转为平民，在革命阵营中声望大增（+${totalRep}）。`,
         };
       }
       return {
@@ -962,6 +1094,7 @@ export const historicalResultText = (
     months: WW1_SERVICE_MONTHS,
     cost: cost.toLocaleString(),
     amount: (extraAmount ?? 0).toLocaleString(),
+    troops: (extraAmount ?? 0).toLocaleString(),
     defaultValue: fallback,
   });
 };

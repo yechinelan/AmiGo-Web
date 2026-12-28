@@ -492,6 +492,8 @@ export interface Resolution {
   optionId?: string;
   outcomeVariant?: string;
   extraAmount?: number;
+  /** 贵族或皇族弃爵带兵投义结果 */
+  renouncedTitle?: { fromClassId: 'noble' | 'royal'; troopsCommitted: number };
 }
 
 /** 按概率判定结果是否入狱，入狱时把说明接在结果文字后 */

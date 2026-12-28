@@ -38,7 +38,11 @@
   },
   "secretSociety": {
     "title": "已获秘密结社引荐资格",
-    "desc": "1878 年格纳提斯运动期间暗中资助反俄结社所留资格，后续「社团政党」模块开放后可直接加入秘密结社。"
+    "desc": "可在「社团政党」直接加入阿米诺斯神鹰会，并解锁中产招募死士资格。"
+  },
+  "renounced": {
+    "title": "昔日弃爵带兵投义",
+    "desc": "{{year}}.{{month}} 主动放弃{{fromClass}}爵位转为平民，编入 {{troops}} 名私兵投身革命，1920.02 政权更迭时免予旧贵族清算并获功勋嘉奖。"
   },
   "newsNotes": {
     "underage": "{{summary}}（当时未满 16 岁，仅闻其事。）",
@@ -48,6 +52,7 @@
   },
   "reform": {
     "demoted": "原{{fromClass}}特权被废除，家族降为平民。",
+    "renouncedHonored": "家族曾于 {{year}} 年主动弃{{fromClass}}爵位并携 {{troops}} 名私兵投义，获新政权嘉奖免予旧贵族皇族清算（声望 +{{rep}}）。",
     "depositLiquidated": "俄资关联银行停业清算，原有存款 {{amount}} {{symbol}} 归零。",
     "loanLiquidated": "俄资关联银行停业清算，原有贷款 {{amount}} {{symbol}} 一并核销。"
   },
@@ -79,6 +84,7 @@
       "summary": "神鹰军在伊巴什守举事围困厅和港，沙俄出兵约万人强势干涉。",
       "options": {
         "join_army": { "label": "加入神鹰军", "hint": "极高风险 · 可能荣获神鹰军徽，也可能重伤入狱" },
+        "renounce_join": { "label": "弃爵带兵投义", "hint": "放弃爵位降为平民并编入全部私兵，获高额声望、结社资格与更高起义胜率" },
         "fund_uprising": { "label": "资助起义（{{amount}} {{symbol}}）", "hint": "有风险 · 提升声望，可能遭查抄" },
         "flee": { "label": "举家避难", "hint": "稳妥 · 破财避祸保平安" },
         "watch": { "label": "旁观", "hint": "稳妥 · 静观其变" }
@@ -86,6 +92,8 @@
       "results": {
         "join_army_success": "你在伊巴什守险境中脱身并立下义名，声望 +10，获颁传家宝「神鹰军徽」。",
         "join_army_fail_jail": "起义遭俄军大举镇压，你身负重伤被俘，健康 -40，判刑入狱 12 个月。",
+        "renounce_join_success": "你毅然弃爵转为平民并率 {{troops}} 名私兵编入神鹰军，战阵立威后全身而退，获颁「神鹰军徽」并获秘密结社引荐。",
+        "renounce_join_fail_jail": "你弃爵并率 {{troops}} 名私兵投身起义，虽遭俄军重兵镇压负伤入狱 12 个月，但弃爵义举传遍民间。",
         "fund_uprising_success": "你暗中捐资 {{cost}} {{symbol}} 支援义军，账目隐秘未露痕迹，声望 +5。",
         "fund_uprising_fail_raid": "捐资 {{cost}} {{symbol}} 令声望 +5，但风声走漏遭当局查抄，额外损失 {{amount}} {{symbol}}。",
         "flee_safe": "举家暂避战火耗费 {{amount}} {{symbol}}，全家人安然无恙。",
@@ -99,11 +107,14 @@
       "summary": "卡罗尼亚地下结社借势发动再革命起义，不久遭到当局强力镇压。",
       "options": {
         "join_revolt": { "label": "参加起义", "hint": "极高风险 · 可能名望大振，大概率入狱" },
+        "renounce_revolt": { "label": "弃爵带兵投义", "hint": "放弃爵位降为平民并编入全部私兵，获高额声望、结社资格与更高起义胜率" },
         "watch": { "label": "旁观", "hint": "稳妥 · 暂避风头" }
       },
       "results": {
         "join_revolt_success": "你在军警合围前巧妙掩护同伴撤离，民间口耳相传，声望 +8。",
         "join_revolt_fail_jail": "起义很快遭到清剿，你被巡捕缉拿归案，入狱 6 个月。",
+        "renounce_revolt_success": "你当众弃爵转为平民并率 {{troops}} 名私兵护卫起义军撤离，义名远播，并获秘密结社引荐。",
+        "renounce_revolt_fail_jail": "你弃爵携 {{troops}} 名私兵举事，遭当局围剿入狱 6 个月，但舍爵投义之名留于世间。",
         "watch_safe": "你按兵不动，目睹了又一次起义在枪声中沉寂。"
       }
     },
@@ -139,11 +150,13 @@
       "options": {
         "support_eagle": { "label": "支持神鹰军", "hint": "稳妥 · 表明立场并获声望" },
         "support_soviet": { "label": "支持工人苏维埃", "hint": "稳妥 · 表明立场并获声望" },
+        "renounce_soviet": { "label": "弃爵带兵投奔苏维埃", "hint": "放弃爵位降为平民并移交全部私兵，获高额声望与 1920 免予旧贵族清算记录" },
         "neutral": { "label": "保持中立", "hint": "稳妥 · 不涉派系纷争" }
       },
       "results": {
         "support_eagle_safe": "你公开表态支持神鹰军维持秩序，在民族派人士中赢得声望 +3。",
         "support_soviet_safe": "你声援工人苏维埃主张变革，在底层工农中赢得声望 +3。",
+        "renounce_soviet_safe": "你宣布放弃爵位转为平民，并将 {{troops}} 名私兵编入工人苏维埃武装，赢得革命阵营高度认可。",
         "neutral_safe": "乱世割据之下你选择保持中立，暂不站队任何一方。"
       }
     },

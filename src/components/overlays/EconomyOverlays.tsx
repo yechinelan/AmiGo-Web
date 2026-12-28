@@ -66,7 +66,7 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
     reputation,
     playerTraits,
   } = game.state;
-  const { setCoins, setHealth, setBankDeposit, setBankLoan, setFamily } = game.setters;
+  const { setCoins, setHealth, setBankDeposit, setBankLoan, setFamily, setSecretSocietyInvited } = game.setters;
   const { currentAge, familyClass, familyOrigin, familyMembersView } = derived;
   const { open, close, swap } = overlays;
   const auctionActions = useAuctionActions(game);
@@ -350,6 +350,9 @@ export const EconomyOverlay: React.FC<{ id: EconomyOverlayId }> = ({ id }) => {
           gameYear={gameYear}
           gameMonth={gameMonth}
           secretSocietyInvited={secretSocietyInvited}
+          family={family}
+          setFamily={setFamily}
+          onGrantSecretSociety={() => setSecretSocietyInvited(true)}
         />
       );
   }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Game } from './useGameState';
-import { addHeirloom, getHeirlooms, getOrigin } from '../lib/family';
+import { addHeirloom, getHeirlooms, getOrigin, renounceTitleForRevolution, type RenounceSource } from '../lib/family';
 import { clampReputation, CHARITY_UNIT, charityRemaining } from '../lib/reputation';
 import { eventDef, resolveOption, optionBlocked, type Resolution } from '../lib/simEvents';
 import {
@@ -119,13 +119,15 @@ export const usePlayerActions = ({
         return null;
       }
       // 遭遇被捕入狱或重伤濒危时，若有死士自动消耗 1 名死士舍身护主挡灾
+      let retainersAfterEvent = currentRetainers;
       let finalHealthDelta = res.health;
       let finalJail = res.jail;
       const severeThreat = Boolean(res.jail) || res.health <= -12 || (!godMode && health + res.health <= 0);
       if (severeThreat) {
-        const afterGuard = consumeSwornGuard(currentRetainers);
+        const afterGuard = consumeSwornGuard(retainersAfterEvent);
         if (afterGuard) {
-          saveRetainers(afterGuard);
+          retainersAfterEvent = afterGuard;
+          saveRetainers(retainersAfterEvent);
           finalHealthDelta = Math.max(0, res.health);
           finalJail = undefined;
           addLifeLog('大事', '死士舍身护主', `在「${histDef.title}」险境中，忠心死士拼死殿后替你脱险，免于重伤与牢狱之灾。`, undefined, {
@@ -133,6 +135,28 @@ export const usePlayerActions = ({
           });
           showToast(t('toast.guardSaved'));
         }
+      }
+      // 贵族或皇族弃爵带兵投义：降为平民、记录「昔日弃爵投义」档案并移交全部在编私兵
+      if (res.renounceTitle) {
+        if (retainersAfterEvent.privateTroops > 0) {
+          retainersAfterEvent = { ...retainersAfterEvent, privateTroops: 0 };
+          saveRetainers(retainersAfterEvent);
+        }
+        const troopsCommitted = res.renounceTitle.troopsCommitted;
+        const fromClassId = res.renounceTitle.fromClassId;
+        setFamily((prev) =>
+          renounceTitleForRevolution(prev, gameYear, gameMonth, troopsCommitted, histDef.id as RenounceSource).state,
+        );
+        addLifeLog(
+          '大事',
+          '弃爵带兵投义',
+          `放弃旧爵位转为平民，率 ${troopsCommitted} 名私兵投身革命阵营，声望 +${res.reputation}。`,
+          undefined,
+          {
+            key: 'titleRenounced',
+            params: { fromClassId, troops: troopsCommitted, rep: res.reputation },
+          },
+        );
       }
       const newHealth = godMode ? 100 : Math.max(0, Math.min(100, health + finalHealthDelta));
       setCoins((prev) => Math.max(0, prev + res.coins));
@@ -233,6 +257,7 @@ export const usePlayerActions = ({
         optionId: res.optionId,
         outcomeVariant: res.outcomeVariant,
         extraAmount: res.extraAmount,
+        ...(res.renounceTitle ? { renouncedTitle: res.renounceTitle } : {}),
       };
     }
 

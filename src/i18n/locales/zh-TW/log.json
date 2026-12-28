@@ -955,6 +955,10 @@
     "orgArrested": {
       "title": "參與秘密結社被捕",
       "desc": "參與{{name}}地下活動遭憲兵查獲，判處入獄 {{months}} 個月。"
+    },
+    "titleRenounced": {
+      "title": "棄爵帶兵投義",
+      "desc": "主動放棄{{fromClass}}爵位轉為平民，率 {{troops}} 名私兵投身革命陣營（聲望 +{{rep}}）。"
     }
   }
 }

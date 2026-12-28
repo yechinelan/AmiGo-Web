@@ -31,6 +31,7 @@
   "resultHeirloom": "Heirloom: {{name}}",
   "resultMilitary": "Enlisted {{months}} mo",
   "resultSecretSociety": "Secret Society Eligible",
+  "resultRenouncedTitle": "Renounced title to commoner ({{troops}} troops committed)",
   "resultCriminalRecord": "10-Yr Draft Evasion Record",
   "resultScore": "Event Score +{{score}}",
   "tapToClose": "Tap anywhere to close",
