@@ -337,6 +337,23 @@
       "r0": "They fled with your money. Constables caught them later — you can sue for restitution.",
       "r1s": "You charged shouting and scared them off.",
       "r1f": "Stabbed in the arm and robbed. Constables caught them later — you can sue for restitution."
+    },
+    "farm_locust_swarm": {
+      "headline": "Locust Swarm Descends on Your Fields!",
+      "opt0": "Hire Villagers to Fight Locusts ({{amount}} {{symbol}})",
+      "opt1": "Leave It to Fate",
+      "r0": "Hired laborers dug trenches and fought the swarm overnight, cutting crop losses to 15%.",
+      "r1s": "A gust scattered part of the swarm, though fields still suffered heavy losses.",
+      "r1f": "Locusts devastated the fields, cutting grain and cotton yields by 45%."
+    },
+    "farm_wartime_requisition": {
+      "headline": "Wartime Military Grain Requisition",
+      "opt0": "Comply with Requisition",
+      "opt1": "Smuggle Grain to Black Market",
+      "r0": "Delivered 30% of stored grain at 80% market price and earned official commendation (+1 Reputation).",
+      "r1s": "Slipped past checkpoints at night and sold the grain at 135% market price.",
+      "r1f": "Gendarmes seized the carts at the city gate and confiscated 30% of your stored grain.",
+      "r1j": " You were sentenced to 3 months in prison for wartime grain smuggling."
     }
   },
   "entries": {
@@ -959,6 +976,46 @@
     "titleRenounced": {
       "title": "Renounced Title for Revolution",
       "desc": "Voluntarily renounced {{fromClass}} status to become a commoner and committed {{troops}} private troops (+{{rep}} Reputation)."
+    },
+    "farmBought": {
+      "title": "Acquired Farm: {{name}}",
+      "desc": "Invested {{cost}} to acquire {{name}} and begin agricultural operations."
+    },
+    "farmSold": {
+      "title": "Sold Farm: {{name}}",
+      "desc": "Sold {{name}} along with stored inventory for {{amount}}."
+    },
+    "farmSlaveUnrest": {
+      "title": "Farm Slave Unrest: {{name}}",
+      "desc": "Estate slave unrest broke out at {{name}} during turmoil, damaging standing crops."
+    },
+    "farmFrost": {
+      "title": "Spring Frost: {{name}}",
+      "desc": "A late spring freeze hit {{name}}, damaging young seedlings."
+    },
+    "farmDrought": {
+      "title": "Valley Drought: {{name}}",
+      "desc": "Severe summer drought struck {{name}}, cutting field yields."
+    },
+    "farmDroughtMitigated": {
+      "title": "Irrigation Mitigated Drought: {{name}}",
+      "desc": "Masonry irrigation canals protected {{name}} from the worst of the summer drought."
+    },
+    "farmLocust": {
+      "title": "Locust Swarm: {{name}}",
+      "desc": "Locusts swept across {{name}}; check Events to hire laborers and limit losses."
+    },
+    "farmBumper": {
+      "title": "Bumper Harvest: {{name}}",
+      "desc": "Favorable weather brought a bumper harvest (+25% yield) at {{name}}, softening autumn prices."
+    },
+    "farmLandReform1920": {
+      "title": "1920 Land Reform Settlement",
+      "desc": "Under the 1920 land reform, {{count}} farm(s) were trimmed or nationalized with {{comp}} {{symbol}} compensation."
+    },
+    "farmCommitteeAppointed": {
+      "title": "Appointed State Farm Committee Member",
+      "desc": "As a Bolshevik branch member before the 1920 revolution, you were retained on the State Farm Committee with a monthly stipend."
     }
   }
 }

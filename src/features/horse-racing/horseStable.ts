@@ -1287,6 +1287,8 @@ export interface StableMonthInput {
   cash: number;
   nextYear: number;
   nextMonth: number;
+  /** 自有农场紫花苜蓿草料抵扣比例（上限 60%） */
+  alfalfaDiscountRate?: number;
 }
 
 /** 马厩月度结算输出（新马厩状态、草料实付额、提示与寿终日志） */
@@ -1318,11 +1320,13 @@ export const settleStableMonth = (input: StableMonthInput): StableMonthSettlemen
     };
   }
 
-  const upkeepTotal = living.reduce((sum, h) => {
+  const rawUpkeepTotal = living.reduce((sum, h) => {
     const retireFactor = h.retired ? 0.5 : 1;
     const ranchFactor = hasRanch ? 0.5 : 1;
     return sum + Math.round(h.upkeep * retireFactor * ranchFactor);
   }, 0);
+  const alfalfaDiscount = Math.min(0.6, Math.max(0, input.alfalfaDiscountRate ?? 0));
+  const upkeepTotal = Math.round(rawUpkeepTotal * (1 - alfalfaDiscount));
 
   let paid = 0;
   let unpaid = false;

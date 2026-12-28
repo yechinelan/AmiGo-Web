@@ -1,0 +1,193 @@
+{
+  "title": "Imperial Farms",
+  "tabs": {
+    "plots": "Fields",
+    "granary": "Granary",
+    "staff": "Labor & Gear",
+    "buy": "Acquire Land"
+  },
+  "seasons": {
+    "spring": "Spring Sowing (Mar-May)",
+    "summer": "Summer Tending (Jun-Aug)",
+    "autumn": "Autumn Harvest (Sep-Nov)",
+    "winter": "Winter Fallow (Dec-Feb)"
+  },
+  "tiers": {
+    "homestead": {
+      "name": "Suburban Homestead",
+      "desc": "Starter family holding with 4 plots for household grain support; fully preserved in the 1920 land reform."
+    },
+    "manor_farm": {
+      "name": "Valley Gentry Manor Farm",
+      "desc": "Mid-sized estate with 8 plots, direct cotton cultivation, and cellar support; retains 4 plots after 1920."
+    },
+    "great_estate": {
+      "name": "Lord's Great Estate",
+      "desc": "Large 14-plot agricultural manor; owning the Suburban Private Estate reduces fixed upkeep by 20%."
+    }
+  },
+  "crops": {
+    "spring_wheat": {
+      "name": "Spring Wheat",
+      "desc": "Sow Mar-Apr, 5 mo to harvest; offsets household living costs and sells at 1.35x in wartime."
+    },
+    "winter_wheat": {
+      "name": "Winter Wheat",
+      "desc": "Sow in Oct, 8 mo overwinter; avoids spring labor crunch and resists drought."
+    },
+    "alfalfa": {
+      "name": "Purple Alfalfa",
+      "desc": "Sow Mar-May, 4 mo to harvest; restores +18 fertility and cuts stable forage costs by 15% per plot (max 60%)."
+    },
+    "cotton": {
+      "name": "Oasis Long-Staple Cotton",
+      "desc": "Sow in Apr, 5 mo to harvest; needs Manor Farm or irrigation, boosting owned Textile Mill profits by +8%."
+    },
+    "beet_potato": {
+      "name": "Beets & Potatoes",
+      "desc": "Sow Apr-May, 4 mo to harvest; halves frost and drought losses and supplies household rations."
+    },
+    "vineyard": {
+      "name": "Hillside Vineyard",
+      "desc": "Plant year-round; harvests every September after 12 months. Aging 6 months in a cellar adds +28% value."
+    },
+    "sheep": {
+      "name": "Pasture Sheep Flock",
+      "desc": "Year-round livestock: wool shearing in May (+6% Workshop profit), market sale in Nov, +6 adjacent fertility yearly."
+    },
+    "cattle": {
+      "name": "Dairy & Draft Cattle Barn",
+      "desc": "Monthly dairy income, replaces 1.0 farm labor per barn, and adds +8 adjacent fertility yearly."
+    }
+  },
+  "facilities": {
+    "irrigation": {
+      "name": "Masonry Irrigation Canal",
+      "desc": "Unlocks cotton on all farms, cuts drought loss to 15%, and boosts field crop yield by +10%."
+    },
+    "granary": {
+      "name": "Moisture-Proof Granary",
+      "desc": "Stores up to 3 seasons of harvests (1.5% monthly shrinkage) to wait for winter-spring or wartime prices."
+    },
+    "wineryDryer": {
+      "name": "Wine Cellar & Cotton Dryer",
+      "desc": "Ages grapes 6 months for +28% price and gins cotton for +15% price (Manor Farm or above)."
+    },
+    "steamTractors": {
+      "name": "Steam Agricultural Machinery",
+      "desc": "Unlocks in 1905; each unit replaces 3.0 labor (600 x CPI fuel/mo), up to 2 units per farm."
+    }
+  },
+  "notes": {
+    "harvestIncome": "Farm produce sold +{{amount}}",
+    "operatingCost": "Farm upkeep & wages -{{amount}}",
+    "workersResigned": "Insufficient cash at {{name}}: {{count}} permanent workers resigned",
+    "slaveUnrestSuppressed": "Private troops quelled slave unrest at {{name}}",
+    "slaveUnrest": "Slave unrest damaged crops at {{name}} during turmoil",
+    "frost": "Spring frost hit {{name}}",
+    "drought": "Valley drought struck {{name}}",
+    "droughtMitigated": "Drought hit {{name}}, softened by irrigation",
+    "locust": "Locust swarm swept {{name}} (check Events to mitigate)",
+    "bumper": "Bumper harvest at {{name}}",
+    "granaryExpired": "Expired granary stock cleared at {{name}} +{{amount}}",
+    "requisitionTriggered": "Wartime grain requisition issued (check Events)",
+    "landReform1920": "1920 land reform affected {{count}} farm(s), comp +{{comp}}",
+    "committeeAppointed": "Appointed State Farm Committee Member (monthly stipend)",
+    "committeeStipend": "State Farm Committee stipend +{{amount}}"
+  },
+  "reasons": {
+    "not_registered": "Complete Birth Registration first",
+    "too_young": "Must be at least 18 years old to buy farmland",
+    "slave_barred": "Enslaved characters cannot own farmland",
+    "in_prison": "Cannot buy farmland while imprisoned",
+    "in_military": "Cannot buy farmland while on military service",
+    "max_count": "Each family may own at most 2 farms",
+    "soviet_restricted": "Large manors and estates cannot be purchased in the Soviet era",
+    "insufficient_cash": "Insufficient cash ({{amount}} required)",
+    "plot_occupied": "Plot is already occupied",
+    "wrong_season": "Current month is outside this crop's planting window",
+    "needs_irrigation": "Requires Masonry Irrigation Canal or Valley Manor Farm",
+    "not_found": "Target plot or facility not found",
+    "already_built": "Facility already built",
+    "needs_manor": "Requires Valley Manor Farm or above",
+    "year_locked": "Steam machinery unlocks in {{year}}",
+    "max_tractors": "At most 2 steam tractors per farm"
+  },
+  "ui": {
+    "headerSub": "Owned {{count}} / {{max}} · Value {{value}}",
+    "committeeBadge": "State Farm Committee Member (Monthly Stipend)",
+    "emptyTitle": "No Family Farms Yet",
+    "emptyDesc": "Open Acquire Land to purchase a Homestead, Valley Manor Farm, or Great Estate and start seasonal farming.",
+    "goBuy": "Acquire Land",
+    "farmValuation": "Valuation",
+    "netProfit": "Net Profit",
+    "laborLabel": "Labor {{supplied}} / {{required}} (Efficiency {{pct}}%)",
+    "royalDiscountTag": "Private Estate Synergy: -20% Upkeep",
+    "linkageTitle": "Active Cross-Module Bonuses",
+    "linkageGrain": "Grain Ration Living Cost -{{pct}}%",
+    "linkageAlfalfa": "Alfalfa Stable Forage -{{pct}}%",
+    "linkageCotton": "Cotton Supply to Textile Mill +8%",
+    "linkageWool": "Wool Supply to Workshop +6%",
+    "linkageNone": "Harvest grains, alfalfa, cotton, or wool to activate cross-module bonuses",
+    "plotLabel": "Plot #{{num}}",
+    "fallow": "Fallow Plot",
+    "fertility": "Fertility {{val}}",
+    "damaged": "Damaged -{{pct}}%",
+    "progress": "Growing {{cur}}/{{total}} mo",
+    "perennialReady": "Producing",
+    "perennialGrowing": "Establishing {{cur}}/{{total}} mo",
+    "plantBtn": "Plant / Stock",
+    "clearBtn": "Clear Plot",
+    "selectCropTitle": "Choose Crop or Livestock (Month {{month}})",
+    "costLabel": "Input {{cost}}",
+    "yieldLabel": "Base Yield {{yield}}",
+    "plantMonths": "Window: {{months}}",
+    "allYear": "Year-round",
+    "autoSellLabel": "Harvest Storage Mode",
+    "autoSellOn": "Sell immediately at market price",
+    "autoSellOff": "Store in granary/cellar for timing",
+    "granaryEmpty": "No lots in granary or cellar yet. Build a Granary or Wine Cellar to store harvests for better seasonal prices or aging.",
+    "sellAllBtn": "Sell All ({{amount}})",
+    "sellLotBtn": "Sell ({{amount}})",
+    "storedMonths": "Stored {{cur}}/{{max}} mo",
+    "agedWineBadge": "Aged Wine +28%",
+    "priceIndexTitle": "Spot Market Price Factors (Month {{month}})",
+    "priceFactor": "Price {{factor}}x",
+    "laborSection": "Field Labor & Management",
+    "managerLabel": "Family Manager (+1.0 labor · +1 affinity/mo · +8% yield with Engineering/Society)",
+    "noManager": "Unassigned",
+    "helpersLabel": "Family Helpers (+0.5 labor each · max 2)",
+    "noEligibleKin": "No unemployed living adult kin available",
+    "permanentWorkers": "Permanent Workers ({{wage}}/mo · +1.0 labor)",
+    "seasonalWorkers": "Seasonal Workers ({{wage}}/mo · Mar-Apr & Sep-Oct only)",
+    "seasonalOffSeason": "Seasonal hiring opens only in Mar-Apr and Sep-Oct",
+    "estateSlavesLabel": "Assign Estate Slaves ({{count}} available in household)",
+    "estateSlavesOn": "Assigned",
+    "estateSlavesOff": "Off",
+    "estateSlavesSoviet": "Abolished in Soviet Era",
+    "facilitiesSection": "Farm Facilities (0.5% monthly upkeep)",
+    "builtTag": "Built",
+    "tractorCount": "{{cur}} / {{max}} Units",
+    "buildBtn": "Build ({{cost}})",
+    "buyTractorBtn": "Add Unit ({{cost}})",
+    "sellFarmBtn": "Sell Farm (est. {{amount}})",
+    "sellConfirm": "Confirm Sale",
+    "cancel": "Cancel",
+    "buyPlots": "{{count}} Plots",
+    "buyUpkeep": "Upkeep {{amount}}/mo",
+    "buyBtn": "Buy ({{cost}})",
+    "ownedTag": "Owned {{count}} / {{max}}",
+    "sovietNote": "After Feb 1920, only Suburban Homesteads may be acquired or kept."
+  },
+  "toast": {
+    "bought": "Acquired {{name}} for {{cost}}",
+    "sold": "Sold {{name}} for {{amount}}",
+    "planted": "Planted/stocked {{crop}} for {{cost}}",
+    "cleared": "Cleared Plot #{{num}}",
+    "facilityBuilt": "Built {{facility}} for {{cost}}",
+    "lotSold": "Sold {{crop}} lot for {{amount}}",
+    "allSold": "Sold all {{count}} lots for {{amount}}",
+    "managerSet": "Assigned {{manager}} as farm manager",
+    "managerCleared": "Removed farm manager"
+  }
+}

@@ -81,11 +81,22 @@ import { settleStableMonth } from '../features/horse-racing/horseStable';
 import type { StableState } from '../features/horse-racing/horseRaceTypes';
 import { EducationState, MajorId, settleMonthlyEducation } from './education';
 import { OwnedCompany, nationalizeCompanies1920, settleMonthlyCompanies } from './company';
+import {
+  EMPTY_FARM_META,
+  FarmReformMeta,
+  OwnedFarm,
+  activeFarmLinkages,
+  hasRoyalEstateProperty,
+  ownedFarmLandPriceAt,
+  reformFarms1920,
+  settleMonthlyFarms,
+} from './farm';
 import { OrgState, SOCIETY_HIGHER_TUITION_DISCOUNT, settleMonthlyOrg } from './org';
 import { jobMajorSalaryMultiplier } from './jobs';
 
 /** 名下房产（只用到结算相关字段，其余字段原样保留） */
 export interface OwnedProperty {
+  propertyId?: string;
   isRentedOut?: boolean;
   rentPerMonth?: number;
   totalRentCollected?: number;
@@ -160,6 +171,10 @@ export interface MonthInput {
   education?: EducationState;
   /** 家族名下企业列表（缺省或为空时跳过企业月结） */
   companies?: OwnedCompany[];
+  /** 家族名下农场列表（缺省或为空时跳过农场月结） */
+  farms?: OwnedFarm[];
+  /** 农场 1920 土地改革与国营农场管理委员档案 */
+  farmMeta?: FarmReformMeta;
   /** 当前个人所属社团/政党状态 */
   orgState?: OrgState;
 }
@@ -218,6 +233,9 @@ export interface MonthResult {
     selfEmancipated: boolean;
     nationalizedCompanies: number;
     nationalizationCompensation: number;
+    /** 1920.02 土地改革涉及缩编或国有化的农场数与赎买补偿（仅有名下受影响农场时写入） */
+    reformedFarms?: number;
+    farmReformCompensation?: number;
     /** 昔日弃爵投义家族在 1920.02 获新政权认可并免予旧贵族清算 */
     renouncedHonored?: boolean;
   } | null;
@@ -240,6 +258,10 @@ export interface MonthResult {
   education?: EducationState;
   /** 结算后的名下企业列表（仅当输入包含 companies 时返回） */
   companies?: OwnedCompany[];
+  /** 结算后的名下农场列表（仅当输入包含 farms 时返回） */
+  farms?: OwnedFarm[];
+  /** 结算后的农场土改档案（仅当输入包含 farmMeta 或触发 1920 土改委任时返回） */
+  farmMeta?: FarmReformMeta;
   /** 结算后的社团政党状态（仅当输入包含 orgState 时返回） */
   orgState?: OrgState;
   /** 本月因参与地下结社被宪兵查获入狱的详情 */
@@ -293,6 +315,16 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   let sovietDisarm = { freedSlaves: 0, disarmedTroops: 0, dispersedGuards: 0 };
   let activeCompanies: OwnedCompany[] | undefined = input.companies ? input.companies.map((c) => ({ ...c })) : undefined;
   let sovietCompanies = { nationalizedCount: 0, compensation: 0 };
+  let activeFarms: OwnedFarm[] | undefined = input.farms
+    ? input.farms.map((f) => ({
+        ...f,
+        plots: f.plots.map((p) => ({ ...p })),
+        granary: f.granary.map((l) => ({ ...l })),
+        facilities: { ...f.facilities },
+      }))
+    : undefined;
+  let activeFarmMeta: FarmReformMeta | undefined = input.farmMeta ? { ...input.farmMeta } : undefined;
+  let sovietFarms = { reformedCount: 0, compensation: 0 };
   if (isEmpireFallMonth) {
     const cleared = emancipateAndDisarm1920(activeRetainers);
     activeRetainers = cleared.state;
@@ -325,6 +357,50 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
               symbol: CURRENCY.symbol,
             },
           },
+        );
+      }
+    }
+    if (activeFarms && activeFarms.length > 0) {
+      const farmRef = reformFarms1920(
+        activeFarms,
+        activeFarmMeta ?? { ...EMPTY_FARM_META },
+        nextY,
+        nextM,
+        input.orgState?.orgId === 'bolshevik',
+      );
+      activeFarms = farmRef.farms;
+      activeFarmMeta = farmRef.meta;
+      sovietFarms = { reformedCount: farmRef.reformedCount, compensation: farmRef.compensation };
+      if (farmRef.reformedCount > 0) {
+        notes.push(
+          i18n.t('farm:notes.landReform1920', {
+            count: farmRef.reformedCount,
+            comp: farmRef.compensation.toLocaleString(),
+          }),
+        );
+        addLifeLog(
+          '财富',
+          '1920 土地改革清算',
+          `政权更迭后执行土地改革，${farmRef.reformedCount} 处田庄或农庄经缩编或收归国营，获发赎买补偿 ${farmRef.compensation.toLocaleString()} ${CURRENCY.symbol}。`,
+          { year: nextY, month: nextM, age: ageNextMonth },
+          {
+            key: 'farmLandReform1920',
+            params: {
+              count: farmRef.reformedCount,
+              comp: farmRef.compensation.toLocaleString(),
+              symbol: CURRENCY.symbol,
+            },
+          },
+        );
+      }
+      if (farmRef.committeeAppointed) {
+        notes.push(i18n.t('farm:notes.committeeAppointed'));
+        addLifeLog(
+          '大事',
+          '受任国营农场管理委员',
+          '因在政权更迭前加入布尔什维克阿米诺斯支部，留任国营农场管理委员并按月领取津贴。',
+          { year: nextY, month: nextM, age: ageNextMonth },
+          { key: 'farmCommitteeAppointed' },
         );
       }
     }
@@ -426,10 +502,11 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   }
 
   // 3d. 阶层生活费与家庭抚养费（狱中、服役与奴籍由收容/军营/主人供口粮，未成年且有在世父母由父母承担）
+  const farmLinkages = activeFarms && activeFarms.length > 0 ? activeFarmLinkages(activeFarms) : null;
   let livingPaid = 0;
   let livingHealthDamage = 0;
   const preMembers =
-    isRegistered && ((!inPrison && !inMilitaryService) || input.education || (activeCompanies && activeCompanies.length > 0))
+    isRegistered && ((!inPrison && !inMilitaryService) || input.education || (activeCompanies && activeCompanies.length > 0) || (activeFarms && activeFarms.length > 0))
       ? buildFamilyMembers(family, {
           playerName,
           playerGender: gender,
@@ -459,6 +536,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
         minorChildrenCount,
         domesticSlaves: activeRetainers.domesticSlaves,
         hiredServants: activeRetainers.hiredServants,
+        farmGrainDiscountRate: farmLinkages?.grainLivingDiscountRate ?? 0,
       },
       livingCash,
     );
@@ -578,6 +656,7 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       cash: Math.max(0, stableCash),
       nextYear: nextY,
       nextMonth: nextM,
+      alfalfaDiscountRate: farmLinkages?.alfalfaForageDiscountRate ?? 0,
     });
     stablePaid = stableResult.paid;
     nextHorseStable = stableResult.state;
@@ -649,6 +728,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
         privateTroops: activeRetainers.privateTroops,
         inChamber: input.orgState?.orgId === 'chamber',
         livingAdultKinIds,
+        farmCottonSupply: farmLinkages?.cottonSupplyActive ?? false,
+        farmWoolSupply: farmLinkages?.woolSupplyActive ?? false,
       },
       rng,
     );
@@ -659,6 +740,78 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     activeManagerIds = companyRes.activeManagerIds;
     notes.push(...companyRes.notes);
     companyRes.logs.forEach(([title, desc, logI18n]) =>
+      addLifeLog('财富', title, desc, { year: nextY, month: nextM, age: ageNextMonth }, logI18n),
+    );
+  }
+
+  // 3j-2. 帝国农场经营月度结算（四季轮作、地力恢复、用工与设施维护、农事灾害、收获与 1920 管委津贴）
+  let farmNetCash = sovietFarms.compensation;
+  let farmTaxableProfit = 0;
+  let farmPendingEvent: SimEventInstance | null = null;
+  if (isRegistered && ((activeFarms && activeFarms.length > 0) || activeFarmMeta?.stateFarmCommittee)) {
+    const eligibleFarmKin = preMembers.filter(
+      (m) => !m.isPlayer && m.status !== '已故' && m.age >= 18 && !(m.income && m.income > 0),
+    );
+    const eligibleKinIds = new Set(eligibleFarmKin.map((m) => m.id));
+    const techKinIds = new Set(
+      eligibleFarmKin
+        .filter((m) => /工程|建筑|学者|教师|教授|研究|工程师/.test(m.occupation ?? ''))
+        .map((m) => m.id),
+    );
+    const hasTechBackground = Boolean(
+      nextEducation?.completedMajors.includes('engineering') || input.orgState?.orgId === 'society',
+    );
+    const farmCash = Math.max(
+      0,
+      coins +
+        baseIncome +
+        propertyRentIncome -
+        rentExpense +
+        salary -
+        livingPaid -
+        upkeepPaid +
+        garageNet -
+        retainerPaid -
+        retainerLooted -
+        stablePaid -
+        tuitionPaid +
+        companyNetCash +
+        sovietFarms.compensation,
+    );
+    const farmRes = settleMonthlyFarms(
+      {
+        farms: activeFarms ?? [],
+        farmMeta: activeFarmMeta,
+        year: nextY,
+        month: nextM,
+        cash: farmCash,
+        playerEmployed: Boolean(job),
+        playerHealth: health,
+        inPrison,
+        inMilitaryService,
+        hasRoyalEstate: hasRoyalEstateProperty(props),
+        estateSlaves: activeRetainers.estateSlaves,
+        privateTroops: activeRetainers.privateTroops,
+        hasTechBackground,
+        eligibleKinIds,
+        techKinIds,
+        pendingSimEventIds: input.pendingSimEventIds,
+      },
+      rng,
+    );
+    if (activeFarms) {
+      activeFarms = farmRes.farms;
+    }
+    farmNetCash += farmRes.netCashDelta;
+    farmTaxableProfit = farmRes.taxableProfit;
+    farmPendingEvent = farmRes.pendingEvent;
+    for (const kinId of farmRes.activeKinIds) {
+      if (!activeManagerIds.includes(kinId)) {
+        activeManagerIds.push(kinId);
+      }
+    }
+    notes.push(...farmRes.notes);
+    farmRes.logs.forEach(([title, desc, logI18n]) =>
       addLifeLog('财富', title, desc, { year: nextY, month: nextM, age: ageNextMonth }, logI18n),
     );
   }
@@ -682,7 +835,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
         retainerLooted -
         stablePaid -
         tuitionPaid +
-        companyNetCash,
+        companyNetCash +
+        farmNetCash,
     );
     const orgRes = settleMonthlyOrg(
       {
@@ -728,7 +882,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       retainerLooted -
       stablePaid -
       tuitionPaid +
-      companyNetCash -
+      companyNetCash +
+      farmNetCash -
       orgDuesPaid,
   );
   const interest = settleMonthlyInterest(accountsForInterest, cashBeforeInterest, nextY, nextM, rng, depositInterestMultiplier(playerTraits));
@@ -747,16 +902,20 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
   let taxCashPaid = 0;
   let nextTaxState: TaxState = input.taxState ? { ...input.taxState } : { ...EMPTY_TAX_STATE };
   if (isRegistered) {
+    const farmTaxProps = (activeFarms ?? []).map((f) => ({
+      currentValue: ownedFarmLandPriceAt(f, nextY, nextM),
+      isPrimaryResidence: false,
+    }));
     const taxRes = settleMonthlyTax({
       taxState: nextTaxState,
-      monthlyTaxableIncome: salary + propertyRentIncome + vehicle.ranchIncome + companyTaxableProfit,
+      monthlyTaxableIncome: salary + propertyRentIncome + vehicle.ranchIncome + companyTaxableProfit + farmTaxableProfit,
       classId: familyClass.id,
       age: ageNextMonth,
       year: nextY,
       month: nextM,
       cash: Math.max(0, cashBeforeInterest - interest.cashPaid),
       bankAccounts: postTaxBankAccounts,
-      properties: props ?? [],
+      properties: [...(props ?? []), ...farmTaxProps],
     });
     nextTaxState = taxRes.state;
     postTaxBankAccounts = taxRes.bankAccounts;
@@ -802,7 +961,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     retainerLooted -
     stablePaid -
     tuitionPaid +
-    companyNetCash -
+    companyNetCash +
+    farmNetCash -
     orgDuesPaid -
     interest.cashPaid -
     taxCashPaid;
@@ -1119,6 +1279,9 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       selfEmancipated,
       nationalizedCompanies: sovietCompanies.nationalizedCount,
       nationalizationCompensation: sovietCompanies.compensation,
+      ...(sovietFarms.reformedCount > 0
+        ? { reformedFarms: sovietFarms.reformedCount, farmReformCompensation: sovietFarms.compensation }
+        : {}),
       ...(renouncedPrior ? { renouncedHonored: true } : {}),
     };
     achievements.push('witness');
@@ -1312,6 +1475,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
       heldCashValue(activeGuardianship) + heldPropertiesValue(activeGuardianship) + returnedPropsNetValue,
       heirloomsValue(getHeirlooms(fam)) + curiosValue(getCurios(fam)),
       kinIncomeTotal(buildFamilyMembers(fam, { playerName, playerGender: gender, playerAge: currentAge, playerOccupation, gameYear, gameMonth })),
+      nextY,
+      nextM,
     );
     const promo = checkPromotion(getOrigin(fam).classId, netWorthNow, clampReputation(reputation + repDelta), nextY, nextM);
     if (promo) {
@@ -1385,6 +1550,9 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
         params: { eventId: scheduledHistorical.id, reason: trigger.reason },
       });
     }
+  } else if (isRegistered && newHealth > 0 && !inPrison && !historicalRecord && farmPendingEvent) {
+    simEvent = farmPendingEvent;
+    notes.push(i18n.t('game:monthNotes.newEvent'));
   } else if (isRegistered && newHealth > 0 && !inPrison && !historicalRecord) {
     simEvent = rollMonthlyEvent(
       { age: ageNextMonth, classId: getOrigin(fam).classId, employed: !!job, coins, hasChildren: fam.children.length > 0, ownedHeirlooms: getHeirlooms(fam).map((h) => h.id) },
@@ -1504,6 +1672,8 @@ export const advanceMonth = (input: MonthInput, rng: () => number = Math.random)
     slaveStatus: nextSlaveStatus,
     ...(nextEducation !== undefined ? { education: nextEducation } : {}),
     ...(activeCompanies !== undefined ? { companies: activeCompanies } : {}),
+    ...(activeFarms !== undefined ? { farms: activeFarms } : {}),
+    ...(activeFarmMeta !== undefined ? { farmMeta: activeFarmMeta } : {}),
     ...(nextOrgState !== undefined ? { orgState: nextOrgState } : {}),
     ...(orgArrested ? { orgArrested } : {}),
   };

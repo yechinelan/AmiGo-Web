@@ -346,6 +346,10 @@ export interface MonthlyCompanyInput {
   inChamber: boolean;
   /** 当前在世成年家人 ID 集合，用于校验管事是否仍在世 */
   livingAdultKinIds: ReadonlySet<string>;
+  /** 自有农场是否直供棉花原料（令蒸汽纺织厂当月利润 +8%） */
+  farmCottonSupply?: boolean;
+  /** 自有农场是否直供羊毛原料（令手工作坊当月利润 +6%） */
+  farmWoolSupply?: boolean;
 }
 
 export interface MonthlyCompanyResult {
@@ -472,6 +476,12 @@ export const settleMonthlyCompanies = (
     }
     if (inChamber) {
       monthlyRate *= 1 + CHAMBER_PROFIT_BONUS;
+    }
+    if (co.typeId === 'textile_mill' && input.farmCottonSupply) {
+      monthlyRate *= 1.08;
+    }
+    if (co.typeId === 'workshop' && input.farmWoolSupply) {
+      monthlyRate *= 1.06;
     }
     // 经营波动：0.70–1.30 倍
     const factor = 0.7 + rng() * 0.6;

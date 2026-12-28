@@ -417,6 +417,64 @@ export const VICTIM_EVENTS: SimEventDef[] = [
 ];
 SIM_EVENTS.push(...VICTIM_EVENTS);
 
+/** 农场专属交互推演事件（仅由 farm.ts 按季节概率定向触发，不参与日常随机抽取） */
+const FARM_INTERACTIVE_EVENTS: SimEventDef[] = [
+  {
+    id: 'farm_locust_swarm',
+    title: '农事灾情',
+    headline: '蝗群遮天过境农田！',
+    icon: 'alert',
+    desc: '盛夏燥热，密密麻麻的蝗虫涌向家族田垄。立即花钱雇民夫挖沟扑打可将损失压低至 15%，任其啃噬将导致谷物与棉田减产 45%。',
+    when: () => false,
+    options: [
+      {
+        label: '雇民夫扑打蝗群',
+        hint: '稳妥 · 减损保产',
+        kind: 'safe',
+        requires: 1200,
+        result: { coins: -1200, text: '雇来民夫连夜点火挖沟扑打，将蝗灾减产压低至 15%。' },
+      },
+      {
+        label: '听天由命省下工钱',
+        hint: '高风险 · 减产严重',
+        kind: 'risky',
+        chance: 0.3,
+        success: { text: '阵风忽然改向吹散部分蝗群，但田间仍受损不轻。' },
+        failure: { text: '蝗群肆虐全田，本季谷物与棉花严重减产。' },
+      },
+    ],
+  },
+  {
+    id: 'farm_wartime_requisition',
+    title: '军粮统购',
+    headline: '军需官登门征购战时军粮',
+    icon: 'box',
+    desc: '前线吃紧，帝国军需署下令按市价八成统购名下三成存粮；也有商贩暗中传话，愿在黑市以市价 135% 吃下这批粮草。',
+    when: () => false,
+    options: [
+      {
+        label: '遵命配合军粮统购',
+        hint: '稳妥 · 声望 +1',
+        kind: 'safe',
+        result: { coins: 0, text: '按官定统购价交付三成存粮，获军需署通报表扬（声望 +1）。' },
+      },
+      {
+        label: '隐匿存粮走私黑市',
+        hint: '高风险 · 高价脱手',
+        kind: 'risky',
+        chance: 0.85,
+        success: { coins: 0, text: '连夜绕过检查哨，在黑市以高出市价三成半的价格成功脱手。' },
+        failure: {
+          coins: 0,
+          text: '粮车在城门被宪兵查获，三成存粮悉数没收。',
+          jail: { crime: '战时囤粮走私', months: 3, text: '并以战时囤粮走私罪名判处入狱 3 个月。' },
+        },
+      },
+    ],
+  },
+];
+SIM_EVENTS.push(...FARM_INTERACTIVE_EVENTS);
+
 export interface SimEventInstance {
   uid: string;
   defId: string;

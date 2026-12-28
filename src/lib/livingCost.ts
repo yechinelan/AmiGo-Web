@@ -74,6 +74,8 @@ export interface LivingCostInput {
   domesticSlaves?: number;
   /** 家中雇佣自由仆从人数 */
   hiredServants?: number;
+  /** 自有农场主粮口粮抵扣比例（最高 25%） */
+  farmGrainDiscountRate?: number;
 }
 
 /** 月度生活成本拆解结果 */
@@ -84,6 +86,8 @@ export interface LivingCostBreakdown {
   grossCost: number;
   serviceDiscountRate: number;
   serviceDiscountAmount: number;
+  farmGrainDiscountRate: number;
+  farmGrainDiscountAmount: number;
   totalCost: number;
   coveredByParents: boolean;
 }
@@ -99,6 +103,8 @@ export const calculateLivingCost = (input: LivingCostInput): LivingCostBreakdown
       grossCost: 0,
       serviceDiscountRate: 0,
       serviceDiscountAmount: 0,
+      farmGrainDiscountRate: 0,
+      farmGrainDiscountAmount: 0,
       totalCost: 0,
       coveredByParents: false,
     };
@@ -113,6 +119,8 @@ export const calculateLivingCost = (input: LivingCostInput): LivingCostBreakdown
       grossCost: 0,
       serviceDiscountRate: 0,
       serviceDiscountAmount: 0,
+      farmGrainDiscountRate: 0,
+      farmGrainDiscountAmount: 0,
       totalCost: 0,
       coveredByParents: true,
     };
@@ -136,7 +144,10 @@ export const calculateLivingCost = (input: LivingCostInput): LivingCostBreakdown
   );
   const serviceDiscountRate = Math.min(TOTAL_SERVICE_MAX_DISCOUNT, slaveDiscount + servantDiscount);
   const serviceDiscountAmount = Math.round(grossCost * serviceDiscountRate);
-  const totalCost = Math.max(0, grossCost - serviceDiscountAmount);
+  const farmGrainDiscountRate = Math.min(0.25, Math.max(0, input.farmGrainDiscountRate ?? 0));
+  const afterService = Math.max(0, grossCost - serviceDiscountAmount);
+  const farmGrainDiscountAmount = Math.round(afterService * farmGrainDiscountRate);
+  const totalCost = Math.max(0, afterService - farmGrainDiscountAmount);
 
   return {
     baseCost,
@@ -145,6 +156,8 @@ export const calculateLivingCost = (input: LivingCostInput): LivingCostBreakdown
     grossCost,
     serviceDiscountRate,
     serviceDiscountAmount,
+    farmGrainDiscountRate,
+    farmGrainDiscountAmount,
     totalCost,
     coveredByParents: false,
   };

@@ -70,6 +70,8 @@
     "noble_clash": { "title": "Conflict", "desc": "You accidentally collide with a noble's carriage. The coachman raises his whip as the lord leans out cursing.", "hint0": "Safe · Take bruises", "hint1": "High risk · Jail possible" },
     "swindled": { "title": "Temptation", "desc": "A well-dressed gentleman claims the North City railway is breaking ground and his last few stock certificates will double overnight.", "hint0": "Safe", "hint1": "High risk · Possible double" },
     "wage_theft": { "title": "Dispute", "desc": "Your employer keeps blaming tight cash flow and postponing your wages month after month.", "hint0": "Safe · Go to court", "hint1": "Risky" },
-    "robbery": { "title": "Mishap", "desc": "Two masked men leap from the alley and press a blade against your side.", "hint0": "Safe · Lose cash", "hint1": "Risky" }
+    "robbery": { "title": "Mishap", "desc": "Two masked men leap from the alley and press a blade against your side.", "hint0": "Safe · Lose cash", "hint1": "Risky" },
+    "farm_locust_swarm": { "title": "Farm Disaster", "desc": "Swarms of locusts descend on your fields in the summer heat. Paying {{amount}} {{symbol}} to hire villagers cuts losses to 15%; doing nothing costs 45% of grain and cotton yields.", "hint0": "Safe · Protect harvest", "hint1": "High risk · Heavy crop loss" },
+    "farm_wartime_requisition": { "title": "Grain Requisition", "desc": "With the front running low on rations, Imperial quartermasters order 30% of your stored grain sold at 80% market price, while smugglers offer 135% on the black market.", "hint0": "Safe · Reputation +1", "hint1": "High risk · Black-market profit" }
   }
 }
