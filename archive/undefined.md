@@ -15,7 +15,7 @@
 
 ## 现状
 
-每次「下个月」（`handleNextMonth`，[src/App.tsx](src/App.tsx)）只结算三项：
+每次「下个月」（`handleNextMonth`，[src/App.tsx](../src/App.tsx)）只结算三项：
 
 | 项目 | 现状 |
 | --- | --- |
@@ -129,9 +129,9 @@
 
 ## 现状
 
-[src/components/SimTab.tsx](src/components/SimTab.tsx) 只有 3 张写死的事件卡（`INITIAL_EVENTS`：职业抉择、工商业投资、自我深造），日期固定为 1871–1872 年，与当前游戏时间无关。点击任一选项都只是移除卡片，**没有任何数值结算**。事件文案默认玩家是成年在职者（"经理向你提供外派机会"），但玩家登记时只有 8 岁。
+[src/components/SimTab.tsx](../src/components/SimTab.tsx) 只有 3 张写死的事件卡（`INITIAL_EVENTS`：职业抉择、工商业投资、自我深造），日期固定为 1871–1872 年，与当前游戏时间无关。点击任一选项都只是移除卡片，**没有任何数值结算**。事件文案默认玩家是成年在职者（"经理向你提供外派机会"），但玩家登记时只有 8 岁。
 
-另外，个人中心的「推演战绩榜」上报的分数固定为 `18500`（[src/App.tsx](src/App.tsx) `handleSubmitScore`），与实际游玩无关。
+另外，个人中心的「推演战绩榜」上报的分数固定为 `18500`（[src/App.tsx](../src/App.tsx) `handleSubmitScore`），与实际游玩无关。
 
 ---
 
@@ -213,7 +213,7 @@ README 写的是结算「金币、健康度、声望、日志与胜负战绩」�
 
 ## 现状
 
-[src/components/LogTab.tsx](src/components/LogTab.tsx) 使用 8 条写死的示例日志（`INITIAL_LOG_ENTRIES`，从"0 岁 1870.01 出生"到"30 岁 1900.01 资产大突破"），与玩家实际行为无关，分类筛选为 `全部 / 成长 / 成就 / 转折 / 事业`。
+[src/components/LogTab.tsx](../src/components/LogTab.tsx) 使用 8 条写死的示例日志（`INITIAL_LOG_ENTRIES`，从"0 岁 1870.01 出生"到"30 岁 1900.01 资产大突破"），与玩家实际行为无关，分类筛选为 `全部 / 成长 / 成就 / 转折 / 事业`。
 
 示例日志与游戏机制也有冲突：日志写"0 岁出生在首都"，但游戏中出生登记时玩家已经 8 岁。
 
