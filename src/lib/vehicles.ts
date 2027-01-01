@@ -9,8 +9,12 @@
 // - 马场：家族产业，每月繁育、卖马分红，战乱年份军马需求大；偶有马瘟，当月没有收入还要付兽医费。
 // - 职业：车夫需要马车执照；马夫、驯马师不需要。
 
+import i18n from '../i18n';
 import { loadStored, saveStored } from './storage';
 import { currentRateEvent } from './bank';
+import { isSovietEra } from './historicalEvents';
+import { adjustForCpi } from './cpi';
+import type { LifeLogI18n } from './lifeLog';
 
 export type LicenseId = 'carriage' | 'car';
 export type VehicleId = 'draft_horses' | 'riding_horse' | 'thoroughbred' | 'carriage' | 'car' | 'yacht' | 'tank' | 'helicopter' | 'ranch';
@@ -55,6 +59,24 @@ export const VEHICLES: VehicleDef[] = [
 
 export const VEHICLE_KIND_LABEL: Record<VehicleKind, string> = { horse: '马匹', vehicle: '车辆', special: '游艇与特种', estate: '产业' };
 
+/** 返回当前语言下的执照名称 */
+export const licenseName = (def: Pick<LicenseDef, 'id' | 'name'>): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`license:licenses.${def.id}`, { defaultValue: def.name });
+};
+
+/** 返回当前语言下的车马分类标签 */
+export const vehicleKindLabel = (kind: VehicleKind): string => i18n.t(`license:kinds.${kind}`);
+
+/** 返回当前语言下的车马或产业名称与描述 */
+export const vehicleText = (def: Pick<VehicleDef, 'id' | 'name' | 'desc'>): { name: string; desc: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    name: translate(`license:vehicles.${def.id}.name`, { defaultValue: def.name }),
+    desc: translate(`license:vehicles.${def.id}.desc`, { defaultValue: def.desc }),
+  };
+};
+
 export const LICENSE_MIN_AGE = 16;
 /** 每月保养费占价格的比例（马场的经营开支已计入分红，不另收） */
 export const VEHICLE_UPKEEP_RATE = 0.01;
@@ -70,31 +92,31 @@ export interface Coachman {
   kind: CoachmanKind;
   name: string;
 }
-/** 雇佣车夫的月薪 */
-export const HIRED_COACHMAN_WAGE = 3_000;
-/** 买奴隶：一次性身价、每月口粮、声望变化 */
-export const SLAVE_PRICE = 8_000;
+/** 雇佣车夫的基准月薪（1870 年，按物价指数折算） */
+export const HIRED_COACHMAN_WAGE = 850;
+/** 买奴隶：一次性身价、每月基础口粮、声望变化 */
+export const SLAVE_PRICE = 12_000;
 export const SLAVE_FOOD = 300;
 export const SLAVE_REPUTATION = -3;
 /** 释放奴隶时声望回升 */
 export const FREE_SLAVE_REPUTATION = 1;
-/** 帝国灭亡的年份起不能再买奴隶 */
+/** 帝国灭亡的年份起不能再买奴隶（精确节点为 1920.02） */
 export const SLAVE_TRADE_ENDS = 1920;
-/** 买来的车夫每月逃跑概率：平时、历史大事件期间、欠口粮的月份 */
-export const SLAVE_ESCAPE_CHANCE = 0.02;
-export const SLAVE_ESCAPE_CHANCE_EVENT = 0.1;
+/** 买来的车夫每月逃跑概率：平时 0.5%、历史大事件期间 5%、欠口粮月份 30% */
+export const SLAVE_ESCAPE_CHANCE = 0.005;
+export const SLAVE_ESCAPE_CHANCE_EVENT = 0.05;
 export const SLAVE_ESCAPE_CHANCE_UNFED = 0.3;
 
 // ---------- 马场 ----------
 
-/** 马场每月分红占马场价格的比例区间（平均约 1.3%，年化约 15%） */
-export const RANCH_RETURN_MIN = 0.006;
-export const RANCH_RETURN_MAX = 0.02;
-/** 历史大事件期间军马需求大，分红 ×1.5 */
-export const RANCH_EVENT_MULTIPLIER = 1.5;
+/** 马场每月分红占马场价格的比例区间（平均约 0.8%，年化约 9.6% 毛回报） */
+export const RANCH_RETURN_MIN = 0.005;
+export const RANCH_RETURN_MAX = 0.011;
+/** 历史大事件期间军马需求大，分红 ×1.35 */
+export const RANCH_EVENT_MULTIPLIER = 1.35;
 /** 每月闹马瘟的概率与兽医费 */
 export const RANCH_PLAGUE_CHANCE = 0.05;
-export const RANCH_VET_FEE = 3_000;
+export const RANCH_VET_FEE = 2_500;
 
 // ---------- 存档 ----------
 
@@ -133,39 +155,91 @@ export interface GarageContext {
   coins: number;
   licenses: LicenseId[];
   vehicles: VehicleId[];
+  /** 当前家族阶层（奴籍不可考取执照或购置车马、产业） */
+  classId?: string;
 }
 
 /** 不能考这本执照的原因；可以考时返回 null */
 export const licenseBlocked = (def: LicenseDef, ctx: GarageContext): string | null => {
-  if (!ctx.isRegistered) return '请先完成出生登记';
-  if (ctx.licenses.includes(def.id)) return `已持有${def.name}`;
-  if (ctx.year < def.fromYear) return `${def.fromYear} 年后才开设${def.name}考试`;
-  if (ctx.age < LICENSE_MIN_AGE) return `年满 ${LICENSE_MIN_AGE} 岁才能报考（当前 ${ctx.age} 岁）`;
-  if (ctx.coins < def.fee) return `考试费不足：需要 ${def.fee.toLocaleString()}`;
+  const name = licenseName(def);
+  if (!ctx.isRegistered) {
+    return i18n.t('license:blocked.notRegistered');
+  }
+  if (ctx.classId === 'slave') {
+    return i18n.t('license:blocked.enslaved');
+  }
+  if (ctx.licenses.includes(def.id)) {
+    return i18n.t('license:blocked.alreadyLicensed', { name });
+  }
+  if (ctx.year < def.fromYear) {
+    return i18n.t('license:blocked.licenseYear', { year: def.fromYear, name });
+  }
+  if (ctx.age < LICENSE_MIN_AGE) {
+    return i18n.t('license:blocked.licenseAge', { min: LICENSE_MIN_AGE, age: ctx.age });
+  }
+  if (ctx.coins < def.fee) {
+    return i18n.t('license:blocked.examFeeShort', { fee: def.fee.toLocaleString() });
+  }
   return null;
 };
 
 /** 不能买的原因；可以买时返回 null */
 export const purchaseBlocked = (def: VehicleDef, ctx: GarageContext): string | null => {
-  if (!ctx.isRegistered) return '请先完成出生登记';
-  if (ctx.vehicles.includes(def.id)) return `家里已有${def.name}`;
-  if (ctx.year < def.fromYear) return `${def.fromYear} 年后才有${def.name}出售`;
-  if (ctx.coins < def.price) return `现金不足：需要 ${def.price.toLocaleString()}`;
+  const name = vehicleText(def).name;
+  if (!ctx.isRegistered) {
+    return i18n.t('license:blocked.notRegistered');
+  }
+  if (ctx.classId === 'slave') {
+    return i18n.t('license:blocked.enslaved');
+  }
+  if (ctx.vehicles.includes(def.id)) {
+    return i18n.t('license:blocked.alreadyOwned', { name });
+  }
+  if (ctx.year < def.fromYear) {
+    return i18n.t('license:blocked.vehicleYear', { year: def.fromYear, name });
+  }
+  if (ctx.coins < def.price) {
+    return i18n.t('license:blocked.cashShort', { price: def.price.toLocaleString() });
+  }
   return null;
 };
 
-/** 不能买奴隶的原因；可以买时返回 null */
-export const slaveBlocked = (ctx: { isRegistered: boolean; year: number; coins: number; coachman: Coachman | null }): string | null => {
-  if (!ctx.isRegistered) return '请先完成出生登记';
-  if (ctx.coachman) return '家里已经有车夫';
-  if (ctx.year >= SLAVE_TRADE_ENDS) return '帝国灭亡后奴隶买卖已被废除';
-  if (ctx.coins < SLAVE_PRICE) return `现金不足：需要 ${SLAVE_PRICE.toLocaleString()}`;
+/** 不能买奴隶的原因；可以买时返回 null（1920.02 阿苏建立起废除奴隶买卖） */
+export const slaveBlocked = (ctx: {
+  isRegistered: boolean;
+  year: number;
+  month?: number;
+  coins: number;
+  coachman: Coachman | null;
+  classId?: string;
+}): string | null => {
+  if (!ctx.isRegistered) {
+    return i18n.t('license:blocked.notRegistered');
+  }
+  if (ctx.classId === 'slave') {
+    return i18n.t('license:blocked.enslaved');
+  }
+  if (ctx.coachman) {
+    return i18n.t('license:blocked.hasCoachman');
+  }
+  if (isSovietEra(ctx.year, ctx.month ?? 2)) {
+    return i18n.t('license:blocked.slaveAbolished');
+  }
+  if (ctx.coins < SLAVE_PRICE) {
+    return i18n.t('license:blocked.cashShort', { price: SLAVE_PRICE.toLocaleString() });
+  }
   return null;
 };
 
 export const vehicleUpkeep = (def: VehicleDef) => (def.kind === 'estate' ? 0 : Math.round(def.price * VEHICLE_UPKEEP_RATE));
 export const vehicleResale = (def: VehicleDef) => Math.round(def.price * VEHICLE_RESALE_RATE);
-export const coachmanCost = (c: Coachman | null) => (!c ? 0 : c.kind === 'hired' ? HIRED_COACHMAN_WAGE : SLAVE_FOOD);
+export const coachmanCost = (c: Coachman | null, year = 1870, month = 1) => {
+  if (!c) {
+    return 0;
+  }
+  const base = c.kind === 'hired' ? HIRED_COACHMAN_WAGE : SLAVE_FOOD;
+  return adjustForCpi(base, year, month);
+};
 
 /** 家族马匹、车辆与马场按转卖价计的总价值（计入资产净值） */
 export const vehiclesValue = (vehicles: VehicleId[]) =>
@@ -194,6 +268,11 @@ export interface GarageMonthInput {
   /** 付完其他开销后可用的现金（不含本月马场分红） */
   cash: number;
   year: number;
+  month?: number;
+  /** 马场奴工带来的分红加成比例（例如 2 名奴工 = 0.24） */
+  estateSlaveRanchBonus?: number;
+  /** 家族在编私兵人数（大于 0 时压低奴隶逃跑率） */
+  privateTroops?: number;
 }
 
 export interface GarageSettlement {
@@ -208,15 +287,27 @@ export interface GarageSettlement {
   /** 结算后的车夫；与输入相同时为同一对象 */
   coachman: Coachman | null;
   notes: string[];
-  /** [标题, 描述] 写入人生日志 */
-  logs: Array<[string, string]>;
+  /** [标题, 描述, 可选多语言键] 写入人生日志 */
+  logs: Array<[string, string, LifeLogI18n?]>;
 }
 
 export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.random): GarageSettlement => {
-  const { vehicles, licenses, year } = input;
+  const { vehicles, licenses, year, month = 1 } = input;
   const notes: string[] = [];
-  const logs: Array<[string, string]> = [];
+  const logs: Array<[string, string, LifeLogI18n?]> = [];
   const event = currentRateEvent(year);
+
+  let coachman = input.coachman;
+  // 1920.02 阿苏建立后无偿强制解放存量奴隶车夫
+  if (coachman?.kind === 'slave' && isSovietEra(year, month)) {
+    notes.push(i18n.t('game:monthNotes.slaveCoachmanEmancipated', { name: coachman.name }));
+    logs.push([
+      `车夫${coachman.name}获解放`,
+      '阿米诺斯苏维埃人民共和国废除奴隶制，买来的车夫无偿重获自由。',
+      { key: 'coachmanEmancipated', params: { name: coachman.name } },
+    ]);
+    coachman = null;
+  }
 
   // 马场：先结算分红（马瘟当月没有收入，还要付兽医费）
   let ranchIncome = 0;
@@ -225,39 +316,60 @@ export const settleGarage = (input: GarageMonthInput, rng: () => number = Math.r
   if (ranch) {
     if (rng() < RANCH_PLAGUE_CHANCE) {
       vetFee = RANCH_VET_FEE;
-      notes.push('🐴 马场闹马瘟，本月没有收成');
-      logs.push(['马场闹马瘟', `马匹染病，本月卖不出马，还要付兽医费 ${RANCH_VET_FEE.toLocaleString()}。`]);
+      notes.push(i18n.t('game:monthNotes.ranchPlague'));
+      logs.push([
+        '马场闹马瘟',
+        `马匹染病，本月卖不出马，还要付兽医费 ${RANCH_VET_FEE.toLocaleString()}。`,
+        { key: 'ranchPlague', params: { fee: RANCH_VET_FEE.toLocaleString() } },
+      ]);
     } else {
       const rate = RANCH_RETURN_MIN + rng() * (RANCH_RETURN_MAX - RANCH_RETURN_MIN);
-      ranchIncome = Math.round(ranch.price * rate * (event ? RANCH_EVENT_MULTIPLIER : 1));
-      notes.push(`马场 +${ranchIncome.toLocaleString()}${event ? '（军马抢手）' : ''}`);
+      const slaveMultiplier = 1 + Math.max(0, input.estateSlaveRanchBonus ?? 0);
+      ranchIncome = Math.round(ranch.price * rate * (event ? RANCH_EVENT_MULTIPLIER : 1) * slaveMultiplier);
+      notes.push(
+        event
+          ? i18n.t('game:monthNotes.ranchIncomeWar', { amount: ranchIncome.toLocaleString() })
+          : i18n.t('game:monthNotes.ranchIncome', { amount: ranchIncome.toLocaleString() }),
+      );
     }
   }
 
-  let coachman = input.coachman;
-  const upkeep = vehicles.reduce((sum, id) => sum + vehicleUpkeep(vehicleById(id)!), 0) + coachmanCost(coachman) + vetFee;
+  const upkeep = vehicles.reduce((sum, id) => sum + vehicleUpkeep(vehicleById(id)!), 0) + coachmanCost(coachman, year, month) + vetFee;
   let paid = 0;
   let unpaid = false;
   if (upkeep > 0) {
     if (input.cash + ranchIncome >= upkeep) {
       paid = upkeep;
-      notes.push(`车马开销 -${upkeep.toLocaleString()}`);
+      notes.push(i18n.t('game:monthNotes.vehicleUpkeep', { amount: upkeep.toLocaleString() }));
     } else {
       unpaid = true;
-      notes.push('⚠️ 养不起车马，本月只能步行');
+      notes.push(i18n.t('game:monthNotes.vehicleUnpaid'));
     }
   }
 
-  // 车夫：欠薪的雇工辞工；买来的车夫可能逃跑
+  // 车夫：欠薪的雇工辞工；买来的车夫可能逃跑（家有私兵时日常与动乱逃跑率减半）
   if (coachman?.kind === 'hired' && unpaid) {
-    notes.push(`⚠️ 车夫${coachman.name}因欠薪辞工`);
-    logs.push([`车夫${coachman.name}辞工`, '付不起工钱，雇来的车夫辞工离开。']);
+    notes.push(i18n.t('game:monthNotes.coachmanQuit', { name: coachman.name }));
+    logs.push([
+      `车夫${coachman.name}辞工`,
+      '付不起工钱，雇来的车夫辞工离开。',
+      { key: 'coachmanQuit', params: { name: coachman.name } },
+    ]);
     coachman = null;
   } else if (coachman?.kind === 'slave') {
-    const chance = unpaid ? SLAVE_ESCAPE_CHANCE_UNFED : event ? SLAVE_ESCAPE_CHANCE_EVENT : SLAVE_ESCAPE_CHANCE;
+    const baseChance = unpaid ? SLAVE_ESCAPE_CHANCE_UNFED : event ? SLAVE_ESCAPE_CHANCE_EVENT : SLAVE_ESCAPE_CHANCE;
+    const chance = !unpaid && (input.privateTroops ?? 0) > 0 ? baseChance * 0.5 : baseChance;
     if (rng() < chance) {
-      notes.push(`⚠️ 车夫${coachman.name}逃跑了`);
-      logs.push([`车夫${coachman.name}逃跑`, unpaid ? '断了口粮，买来的车夫趁夜逃走。' : event ? `趁${event.title}的动乱，买来的车夫逃走了。` : '买来的车夫趁夜逃走了。']);
+      notes.push(i18n.t('game:monthNotes.coachmanEscaped', { name: coachman.name }));
+      logs.push([
+        `车夫${coachman.name}逃跑`,
+        unpaid ? '断了口粮，买来的车夫趁夜逃走。' : event ? `趁${event.title}的动乱，买来的车夫逃走了。` : '买来的车夫趁夜逃走了。',
+        unpaid
+          ? { key: 'coachmanEscapedStarved', params: { name: coachman.name } }
+          : event
+            ? { key: 'coachmanEscapedUnrest', params: { name: coachman.name, event: event.title, rateEventYear: event.fromYear } }
+            : { key: 'coachmanEscaped', params: { name: coachman.name } },
+      ]);
       coachman = null;
     }
   }

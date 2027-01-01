@@ -1,0 +1,32 @@
+{
+  "title": "Imperial Taxes",
+  "notRegistered": "Complete birth registration to view your tax ledger",
+  "arrearsTitle": "Tax Arrears: {{amount}}",
+  "arrearsDesc": "Overdue for {{months}} months; unpaid taxes incur a 20% annual penalty and reputation loss, and prolonged insolvency leads to debt slavery.",
+  "payArrears": "Pay Arrears",
+  "previewTitle": "Projected Annual Assessment (Collected Every Jan)",
+  "surtaxBadge": "Wartime Surtax +{{pct}}%",
+  "ytdIncome": "YTD Taxable Income",
+  "estimatedTotal": "Projected Tax Due",
+  "pollTax": "Poll Tax (Class & CPI)",
+  "exemptNoble": "Exempt (Noble/Royal Privilege)",
+  "incomeTax": "Progressive Income Tax (0%/5%/10%/18%)",
+  "propertyTax": "Multi-Property Tax (Primary Exempt)",
+  "surtax": "Imperial & Wartime Surtax",
+  "penalty": "Arrears Late Penalty (20%)",
+  "rules": "Assessed every January based on prior-year income and extra properties; deducted from cash first, then active bank deposits.",
+  "historyTitle": "Past Tax Bills",
+  "noHistory": "No annual tax bills assessed yet",
+  "billYear": "{{year}} Tax Assessment",
+  "pollShort": "Poll {{amount}}",
+  "incomeShort": "Income {{amount}}",
+  "propShort": "Property {{amount}}",
+  "surtaxShort": "Surtax {{amount}}",
+  "paidSummary": "Paid: Cash {{cash}} · Deposits {{deposit}}",
+  "unpaidShort": "Added Arrears {{amount}}",
+  "toast": {
+    "noCash": "Not enough cash to pay arrears",
+    "cleared": "Paid {{amount}}; tax arrears cleared",
+    "partial": "Paid {{amount}}; remaining arrears {{remaining}}"
+  }
+}

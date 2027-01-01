@@ -1,0 +1,26 @@
+{
+  "title": "物價與生活帳單",
+  "cpiTitle": "{{year}} 年帝國物價指數",
+  "wageLag": "名目工資通膨係數",
+  "realPurchasingPower": "目前實際購買力",
+  "noSubsidyNote": "卡羅尼亞帝國時期無物價補貼制度，戰亂年份物價跳漲且名目工資滯後，生活成本與口糧隨指數上浮。",
+  "livingTitle": "當月階層生活與家庭撫養費",
+  "coveredByParents": "未成年（父母承擔）",
+  "baseClass": "本人階層體面開銷",
+  "spouseCost": "配偶共同生活費",
+  "childrenCost": "未成年子女撫養（{{count}} 人）",
+  "serviceDiscount": "家奴/僕從家政抵扣（-{{pct}}%）",
+  "farmGrainDiscount": "自有農場口糧抵扣（-{{pct}}%）",
+  "retainersTitle": "府邸奴僕、私兵與死士月度供養",
+  "retainersMonthly": "每月合計 {{amount}}",
+  "manageRetainers": "管理府邸",
+  "retainersSummary": "家奴 {{domestic}} · 自由僕從 {{servants}} · 莊園奴工 {{estate}} · 私兵 {{troops}} · 死士 {{guards}}",
+  "shocks": {
+    "gnatis": "格納提斯運動引發罷工與戒嚴，市面物價上浮 +6%。",
+    "eagle": "神鷹軍大起義與俄軍干涉推高糧價，物價上浮 +12%。",
+    "rev1905": "1905 再革命動盪導致商路受阻，物價上浮 +10%。",
+    "ww1": "一戰徵兵與戰時動員令物資緊缺，物價暴漲 +25%。",
+    "collapse": "沙俄崩潰與地方割據引發惡性通膨，物價飆升 +50%。",
+    "soviet": "阿蘇建立初期體制轉型與物資統籌，物價維持 +40% 高位。"
+  }
+}

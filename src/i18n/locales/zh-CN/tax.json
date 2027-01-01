@@ -1,0 +1,32 @@
+{
+  "title": "帝国税单",
+  "notRegistered": "请先完成出生登记以查看税务档案",
+  "arrearsTitle": "当前欠税：{{amount}}",
+  "arrearsDesc": "已连续拖欠 {{months}} 个月；欠税次年加收 20% 滞纳金并扣声望，长期资不抵债将依法抵债为奴。",
+  "payArrears": "补缴欠税",
+  "previewTitle": "下年度预计税单（每年 1 月计征）",
+  "surtaxBadge": "战时附加税 +{{pct}}%",
+  "ytdIncome": "本年累计应税收入",
+  "estimatedTotal": "预计应缴税额",
+  "pollTax": "人头税（按阶层与物价）",
+  "exemptNoble": "贵族/皇族特权免征",
+  "incomeTax": "阶梯所得税（0%/5%/10%/18%）",
+  "propertyTax": "多套房产税（主居所免征）",
+  "surtax": "苛捐与战时附加税",
+  "penalty": "旧欠税滞纳金（20%）",
+  "rules": "每年 1 月按上年累计收入与名下多套房产自动征税；优先扣除现金，不足部分自动从活跃银行存款划扣。",
+  "historyTitle": "历年税单记录",
+  "noHistory": "尚未产生年度税单",
+  "billYear": "{{year}} 年度税单",
+  "pollShort": "人头税 {{amount}}",
+  "incomeShort": "所得税 {{amount}}",
+  "propShort": "房产税 {{amount}}",
+  "surtaxShort": "附加税 {{amount}}",
+  "paidSummary": "实缴：现金 {{cash}} · 存款 {{deposit}}",
+  "unpaidShort": "新增欠税 {{amount}}",
+  "toast": {
+    "noCash": "现金不足，无法补缴欠税",
+    "cleared": "已补缴欠税 {{amount}}，欠税已结清",
+    "partial": "已补缴 {{amount}}，尚欠 {{remaining}}"
+  }
+}

@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+import { adjustForCpi } from './cpi';
 // 特质（undefined.md 第 27 题）：每个人物 1–3 个，子嗣按概率遗传父母的特质
 // 本文件不依赖 family.ts，避免循环引用。
 
@@ -32,7 +34,18 @@ export const MAX_TRAITS = 3;
 export const TWIN_CHANCE_WITH_TRAIT = 0.2;
 
 export const traitById = (id: string) => TRAITS.find((t) => t.id === id);
-export const traitNames = (ids: string[] | undefined) => (ids ?? []).map((id) => traitById(id)?.name ?? id);
+
+/** 返回当前语言下的特质名称与效果说明 */
+export const traitText = (id: string): { name: string; desc: string } => {
+  const def = traitById(id);
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    name: translate(`game:traits.${id}.name`, { defaultValue: def?.name ?? id }),
+    desc: translate(`game:traits.${id}.desc`, { defaultValue: def?.desc ?? '' }),
+  };
+};
+
+export const traitNames = (ids: string[] | undefined) => (ids ?? []).map((id) => traitText(id).name);
 
 const compatible = (current: string[], id: string) =>
   !current.includes(id) && !current.some((c) => traitById(c)?.conflicts?.includes(id) || traitById(id)?.conflicts?.includes(c));
@@ -100,13 +113,20 @@ export const fertileMaxAge = (gender: string | null | undefined, traits?: string
   return FERTILITY_TRAITS.some((id) => traits?.includes(id)) ? FERTILE_MAX_AGE_EXTENDED[gender] : FERTILE_MAX_AGE[gender];
 };
 
-/** 保养：每次花费 MAINTENANCE_COST，有 MAINTENANCE_CHANCE 概率获得一项还没有的「精力旺盛」或「富养」 */
-export const MAINTENANCE_COST = 20000;
+/** 保养：每次基准花费 MAINTENANCE_COST（1870 基准，按当月 CPI 折算），有 MAINTENANCE_CHANCE 概率获得「精力旺盛」或「富养」 */
+export const MAINTENANCE_COST = 12_000;
 export const MAINTENANCE_CHANCE = 0.25;
 /** 简洁模式每月自动保养时的概率（低于手动保养） */
 export const SIMPLE_MAINTENANCE_CHANCE = 0.1;
-/** 自动保养时至少保留的现金 */
-export const SIMPLE_MAINTENANCE_RESERVE = 50000;
+/** 自动保养时至少保留的基准现金（1870 基准，按当月 CPI 折算） */
+export const SIMPLE_MAINTENANCE_RESERVE = 30_000;
+
+/** 按当月帝国物价指数折算单次保养调理费用 */
+export const maintenanceCostAt = (year = 1870, month = 1): number => adjustForCpi(MAINTENANCE_COST, year, month);
+
+/** 按当月帝国物价指数折算简洁模式自动保养最低保留现金 */
+export const simpleMaintenanceReserveAt = (year = 1870, month = 1): number =>
+  adjustForCpi(SIMPLE_MAINTENANCE_RESERVE, year, month);
 
 export const rollMaintenance = (
   traits: string[],

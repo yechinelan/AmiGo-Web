@@ -1,9 +1,5 @@
-// 零花与俸禄（undefined.md 第 36 题，用户 2026-11-14 决定）
-// - 在职（正式工作或童工）的月份发俸禄（BASE_STIPEND）；不在职的月份改由父母给零花
-// - 零花 = 每位在世且好感度 > 30% 的父母：月收入 × 年龄比例 × 好感度 × 关系系数
-//   - 年龄比例：8–11 岁 3%、12–15 岁 5%、16 岁起 8%
-//   - 继父 / 继母只给一半；私生子女（继承上来的）再减半
-// - 失业补贴：阿米诺斯维基中卡罗尼亚帝国时期没有失业救济的设定（失业救济是联邦时代工党的主张），暂不发放
+// 父母零花钱结算：待业月份按父母实际月收入、年龄比例、好感度与亲缘系数发放。
+// 22 岁及以上成年待业时零花减半并受月度上限约束，防止高阶层无业空转刷钱。
 
 import type { ClassId } from './lineage';
 import { buildFamilyMembers, FamilyState, FamilyViewParams } from './family';
@@ -12,44 +8,65 @@ import { buildFamilyMembers, FamilyState, FamilyViewParams } from './family';
 export const ALLOWANCE_MIN_AFFINITY = 30;
 export const STEP_PARENT_FACTOR = 0.5;
 export const ILLEGITIMATE_FACTOR = 0.5;
+/** 满 22 岁仍待业时父母零花减半 */
+export const ADULT_ALLOWANCE_AGE = 22;
+export const ADULT_ALLOWANCE_FACTOR = 0.5;
 
-/** 零花占父母月收入的比例（随年龄增长） */
-export const allowanceRate = (age: number): number => (age < 12 ? 0.03 : age < 16 ? 0.05 : 0.08);
+/** 单亲每月零花上限（按出身阶层分层，避免高阶层无业无限滚雪球） */
+export const ALLOWANCE_PARENT_CAP: Record<ClassId, number> = {
+  slave: 0,
+  beggar: 120,
+  commoner: 400,
+  modest: 800,
+  middle: 2_000,
+  merchant: 5_000,
+  noble: 10_000,
+  royal: 20_000,
+};
 
-/** 父母职业 → 月收入（₽）。正式岗位月薪约 1.4 万–7 万 ₽（日薪 × 22），以此为参照 */
+/** 零花占父母月收入的比例（随年龄增长；22 岁及以上减半） */
+export const allowanceRate = (age: number): number => {
+  const base = age < 12 ? 0.03 : age < 16 ? 0.05 : 0.08;
+  return age >= ADULT_ALLOWANCE_AGE ? base * ADULT_ALLOWANCE_FACTOR : base;
+};
+
+/** 父母职业 → 月收入（₽），与 1870 帝国新工资基准（1,100–9,500 ₽/月）对齐 */
 export const PARENT_INCOME: Record<string, number> = {
+  // 奴隶
+  庄园奴工: 0, 织坊奴婢: 0, 马厩苦役: 0, 浆洗奴婢: 0, 矿场苦役: 0, 灶房奴婢: 0,
   // 乞丐
-  街头乞讨: 300, 码头零工: 2000, 拾荒: 600, 流浪卖艺: 900, 洗衣帮工: 1200,
+  街头乞讨: 180, 码头零工: 550, 拾荒: 250, 流浪卖艺: 350, 洗衣帮工: 420,
   // 平民
-  纺织厂工人: 14000, 纺织厂女工: 12000, 佃农: 9000, 农妇: 6000, 搬运工: 11000, 洗衣妇: 7000, 矿工: 16000, 帮佣: 8000, 铁路工人: 15000,
+  纺织厂工人: 1_300, 纺织厂女工: 1_150, 佃农: 950, 农妇: 700, 搬运工: 1_200, 洗衣妇: 800, 矿工: 1_850, 帮佣: 900, 铁路工人: 1_550,
   // 小康
-  杂货铺店主: 22000, 裁缝: 18000, 木匠师傅: 20000, 小学教员: 17000, 邮局书记员: 19000, 织布作坊主: 26000,
-  小店主: 22000, 工匠: 20000, 书记员: 19000, 教员: 17000,
+  杂货铺店主: 2_800, 裁缝: 2_200, 木匠师傅: 2_500, 小学教员: 2_100, 邮局书记员: 2_400, 织布作坊主: 3_400,
+  小店主: 2_800, 工匠: 2_500, 书记员: 2_400, 教员: 2_100,
   // 中产
-  医生: 55000, 学堂教师: 30000, 工程师: 50000, 药剂师: 38000, 律政士: 60000, 商行账房: 32000, 教师: 30000,
+  医生: 6_200, 学堂教师: 3_600, 工程师: 5_400, 药剂师: 4_200, 律政士: 6_500, 商行账房: 3_800, 教师: 3_600,
   // 富商
-  商行东家: 180000, 商行女掌柜: 120000, 银行家: 300000, 慈善会董事: 80000, 船运公司老板: 250000, 珠宝店东家: 150000,
-  银行经理: 150000, 船运商: 220000,
+  商行东家: 18_000, 商行女掌柜: 12_000, 银行家: 28_000, 慈善会董事: 9_500, 船运公司老板: 24_000, 珠宝店东家: 16_000,
+  银行经理: 15_000, 船运商: 20_000,
   // 贵族
-  世袭男爵: 350000, 男爵夫人: 120000, 宫廷侍从官: 250000, 伯爵夫人: 150000, 将军: 300000, 贵族沙龙女主人: 100000,
-  宫廷官员: 250000, 军官: 120000, 庄园主: 300000,
+  世袭男爵: 45_000, 男爵夫人: 18_000, 宫廷侍从官: 32_000, 伯爵夫人: 20_000, 将军: 38_000, 贵族沙龙女主人: 14_000,
+  宫廷官员: 30_000, 军官: 16_000, 庄园主: 42_000,
   // 皇族
-  '亲王（纳海王朝宗室）': 2000000, 王妃: 800000, 亲王: 2000000, 公主: 600000, 宗室大臣: 1200000,
+  '亲王（纳海王朝宗室）': 180_000, 王妃: 80_000, 亲王: 180_000, 公主: 60_000, 宗室大臣: 120_000,
   // 瓦伦丁家族
-  帝国前皇家首席工匠: 300000, 高级机械总工程师: 120000, 帝国医学院讲师: 60000, 远洋商队船长: 80000,
+  帝国前皇家首席工匠: 40_000, 高级机械总工程师: 18_000, 帝国医学院讲师: 7_500, 远洋商队船长: 10_000,
   // 配偶候选人的职业（继承后成为继承人的父母）
-  裁缝铺店主: 22000, 医院护理员: 15000, 钟表匠: 24000, 画师: 20000, 纺织厂工头: 22000, 报社编辑: 28000,
+  裁缝铺店主: 2_800, 医院护理员: 1_900, 钟表匠: 3_000, 画师: 2_500, 纺织厂工头: 2_600, 报社编辑: 3_400,
 };
 
 /** 职业不在表中时按家族阶层估算 */
 export const CLASS_PARENT_INCOME: Record<ClassId, number> = {
-  beggar: 800,
-  commoner: 11000,
-  modest: 20000,
-  middle: 45000,
-  merchant: 180000,
-  noble: 250000,
-  royal: 1500000,
+  slave: 0,
+  beggar: 350,
+  commoner: 1_300,
+  modest: 2_600,
+  middle: 5_200,
+  merchant: 18_000,
+  noble: 36_000,
+  royal: 140_000,
 };
 
 export const parentIncome = (occupation: string, classId: string): number =>
@@ -82,20 +99,27 @@ export const computeAllowance = (
   classId: string,
   illegitimate = false,
 ): { total: number; parts: AllowancePart[] } => {
+  const cap = ALLOWANCE_PARENT_CAP[classId as ClassId] ?? ALLOWANCE_PARENT_CAP.commoner;
   const parts: AllowancePart[] = parents
     .filter((p) => p.status !== '已故')
     .map((p) => {
+      if (classId === 'slave') {
+        return { name: p.name, relation: p.relation, amount: 0, reason: '身负奴籍，无力给付零花' };
+      }
       if (p.affinity <= ALLOWANCE_MIN_AFFINITY) {
         return { name: p.name, relation: p.relation, amount: 0, reason: `好感度 ${p.affinity}% 不足 ${ALLOWANCE_MIN_AFFINITY}%` };
       }
-      if (p.income === 0) return { name: p.name, relation: p.relation, amount: 0, reason: `${p.occupation}，没有收入` };
-      const amount = Math.round(
+      if (p.income === 0) {
+        return { name: p.name, relation: p.relation, amount: 0, reason: `${p.occupation}，没有收入` };
+      }
+      const raw = Math.round(
         (p.income ?? parentIncome(p.occupation, classId)) *
           allowanceRate(age) *
           (p.affinity / 100) *
           (isStepParent(p.relation) ? STEP_PARENT_FACTOR : 1) *
           (illegitimate ? ILLEGITIMATE_FACTOR : 1),
       );
+      const amount = Math.min(cap, raw);
       return { name: p.name, relation: p.relation, amount };
     });
   return { total: parts.reduce((s, p) => s + p.amount, 0), parts };

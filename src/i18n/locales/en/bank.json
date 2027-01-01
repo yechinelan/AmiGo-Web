@@ -1,0 +1,199 @@
+{
+  "toast": {
+    "openFeeShort": "Not enough cash on hand for the opening fee ({{fee}} {{symbol}})!",
+    "opened": "Account opened at [{{bank}}]! Card No.: {{card}}",
+    "depositInvalid": "Please enter a valid deposit amount",
+    "cashShort": "Insufficient cash on hand!",
+    "deposited": "Deposited {{amount}} {{symbol}} into savings!",
+    "withdrawInvalid": "Please enter a valid withdrawal amount",
+    "depositShort": "Insufficient savings balance at this bank!",
+    "withdrawn": "Withdrew {{amount}} {{symbol}} in cash!",
+    "overLimit": "Exceeds this bank's maximum credit limit ({{limit}} {{symbol}})!",
+    "loanInvalid": "Please enter a valid loan amount",
+    "noIncomeForLoan": "No verifiable salary or rental income on record; unable to borrow right now!",
+    "overIncomeLimit": "Total debt across all banks cannot exceed {{multiple}}x annual income (cap {{cap}} {{symbol}}, remaining {{remaining}} {{symbol}})!",
+    "loaned": "Borrowed {{amount}} {{symbol}}; funds credited!",
+    "repayInvalid": "Please enter a valid repayment amount",
+    "repayNoCash": "Insufficient cash to repay!",
+    "noLoan": "No outstanding loan at this bank!",
+    "repaid": "Repaid {{amount}} {{symbol}} of your loan!",
+    "liquidated": "This Russian-linked bank was liquidated after the 1920 fall of the Empire and no longer accepts transactions"
+  },
+  "title": "Banking",
+  "totalAssets": "Total Banking Assets (Savings + Cash + Gold)",
+  "openedCount": "{{opened}} / {{total}} banks opened",
+  "overview": "📊 Wealth Overview",
+  "cash": "Cash on Hand",
+  "depositTotal": "Total Deposits",
+  "loanTotal": "Total Loans",
+  "rateEvent": "Current Crisis: {{title}} ({{from}}–{{to}})",
+  "rateEventDesc": "{{desc}} All bank loan APRs increased by {{rate}}.",
+  "chooseBank": "Select a bank to manage or open a new account:",
+  "loanRate": "Loan {{rate}}",
+  "cardNo": "Card: {{card}}",
+  "enter": "Enter Bank",
+  "viewHistory": "View Ledger",
+  "liquidatedBadge": "Liquidated",
+  "liquidatedClosed": "Closed",
+  "liquidatedDesc": "Following the fall of the Empire in Feb 1920, this Russian-linked bank was liquidated and permanently closed.",
+  "openFree": "Open Free Account",
+  "openFee": "Open Account ({{fee}}k {{symbol}})",
+  "depositBalance": "Deposits: ",
+  "loanBalance": "Loans: ",
+  "accountCard": "Account Card: {{card}}",
+  "switchBank": "Switch Bank",
+  "termDeposit": "Bank Term Deposit",
+  "bankLoan": "Bank Loan Balance",
+  "tabs": {
+    "deposit": "Deposits",
+    "loan": "Loans",
+    "history": "History"
+  },
+  "depositZone": "{{bank}} Deposits",
+  "amount": "Amount:",
+  "cashOnHand": "Cash: {{coins}} {{symbol}}",
+  "amountPlaceholder": "Enter amount",
+  "allCash": "Max",
+  "plusWan": "+{{n}}0k",
+  "deposit": "Deposit",
+  "withdraw": "Withdraw",
+  "borrowed": "Current Loan Balance:",
+  "currentRate": "Current Annual Loan Rate:",
+  "interestRule": "Interest settles monthly: deducted from cash first, then bank deposits, then added to principal",
+  "remainingLimit": "Available Credit:",
+  "incomeCapLabel": "Total Credit Cap ({{income}} {{symbol}}/yr × {{multiple}}):",
+  "quickLoan": "Quick Loan:",
+  "loanAmount": "Borrow {{n}}0k {{symbol}}",
+  "customLoanLabel": "Custom Loan Amount:",
+  "customLoanPlaceholder": "Enter loan amount",
+  "maxLoanBtn": "Max",
+  "applyLoan": "Borrow",
+  "repayLabel": "Repay Loan:",
+  "repayPlaceholder": "Enter repayment amount",
+  "repay": "Repay",
+  "historyTitle": "{{bank}} Transaction History",
+  "historyCount": "{{count}} entries",
+  "banks": {
+    "aminoac": {
+      "name": "Bank Of Aminoac",
+      "shortName": "Bank Of Aminoac",
+      "type": "Commercial Giant",
+      "rate": "3.2% APR Demand",
+      "badge": "No Open Fee",
+      "desc": "Core commercial and retail bank of the Aminoac Empire, offering fast settlement and flexible liquidity."
+    },
+    "aminoac_savings": {
+      "name": "Aminoac Savings Bank",
+      "shortName": "Aminoac Savings Bank",
+      "type": "Official Savings",
+      "rate": "4.0% APR Term",
+      "badge": "Guaranteed",
+      "desc": "Backed directly by the Royal Treasury of Aminoac, specializing in steady term deposits and long-term yield."
+    },
+    "russia_invest": {
+      "name": "Russian Investment Bank",
+      "shortName": "Russian Investment Bank",
+      "type": "Capital Investment",
+      "rate": "4.0%–6.0% Floating",
+      "badge": "High Credit",
+      "desc": "Multinational heavy-industry and energy venture syndicate offering high credit limits."
+    },
+    "joint_bank": {
+      "name": "Joint Russo-Aminoac Bank (Nohui)",
+      "shortName": "Russo-Aminoac Joint Bank",
+      "type": "Multinational Syndicate",
+      "rate": "6.0% APR Premier",
+      "badge": "VIP Exclusive",
+      "desc": "Founded by top Russian and Aminoac syndicates; VIP black-card access with competitive interest and 10M credit."
+    }
+  },
+  "rateEvents": {
+    "1878": {
+      "title": "Gnatis Movement",
+      "desc": "Following the assassination of the Russian governor in Tinghe, the crackdown on over 100,000 participants tightened credit."
+    },
+    "1880": {
+      "title": "Divine Eagle Uprising",
+      "desc": "The Divine Eagle Army rose up and Russia intervened militarily, driving borrowing costs higher."
+    },
+    "1905": {
+      "title": "1905 Uprising",
+      "desc": "Inspired by the Russian Revolution, renewed uprisings shook the financial markets."
+    },
+    "1914": {
+      "title": "World War I",
+      "desc": "Caronian auxiliary forces marched with Russia to the Ottoman front, straining wartime finances."
+    },
+    "1917": {
+      "title": "Russian Collapse & Fall of the Empire",
+      "desc": "The Russian Revolution left the empire without its suzerain's backing, pushing state finances to the brink of collapse."
+    }
+  },
+  "tx": {
+    "justNow": "Just now",
+    "open": "Opened",
+    "system": "System",
+    "init": "Initial deposit at Bank Of Aminoac",
+    "opened": "Opened account at [{{bank}}]",
+    "deposit": "Deposited into [{{bank}}]",
+    "withdraw": "Withdrew cash from [{{bank}}]",
+    "loan": "Borrowed loan from [{{bank}}]",
+    "repay": "Repaid loan at [{{bank}}]",
+    "interest": "Deposit interest credited",
+    "loanInterest": "Loan interest deducted",
+    "loanInterestCap": "Loan interest ({{amount}} {{symbol}} unpaid, capitalized)",
+    "refund": "Archived fund principal refunded to deposits",
+    "liquidated": "Russian bank liquidated and closed"
+  },
+  "gold": {
+    "title": "Bullion Vault",
+    "summaryLabel": "Gold Bullion",
+    "bannerTitle": "Imperial Gold Bullion Counter",
+    "bannerDesc": "Store physical gold to hedge inflation and bypass household currency-conversion caps across eras; inherited intact across generations.",
+    "enterVault": "Open Vault",
+    "bannerQuote": "Buy {{buy}} / Sell {{sell}} {{symbol}}/g",
+    "bannerHolding": "Held {{grams}}g · Value {{value}} {{symbol}}",
+    "vaultHeader": "Family Physical Gold Reserve",
+    "gramUnit": "g fine gold",
+    "marketValueLabel": "Liquidation value at current buyback quote: {{value}} {{symbol}}",
+    "backHall": "Back to Hall",
+    "avgCost": "Avg Cost",
+    "unrealizedPnl": "Unrealized P/L",
+    "quoteTitle": "Current Bullion Quotes",
+    "crisisPremiumBadge": "Safe-Haven +{{pct}}%",
+    "spotPrice": "Spot Ref",
+    "buyPrice": "Buy (+{{pct}}%)",
+    "sellPrice": "Sell (-{{pct}}%)",
+    "hedgeRule": "Hedge Rules: Physical gold pays zero interest and carries a two-way minting/buyback spread; full weight carries across the 1920.02 and 1992.06 currency reforms exempt from paper-cash household caps.",
+    "policy": {
+      "nep_limited": "During the NEP window, the state bullion desk temporarily allows gold purchases and buybacks.",
+      "sell_only_state": "Private gold purchases are suspended in this era; existing reserves remain safely stored across generations or may be sold to the state treasury."
+    },
+    "quickBuyTitle": "Quick Standard Bullion Purchase:",
+    "presets": {
+      "coin_10g": "Gold Coin (10g)",
+      "bar_100g": "Gold Bar (100g)",
+      "ingot_1kg": "Royal Ingot (1kg)"
+    },
+    "customGramsLabel": "Custom Weight (grams):",
+    "maxCanBuy": "Max affordable: {{grams}}g",
+    "gramsPlaceholder": "Enter whole grams",
+    "fillMaxBuy": "Max Buy",
+    "fillAllOwned": "All Held",
+    "buyBtn": "Buy Gold",
+    "sellBtn": "Sell Gold",
+    "sellAllBtn": "Liquidate All ({{grams}}g -> {{amount}} {{symbol}})",
+    "historyTitle": "Bullion Ledger",
+    "historyEmpty": "No gold transactions yet",
+    "txBuy": "Bought {{grams}}g gold ({{unitPrice}} {{symbol}}/g)",
+    "txSell": "Sold {{grams}}g gold ({{unitPrice}} {{symbol}}/g)",
+    "toast": {
+      "buySuspended": "Private gold purchases are suspended in this era; only selling existing gold is permitted",
+      "cashShort": "Insufficient cash on hand for this gold purchase!",
+      "goldShort": "Insufficient gold reserves in the vault!",
+      "invalidGrams": "Please enter a valid positive whole gram amount",
+      "bought": "Purchased {{grams}}g of physical gold for {{amount}} {{symbol}}!",
+      "sold": "Sold {{grams}}g of physical gold for {{amount}} {{symbol}}!"
+    }
+  }
+}

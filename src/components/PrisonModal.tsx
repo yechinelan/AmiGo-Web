@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, Lock } from 'lucide-react';
 import { CurrencyIcon } from './CurrencyIcon';
 import { CURRENCY } from '../data/seasons';
 import {
-  BRIBE_PER_MONTH,
   CRIMINAL_RECORD_YEARS,
   PRISON_HEALTH_LOSS,
   PRISON_AFFINITY_LOSS,
   JAIL_REPUTATION,
-  BARRED_JOB_CATEGORY,
+  barredJobCategoryLabel,
+  bribePerMonthAt,
+  crimeLabel,
   PrisonState,
   CriminalRecord,
   bribeMonths,
@@ -20,6 +21,7 @@ import {
   savePrison,
 } from '../lib/prison';
 import { addLifeLog } from '../lib/lifeLog';
+import { unlockAchievement } from '../lib/achievements';
 import { Trans, useTranslation } from 'react-i18next';
 
 // 监狱服刑（第 67.7 题）：查看刑期与前科，花钱打点减刑
@@ -38,19 +40,38 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
   const [prison, setPrison] = useState<PrisonState | null>(loadPrison);
   const [record, setRecord] = useState<CriminalRecord | null>(loadCriminalRecord);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2500);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2500);
   };
   const money = (n: number) => `${n.toLocaleString()} ${CURRENCY.symbol}`;
+  const bribeUnit = bribePerMonthAt(gameYear, gameMonth);
   const recordActive = hasRecord(record, gameYear, gameMonth);
   const untilText = record ? t('date', { year: Math.floor((record.until - 1) / 12), month: ((record.until - 1) % 12) + 1 }) : '';
 
   /** 打点 months 个月；刑期打点完当即出狱 */
   const bribe = (months: number) => {
-    if (!prison || months <= 0) return;
-    const cost = months * BRIBE_PER_MONTH;
-    if (coins < cost) return showToast(t('toast.noMoney', { cost: money(cost) }));
+    if (!prison || months <= 0) {
+      return;
+    }
+    const cost = months * bribeUnit;
+    if (coins < cost) {
+      return showToast(t('toast.noMoney', { cost: money(cost) }));
+    }
     setCoins((prev) => prev - cost);
     const left = prison.monthsLeft - months;
     if (left <= 0) {
@@ -59,18 +80,25 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
       saveCriminalRecord(r);
       setPrison(null);
       setRecord(r);
-      addLifeLog('大事', '打点出狱', `花 ${money(cost)} 打点狱卒，提前出狱，留下前科（${CRIMINAL_RECORD_YEARS} 年）。`);
+      unlockAchievement('jail_survivor');
+      addLifeLog('大事', '打点出狱', `花 ${money(cost)} 打点狱卒，提前出狱，留下前科（${CRIMINAL_RECORD_YEARS} 年）。`, undefined, {
+        key: 'prisonReleasedEarly',
+        params: { cost: money(cost), years: CRIMINAL_RECORD_YEARS },
+      });
       showToast(t('toast.released', { cost: money(cost) }));
     } else {
       const next = { ...prison, monthsLeft: left };
       savePrison(next);
       setPrison(next);
-      addLifeLog('大事', '打点狱卒', `花 ${money(cost)} 减刑 ${months} 个月。`);
+      addLifeLog('大事', '打点狱卒', `花 ${money(cost)} 减刑 ${months} 个月。`, undefined, {
+        key: 'prisonReduced',
+        params: { cost: money(cost), months },
+      });
       showToast(t('toast.reduced', { cost: money(cost), months }));
     }
   };
 
-  const allMonths = prison ? bribeMonths(prison, Number.MAX_SAFE_INTEGER) : 0;
+  const allMonths = prison ? bribeMonths(prison, Number.MAX_SAFE_INTEGER, gameYear, gameMonth) : 0;
 
   return (
     <div className="absolute inset-0 bg-[#161822] flex flex-col z-50 animate-in slide-in-from-bottom-4 duration-200 overflow-hidden font-sans text-white">
@@ -104,26 +132,26 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
           <div className="bg-[#2d2f3d] border-2 border-rose-500/60 rounded-2xl p-3 shadow-[0_3px_0_#000] space-y-2">
             <div className="text-rose-300 font-black text-sm">{t('serving')}</div>
             <div className="text-[11px] text-gray-200 font-bold">
-              <Trans t={t} i18nKey="sentence" values={{ crime: prison.crime, sentence: prison.sentence, left: prison.monthsLeft }} components={{ r: <span className="text-rose-300" /> }} />
+              <Trans t={t} i18nKey="sentence" values={{ crime: crimeLabel(prison.crime), sentence: prison.sentence, left: prison.monthsLeft }} components={{ r: <span className="text-rose-300" /> }} />
             </div>
             <p className="text-[10px] text-gray-400 font-bold">
               {t('restrictions', { health: PRISON_HEALTH_LOSS, affinity: PRISON_AFFINITY_LOSS })}
             </p>
-            <div className="text-[11px] text-amber-300 font-black">{t('bribeRule', { cost: money(BRIBE_PER_MONTH) })}</div>
+            <div className="text-[11px] text-amber-300 font-black">{t('bribeRule', { cost: money(bribeUnit) })}</div>
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 onClick={() => bribe(1)}
-                disabled={coins < BRIBE_PER_MONTH}
+                disabled={coins < bribeUnit}
                 className="bg-[#2b2f42] hover:bg-[#363b53] text-gray-200 text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {t('reduceOne', { cost: money(BRIBE_PER_MONTH) })}
+                {t('reduceOne', { cost: money(bribeUnit) })}
               </button>
               <button
                 onClick={() => bribe(allMonths)}
-                disabled={coins < allMonths * BRIBE_PER_MONTH}
+                disabled={coins < allMonths * bribeUnit}
                 className="bg-gradient-to-b from-[#ffe56c] to-[#f5b822] text-black text-xs font-black px-3 py-2 rounded-xl border-2 border-black shadow-[0_2px_0_#000] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {t('releaseNow', { cost: money(allMonths * BRIBE_PER_MONTH) })}
+                {t('releaseNow', { cost: money(allMonths * bribeUnit) })}
               </button>
             </div>
           </div>
@@ -134,7 +162,7 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
             </div>
             {recordActive && record && (
               <div className="text-[11px] text-gray-300 font-bold">
-                {t('recordUntil', { crime: record.crime, until: untilText })}
+                {t('recordUntil', { crime: crimeLabel(record.crime), until: untilText })}
               </div>
             )}
           </div>
@@ -147,7 +175,7 @@ export const PrisonModal: React.FC<PrisonModalProps> = ({ onClose, coins, setCoi
             <li>{t('law2')}</li>
             <li>{t('law3', { rep: JAIL_REPUTATION })}</li>
             <li>
-              {t('law4', { years: CRIMINAL_RECORD_YEARS, category: BARRED_JOB_CATEGORY })}
+              {t('law4', { years: CRIMINAL_RECORD_YEARS, category: barredJobCategoryLabel() })}
             </li>
           </ul>
         </div>

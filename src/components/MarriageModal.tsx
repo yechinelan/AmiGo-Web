@@ -1,6 +1,8 @@
 import { addLifeLog } from '../lib/lifeLog';
 import React, { useState } from 'react';
-import { traitNames, traitById } from '../lib/traits';
+import { traitNames, traitText } from '../lib/traits';
+import { genderLabel } from '../i18n';
+import { kinOccupationLabel } from '../lib/familyDisplay';
 import { REP } from '../lib/reputation';
 import { ChevronLeft, Heart, RefreshCw, Users, Baby, Scroll } from 'lucide-react';
 import {
@@ -17,19 +19,18 @@ import {
   getFormerSpouses,
   DIVORCE_FEE,
   MARRIAGE_MIN_AGE,
-  MARRIAGE_FEE,
   INTIMACY_MULTIPLIER,
   ADOPTION_FEE,
   ADOPTION_MARRIED_YEARS,
   adoptionBlocked,
   adoptChild,
   BIRTH_CHANCE,
-  BIRTH_MAX_AGE,
   MAX_CHILDREN,
   SPOUSE_CANDIDATE_COUNT,
 } from '../lib/family';
 import { CURRENCY } from '../data/seasons';
-import { isInPrison, PRISON_BLOCK_TEXT, candidateCount, hasActiveRecord } from '../lib/prison';
+import { marriageCostForClass } from '../lib/livingCost';
+import { isInPrison, prisonBlockText, candidateCount, hasActiveRecord } from '../lib/prison';
 import { useTranslation } from 'react-i18next';
 
 export interface MarriageModalProps {
@@ -61,7 +62,7 @@ const TraitTags: React.FC<{ ids?: string[]; dark?: boolean }> = ({ ids, dark }) 
       {ids.map((id) => (
         <span
           key={id}
-          title={traitById(id)?.desc}
+          title={traitText(id).desc}
           className={`text-[9px] font-black px-1.5 py-px rounded border ${dark ? 'bg-black/10 border-black/30 text-[#3b2a14]' : 'bg-fuchsia-500/20 border-fuchsia-500/50 text-fuchsia-200'}`}
         >
           ✦ {traitNames([id])[0]}
@@ -104,23 +105,32 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2600);
   };
 
+  const marriageFee = marriageCostForClass(classId, gameYear, gameMonth);
+
   const handleMarry = (c: SpouseCandidate) => {
-    // 狱中不能结婚（第 67.7 题）
+    if (classId === 'slave') {
+      showToast(t('toast.enslaved'));
+      setConfirming(null);
+      return;
+    }
     if (isInPrison()) {
-      showToast(`⛓️ ${PRISON_BLOCK_TEXT}`);
+      showToast(`⛓️ ${prisonBlockText()}`);
       setConfirming(null);
       return;
     }
-    if (coins < MARRIAGE_FEE) {
-      showToast(t('toast.marryNoMoney', { fee: MARRIAGE_FEE.toLocaleString(), symbol: CURRENCY.symbol }));
+    if (coins < marriageFee) {
+      showToast(t('toast.marryNoMoney', { fee: marriageFee.toLocaleString(), symbol: CURRENCY.symbol }));
       setConfirming(null);
       return;
     }
-    setCoins((prev) => prev - MARRIAGE_FEE);
+    setCoins((prev) => prev - marriageFee);
     setFamily((prev) => marry(prev, c, gameYear, gameMonth));
     onReputationChange?.(REP.marriage);
     setConfirming(null);
-    addLifeLog('大事', `与 ${c.name} 结婚`, `${c.gender} · ${c.age} 岁 · ${c.occupation}，在帝国民政署登记结婚。`);
+    addLifeLog('大事', `与 ${c.name} 结婚`, `${c.gender} · ${c.age} 岁 · ${c.occupation}，在帝国民政署登记结婚。`, undefined, {
+      key: 'marry',
+      params: { name: c.name, gender: c.gender, age: c.age, occupation: c.occupation },
+    });
     showToast(t('toast.married', { name: c.name }));
   };
 
@@ -136,7 +146,10 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
     onReputationChange?.(REP.divorce);
     setConfirmDivorce(false);
     setCandidates(generateSpouseCandidates(age, Math.random, spouseCount, opposite));
-    addLifeLog('大事', `与 ${formerName} 离婚`, '在帝国民政署办理了离婚手续。');
+    addLifeLog('大事', `与 ${formerName} 离婚`, '在帝国民政署办理了离婚手续。', undefined, {
+      key: 'divorce',
+      params: { name: formerName ?? '' },
+    });
     showToast(t('toast.divorced', { name: formerName }));
   };
 
@@ -167,10 +180,10 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
           </div>
           <div className="text-center font-black text-lg">{playerName} <Heart size={16} className="inline text-rose-600 fill-rose-600 mx-1" /> {spouse.name}</div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-bold">
-            <div className="bg-white/50 rounded-lg p-2 border border-black/30">{t('spouseGender', { gender: spouse.gender })}</div>
+            <div className="bg-white/50 rounded-lg p-2 border border-black/30">{t('spouseGender', { gender: genderLabel(spouse.gender) })}</div>
             <div className="bg-white/50 rounded-lg p-2 border border-black/30">{t('spouseAge', { age: gameYear - spouse.birthYear })}</div>
             <div className="bg-white/50 rounded-lg p-2 border border-black/30 col-span-2">
-              {t('spouseJob', { job: spouse.occupation })}
+              {t('spouseJob', { job: kinOccupationLabel(spouse.occupation) })}
               <TraitTags ids={spouse.traits} dark />
             </div>
             <div className="bg-white/50 rounded-lg p-2 border border-black/30 col-span-2">
@@ -202,7 +215,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
                     showToast(t('toast.intimate', { name: spouse.name, multiplier: INTIMACY_MULTIPLIER }));
                   }}
                   disabled={intimateNow}
-                  className="bg-rose-400 hover:bg-rose-300 text-black text-xs font-black py-2 rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer disabled:opacity-50"
+                  className="bg-rose-400 hover:bg-rose-300 text-black text-[11px] sm:text-xs font-black py-2 px-2 leading-tight rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer disabled:opacity-50"
                 >
                   {intimateNow ? t('intimateDone') : t('intimate', { multiplier: INTIMACY_MULTIPLIER })}
                 </button>
@@ -219,11 +232,20 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
                     const r = adoptChild(family, gameYear, gameMonth);
                     setCoins((prev) => prev - ADOPTION_FEE);
                     setFamily(r.state);
-                    addLifeLog('大事', `领养 ${r.child.name}`, `与 ${spouse.name} 婚后多年无子，领养了 ${gameYear - r.child.birthYear} 岁的${r.child.gender === '女' ? '女孩' : '男孩'}。`);
+                    addLifeLog(
+                      '大事',
+                      `领养 ${r.child.name}`,
+                      `与 ${spouse.name} 婚后多年无子，领养了 ${gameYear - r.child.birthYear} 岁的${r.child.gender === '女' ? '女孩' : '男孩'}。`,
+                      undefined,
+                      {
+                        key: r.child.gender === '女' ? 'adoptGirl' : 'adoptBoy',
+                        params: { child: r.child.name, spouse: spouse.name, age: gameYear - r.child.birthYear },
+                      },
+                    );
                     showToast(t('toast.adopted', { name: r.child.name, age: gameYear - r.child.birthYear }));
                   }}
                   title={adoptReason ?? t('adoptFee', { fee: ADOPTION_FEE.toLocaleString(), symbol: CURRENCY.symbol })}
-                  className={`${adoptReason ? 'bg-gray-600 text-gray-300' : 'bg-sky-400 hover:bg-sky-300 text-black'} text-xs font-black py-2 rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer`}
+                  className={`${adoptReason ? 'bg-gray-600 text-gray-300' : 'bg-sky-400 hover:bg-sky-300 text-black'} text-[11px] sm:text-xs font-black py-2 px-2 leading-tight rounded-xl border-2 border-black shadow-[0_3px_0_#000] cursor-pointer`}
                 >
                   {t('adopt', { fee: ADOPTION_FEE.toLocaleString(), symbol: CURRENCY.symbol })}
                 </button>
@@ -249,7 +271,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
                 <div className="min-w-0">
                   <div className="text-white font-black text-xs">{family.lover.name}</div>
                   <div className="text-gray-400 text-[10px] font-bold">
-                    {t('lover.meta', { gender: family.lover.gender, age: gameYear - family.lover.birthYear, job: family.lover.occupation, since: `${family.lover.sinceYear}.${family.lover.sinceMonth}` })}
+                    {t('lover.meta', { gender: genderLabel(family.lover.gender), age: gameYear - family.lover.birthYear, job: kinOccupationLabel(family.lover.occupation), since: `${family.lover.sinceYear}.${family.lover.sinceMonth}` })}
                   </div>
                   <TraitTags ids={family.lover.traits} />
                 </div>
@@ -269,7 +291,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
                   <div key={`${c.name}_${i}`} className="bg-[#21232e] border border-black rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="text-white font-black text-xs">{c.name}</div>
-                      <div className="text-gray-400 text-[10px] font-bold">{t('candidateMeta', { gender: c.gender, age: c.age, job: c.occupation })}</div>
+                      <div className="text-gray-400 text-[10px] font-bold">{t('candidateMeta', { gender: genderLabel(c.gender), age: c.age, job: kinOccupationLabel(c.occupation) })}</div>
                       <TraitTags ids={c.traits} />
                     </div>
                     <button onClick={() => setConfirmLover(c)} className="bg-rose-400 text-black text-[10px] font-black px-2 py-1 rounded-lg border border-black cursor-pointer shrink-0">
@@ -309,7 +331,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
         <div className={`${card} flex items-center justify-between`}>
           <div>
             <div className="text-white font-black text-sm">{t('candidates')}</div>
-            <div className="text-gray-400 text-[11px] font-bold">{t('candidatesFee', { fee: MARRIAGE_FEE.toLocaleString(), coins: coins.toLocaleString(), symbol: CURRENCY.symbol })}</div>
+            <div className="text-gray-400 text-[11px] font-bold">{t('candidatesFee', { fee: marriageFee.toLocaleString(), coins: coins.toLocaleString(), symbol: CURRENCY.symbol })}</div>
           </div>
           <button
             onClick={() => setCandidates(generateSpouseCandidates(age, Math.random, spouseCount, opposite))}
@@ -327,7 +349,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-white font-black text-sm truncate">{c.name}</div>
-                <div className="text-gray-400 text-[11px] font-bold">{t('candidateMeta', { gender: c.gender, age: c.age, job: c.occupation })}</div>
+                <div className="text-gray-400 text-[11px] font-bold">{t('candidateMeta', { gender: genderLabel(c.gender), age: c.age, job: kinOccupationLabel(c.occupation) })}</div>
                 <TraitTags ids={c.traits} />
               </div>
             </div>
@@ -364,7 +386,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
                   </span>
                 </div>
                 <div className="text-gray-400 text-[10px] font-bold mt-0.5">
-                  {t(f.widowed ? 'former.periodWidowed' : 'former.periodDivorced', { job: f.occupation, from: `${f.marriedYear}.${f.marriedMonth}`, to: `${f.divorcedYear}.${f.divorcedMonth}`, duration })}
+                  {t(f.widowed ? 'former.periodWidowed' : 'former.periodDivorced', { job: kinOccupationLabel(f.occupation), from: `${f.marriedYear}.${f.marriedMonth}`, to: `${f.divorcedYear}.${f.divorcedMonth}`, duration })}
                 </div>
                 {childCount > 0 && <div className="text-amber-300 text-[10px] font-bold mt-0.5">{t('former.children', { count: childCount })}</div>}
               </div>
@@ -403,7 +425,7 @@ export const MarriageModal: React.FC<MarriageModalProps> = ({
             <p className="text-white font-black text-sm text-center">
               {t('confirmMarry', { name: confirming.name })}
             </p>
-            <p className="text-gray-400 text-xs font-bold text-center">{t('confirmMarryFee', { fee: MARRIAGE_FEE.toLocaleString(), symbol: CURRENCY.symbol })}</p>
+            <p className="text-gray-400 text-xs font-bold text-center">{t('confirmMarryFee', { fee: marriageFee.toLocaleString(), symbol: CURRENCY.symbol })}</p>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => setConfirming(null)} className="bg-gray-600 hover:bg-gray-500 text-white text-xs font-black py-2 rounded-xl border-2 border-black cursor-pointer">
                 {t('cancel')}

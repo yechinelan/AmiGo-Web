@@ -19,6 +19,7 @@ export type OverlayId =
   | 'leisure'
   | 'prison'
   | 'court'
+  | 'movement'
   | 'job'
   | 'housing'
   | 'visa'
@@ -27,7 +28,14 @@ export type OverlayId =
   | 'calendar'
   | 'auth'
   | 'marriage'
-  | 'auction';
+  | 'auction'
+  | 'tax'
+  | 'cost'
+  | 'retainers'
+  | 'education'
+  | 'company'
+  | 'farm'
+  | 'org';
 
 /** 打开弹窗：已打开的移到最上层 */
 export const pushOverlay = (stack: OverlayId[], id: OverlayId): OverlayId[] => [...stack.filter((x) => x !== id), id];

@@ -1,0 +1,193 @@
+{
+  "title": "帝國農場",
+  "tabs": {
+    "plots": "田塊耕作",
+    "granary": "糧倉行情",
+    "staff": "用工設施",
+    "buy": "置地擴張"
+  },
+  "seasons": {
+    "spring": "春耕期（3–5月）",
+    "summer": "夏管期（6–8月）",
+    "autumn": "秋收期（9–11月）",
+    "winter": "冬藏休耕（12–2月）"
+  },
+  "tiers": {
+    "homestead": {
+      "name": "城郊自耕小農田",
+      "desc": "平民與小康起步份地，4 塊耕地支援自耕補給口糧，1920 年土地改革完整保留。"
+    },
+    "manor_farm": {
+      "name": "河谷鄉紳田莊",
+      "desc": "中產與富商主力田莊，8 塊耕地可直接種棉並修建酒窖烘乾房，1920 年保留 4 塊自留地。"
+    },
+    "great_estate": {
+      "name": "領主大片農莊",
+      "desc": "貴族與富商規模化農牧莊園，14 塊耕地可配全套設施，持有近郊私家莊園減免固定維護 20%。"
+    }
+  },
+  "crops": {
+    "spring_wheat": {
+      "name": "春小麥",
+      "desc": "3–4 月播種，5 個月成熟；收穫抵扣家庭生活費，戰時軍糧價 ×1.35。"
+    },
+    "winter_wheat": {
+      "name": "冬小麥",
+      "desc": "10 月播種、8 個月越冬成熟；避開春耕搶工且抗春旱。"
+    },
+    "alfalfa": {
+      "name": "紫花苜蓿",
+      "desc": "3–5 月播種，4 個月成熟；地力 +18，每塊抵扣馬廄草料 15%（上限 60%）。"
+    },
+    "cotton": {
+      "name": "綠洲長絨棉",
+      "desc": "4 月播種，5 個月成熟；需田莊或灌溉渠，直供自有紡織廠利潤 +8%。"
+    },
+    "beet_potato": {
+      "name": "甜菜與馬鈴薯",
+      "desc": "4–5 月播種，4 個月成熟；抗霜抗旱減損減半，可補給家庭口糧。"
+    },
+    "vineyard": {
+      "name": "坡地葡萄園",
+      "desc": "全年可建園，滿 12 個月後每年 9 月採收；酒窖陳釀 6 個月溢價 +28%。"
+    },
+    "sheep": {
+      "name": "草場綿羊群",
+      "desc": "常年畜牧，5 月剪毛供自有手工作坊利潤 +6%、11 月出欄，鄰地增肥 +6。"
+    },
+    "cattle": {
+      "name": "乳牛與耕牛欄",
+      "desc": "每月產奶創收，每欄替代 1 人力，每年為鄰地增肥 +8。"
+    }
+  },
+  "facilities": {
+    "irrigation": {
+      "name": "磚石灌溉渠",
+      "desc": "全地塊開放長絨棉種植，旱災減產降至 15%，大田基礎產量 +10%。"
+    },
+    "granary": {
+      "name": "防潮大糧倉",
+      "desc": "暫存最多 3 季收穫（月損 1.5%），可避開秋收低價於冬春或戰亂高價出貨。"
+    },
+    "wineryDryer": {
+      "name": "酒窖與烘乾房",
+      "desc": "葡萄陳釀 6 個月售價 +28%，生棉打包收購價 +15%（需河谷田莊及以上）。"
+    },
+    "steamTractors": {
+      "name": "蒸汽農機",
+      "desc": "1905 年解鎖，每台替代 3 單位人力（月耗煤油 600 ₽ × CPI），最多 2 台。"
+    }
+  },
+  "notes": {
+    "harvestIncome": "農場售出農牧產出 +{{amount}}",
+    "operatingCost": "農場維護與工錢 -{{amount}}",
+    "workersResigned": "{{name}}現金不足，{{count}} 名長工辭工",
+    "slaveUnrestSuppressed": "{{name}}奴工騷動被私兵平息",
+    "slaveUnrest": "動亂期{{name}}奴工騷動，在田作物受損",
+    "frost": "{{name}}遭遇春霜凍害",
+    "drought": "{{name}}遭遇河谷旱災",
+    "droughtMitigated": "{{name}}遭旱情，灌溉渠保產減損",
+    "locust": "{{name}}遭蝗群過境（可赴推演撲打減損）",
+    "bumper": "{{name}}喜迎風調雨順豐年",
+    "granaryExpired": "{{name}}糧倉存貨超期清倉 +{{amount}}",
+    "requisitionTriggered": "軍需署下達戰時軍糧統購令（請赴推演抉擇）",
+    "landReform1920": "1920 土改核減/收歸 {{count}} 處農場，補償 +{{comp}}",
+    "committeeAppointed": "受任國營農場管理委員，按月領津貼",
+    "committeeStipend": "國營農場管委月俸 +{{amount}}"
+  },
+  "reasons": {
+    "not_registered": "請先辦理出生登記",
+    "too_young": "需年滿 18 歲方可購置農場",
+    "slave_barred": "奴籍身份禁止購置田產",
+    "in_prison": "服刑期間無法置地",
+    "in_military": "前線服役期間無法置地",
+    "max_count": "每家族最多同時持有 2 處農場",
+    "soviet_restricted": "阿蘇時期禁止購置大型田莊與領主農莊",
+    "insufficient_cash": "現金不足（需要 {{amount}}）",
+    "plot_occupied": "該地塊已在耕作或畜牧中",
+    "wrong_season": "當前月份不在該品種播種窗口",
+    "needs_irrigation": "需先修建磚石灌溉渠或升級為河谷田莊",
+    "not_found": "未找到目標地塊或設施",
+    "already_built": "該設施已修建完成",
+    "needs_manor": "僅河谷鄉紳田莊及以上可建酒窖與烘乾房",
+    "year_locked": "蒸汽農機將於 {{year}} 年解鎖",
+    "max_tractors": "單座農場最多配備 2 台蒸汽農機"
+  },
+  "ui": {
+    "headerSub": "已持 {{count}} / {{max}} 處 · 估值 {{value}}",
+    "committeeBadge": "國營農場管理委員（按月領津貼）",
+    "emptyTitle": "尚未擁有家族農場",
+    "emptyDesc": "前往「置地擴張」購置城郊小農田、河谷田莊或領主大片農莊，開啟四季輪作與農牧經營。",
+    "goBuy": "前往置地擴張",
+    "farmValuation": "農場估值",
+    "netProfit": "累計淨利",
+    "laborLabel": "當月人力 {{supplied}} / {{required}}（效率 {{pct}}%）",
+    "royalDiscountTag": "私家莊園聯動：維護 -20%",
+    "linkageTitle": "跨模組聯動生效中",
+    "linkageGrain": "口糧抵生活費 -{{pct}}%",
+    "linkageAlfalfa": "苜蓿抵馬廄草料 -{{pct}}%",
+    "linkageCotton": "長絨棉直供紡織廠 +8%",
+    "linkageWool": "羊毛直供手工作坊 +6%",
+    "linkageNone": "收穫主糧、苜蓿、長絨棉或剪羊毛後自動啟用對應聯動",
+    "plotLabel": "地塊 #{{num}}",
+    "fallow": "休耕空地",
+    "fertility": "地力 {{val}}",
+    "damaged": "受災 -{{pct}}%",
+    "progress": "生長 {{cur}}/{{total}} 月",
+    "perennialReady": "已投產",
+    "perennialGrowing": "建園 {{cur}}/{{total}} 月",
+    "plantBtn": "播種 / 建欄",
+    "clearBtn": "退耕清地",
+    "selectCropTitle": "選擇播種或畜牧品種（{{month}} 月）",
+    "costLabel": "投入 {{cost}}",
+    "yieldLabel": "基準產值 {{yield}}",
+    "plantMonths": "窗口: {{months}}",
+    "allYear": "全年",
+    "autoSellLabel": "收穫入倉策略",
+    "autoSellOn": "當月直接按市價出售",
+    "autoSellOff": "優先入糧倉擇時出貨",
+    "granaryEmpty": "糧倉與酒窖暫無存貨（修建防潮大糧倉或酒窖後，可暫存收穫等待冬春高價或陳釀溢價）。",
+    "sellAllBtn": "全部清倉（{{amount}}）",
+    "sellLotBtn": "賣出（{{amount}}）",
+    "storedMonths": "已存 {{cur}}/{{max}} 月",
+    "agedWineBadge": "陳釀熟成 +28%",
+    "priceIndexTitle": "本月農產現貨行情（{{month}} 月）",
+    "priceFactor": "現價係數 {{factor}}×",
+    "laborSection": "田間勞力與管事配置",
+    "managerLabel": "家人管事（+1 人力 · 好感 +1/月 · 工程/格致全場 +8%）",
+    "noManager": "暫不委派",
+    "helpersLabel": "家人幫工（每人 +0.5 人力 · 最多 2 人）",
+    "noEligibleKin": "暫無在世成年無業近親可派任",
+    "permanentWorkers": "常雇長工（{{wage}}/月 · +1 人力）",
+    "seasonalWorkers": "季節短工（{{wage}}/月 · 限 3–4 / 9–10 月）",
+    "seasonalOffSeason": "非春播秋收高峰，短工暫不開放僱傭",
+    "estateSlavesLabel": "調派府邸莊園奴工（府中現有 {{count}} 人）",
+    "estateSlavesOn": "已啟用",
+    "estateSlavesOff": "未啟用",
+    "estateSlavesSoviet": "阿蘇時期已廢除奴工",
+    "facilitiesSection": "農田設施建設（月折舊 0.5%）",
+    "builtTag": "已建成",
+    "tractorCount": "已配 {{cur}} / {{max}} 台",
+    "buildBtn": "修建（{{cost}}）",
+    "buyTractorBtn": "增購一台（{{cost}}）",
+    "sellFarmBtn": "出售農場（實得約 {{amount}}）",
+    "sellConfirm": "確認出售",
+    "cancel": "取消",
+    "buyPlots": "{{count}} 塊耕地",
+    "buyUpkeep": "固定維護 {{amount}}/月",
+    "buyBtn": "購置（{{cost}}）",
+    "ownedTag": "已持有 {{count}} / {{max}}",
+    "sovietNote": "1920 年 2 月後僅允許保留或購置城郊自耕小農田。"
+  },
+  "toast": {
+    "bought": "花費 {{cost}} 購置「{{name}}」",
+    "sold": "出售「{{name}}」，到帳 {{amount}}",
+    "planted": "花費 {{cost}} 種植/建欄「{{crop}}」",
+    "cleared": "已清理地塊 #{{num}}",
+    "facilityBuilt": "花費 {{cost}} 建成「{{facility}}」",
+    "lotSold": "售出「{{crop}}」存貨，到帳 {{amount}}",
+    "allSold": "清倉全部 {{count}} 批存貨，到帳 {{amount}}",
+    "managerSet": "已委派 {{manager}} 擔任農場管事",
+    "managerCleared": "已撤換農場管事"
+  }
+}

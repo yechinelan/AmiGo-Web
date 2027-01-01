@@ -3,11 +3,13 @@ import { advanceMonth, MonthInput } from './monthTick';
 import { INITIAL_FAMILY_STATE, LEGACY_ORIGIN } from './family';
 import { buildDefaultAccounts } from './bank';
 import { loadMarket } from './stockMarket';
-import { BASE_STIPEND, monthlySalary } from './monthly';
+import { FULL_SENIORITY_MONTHS, monthlySalary } from './monthly';
+import { calculateLivingCost } from './livingCost';
 import { CHILD_JOBS, CHILD_LABOR_MAX_AGE } from './lineage';
 import { propertyUpkeep, REPOSSESS_AFTER_MONTHS } from './homeUpkeep';
 import { VEHICLE_HEALTH_BONUS, VehicleId, vehicleById, vehicleUpkeep } from './vehicles';
 import { PRISON_HEALTH_LOSS } from './prison';
+import { HOUSING_MARKET_PROPERTIES, buyPropertyState } from './housing';
 
 /** 固定种子的伪随机数，保证每次运行结果相同 */
 const seeded = (seed = 1) => () => {
@@ -62,11 +64,23 @@ const input = (over: Partial<MonthInput> = {}): MonthInput => ({
 });
 
 describe('收入', () => {
-  it('在职时发月薪与俸禄，并解锁「第一份工资」', () => {
+  it('在职时按年代通胀与工龄发月薪，扣除阶层生活费，并解锁「第一份工资」', () => {
     const r = advanceMonth(input({ job: { dailySalary: 100 } }), QUIET);
-    expect(r.salary).toBe(monthlySalary(100, 30));
-    expect(r.netChange).toBe(BASE_STIPEND + r.salary);
-    expect(r.notes[0]).toContain('俸禄');
+    const expectedSalary = monthlySalary(100, 30, FULL_SENIORITY_MONTHS, YEAR, 6);
+    const living = calculateLivingCost({
+      classId: 'noble',
+      age: 30,
+      year: YEAR,
+      month: 6,
+      hasLivingParent: true,
+      hasSpouse: false,
+      spouseEmployed: false,
+      minorChildrenCount: 0,
+    });
+    expect(r.salary).toBe(expectedSalary);
+    expect(r.netChange).toBe(r.salary - living.totalCost);
+    expect(r.notes.some((n) => n.includes('月薪'))).toBe(true);
+    expect(r.notes.some((n) => n.includes('俸禄'))).toBe(false);
     expect(r.achievements).toContain('first_salary');
   });
 
@@ -113,7 +127,7 @@ describe('居家开销', () => {
 
   it('付不起的部分记为欠费，本月自住房的舒适度加成作废', () => {
     const broke = advanceMonth(input({ coins: 0, health: 50, properties: [mansion] }), QUIET);
-    const paid = advanceMonth(input({ coins: cost, health: 50, properties: [mansion] }), QUIET);
+    const paid = advanceMonth(input({ coins: cost + 100_000, health: 50, properties: [mansion] }), QUIET);
     expect(broke.notes).toContain('⚠️ 交不起居家开销，住处没有取暖照明');
     expect(broke.properties?.[0].upkeepArrears).toBeGreaterThan(0);
     expect(broke.properties?.[0].upkeepArrearsMonths).toBe(1);
@@ -245,6 +259,61 @@ describe('推演事件与拍卖会', () => {
   it('上个月的拍卖会在本月没有新拍卖会时结束', () => {
     expect(advanceMonth(input({ hasAuction: true }), QUIET).auction).toEqual({ action: 'close' });
     expect(advanceMonth(input({ hasAuction: false }), QUIET).auction).toEqual({ action: 'none' });
+  });
+});
+
+describe('服刑与出狱成就', () => {
+  it('刑满出狱时记录前科并触发「铁窗重生」成就，未满刑期不触发', () => {
+    const serving = advanceMonth(
+      input({ prison: { crime: '偷窃', sentence: 3, monthsLeft: 2, year: 1875, month: 1 } }),
+      () => 0.99,
+    );
+    expect(serving.prison?.monthsLeft).toBe(1);
+    expect(serving.criminalRecord).toBeNull();
+    expect(serving.achievements).not.toContain('jail_survivor');
+
+    const released = advanceMonth(
+      input({ prison: { crime: '偷窃', sentence: 3, monthsLeft: 1, year: 1875, month: 1 } }),
+      () => 0.99,
+    );
+    expect(released.prison).toBeNull();
+    expect(released.criminalRecord).not.toBeNull();
+    expect(released.achievements).toContain('jail_survivor');
+
+    const diedInPrison = advanceMonth(
+      input({ health: 1, prison: { crime: '偷窃', sentence: 3, monthsLeft: 1, year: 1875, month: 1 } }),
+      () => 0.99,
+    );
+    expect(diedInPrison.died).toBe(true);
+    expect(diedInPrison.criminalRecord).toBeNull();
+    expect(diedInPrison.achievements).not.toContain('jail_survivor');
+  });
+});
+
+describe('未成年继承房产托管移交', () => {
+  it('继承人年满 18 岁时，月度结算自动返还监护人代管的继承房产并记录日志', () => {
+    const heldHouse = buyPropertyState([], HOUSING_MARKET_PROPERTIES[0], 1872, 1, 'trust_1').nextList[0];
+    const r = advanceMonth(
+      input({
+        birthRegisteredYear: bornFor(18),
+        currentAge: 17,
+        properties: [],
+        guardianship: {
+          guardianName: '母亲',
+          held: 10_000,
+          heldProperties: [{ ...heldHouse, isPrimaryResidence: false }],
+          phase: 'holding',
+          supportPerMonth: 0,
+          supportMonthsLeft: 0,
+        },
+      }),
+      QUIET,
+    );
+    expect(r.properties).toHaveLength(1);
+    expect(r.properties?.[0].id).toBe('trust_1');
+    expect(r.properties?.[0].isPrimaryResidence).toBe(true);
+    expect(r.familyCash).toBe(10_000);
+    expect(r.logs.some(([, title]) => title === '领回托管资产与房产')).toBe(true);
   });
 });
 

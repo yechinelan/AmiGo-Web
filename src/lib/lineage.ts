@@ -3,8 +3,10 @@
 import { FamilyMemberDef, FamilyOrigin, Gender, Kin, VALENTINE_MEMBERS, pick, relationFor } from './family';
 import { randomFullName } from './names';
 import { familiesActiveIn } from '../data/fixedFamilies';
+import { isSovietEra } from './historicalEvents';
+import i18n from '../i18n';
 
-export type ClassId = 'beggar' | 'commoner' | 'modest' | 'middle' | 'merchant' | 'noble' | 'royal';
+export type ClassId = 'slave' | 'beggar' | 'commoner' | 'modest' | 'middle' | 'merchant' | 'noble' | 'royal';
 
 export interface SocialClass {
   id: ClassId;
@@ -32,7 +34,15 @@ export interface SocialClass {
 
 export const SOCIAL_CLASSES: SocialClass[] = [
   {
-    id: 'beggar', label: '乞丐', probability: 0.1, startCash: 0, startDeposit: 0,
+    id: 'slave', label: '奴隶', probability: 0.08, startCash: 0, startDeposit: 0,
+    parentHomeComfort: 0, parentsPayMedical: false, startReputation: 0, childLabor: true, diseaseMultiplier: 1.6,
+    surnames: ['阿巴斯', '伊斯拉姆', '卡西姆', '塔里克'],
+    parentJobs: [['庄园奴工', '织坊奴婢'], ['马厩苦役', '浆洗奴婢'], ['矿场苦役', '灶房奴婢']],
+    adultJobs: ['庄园奴工', '马厩苦役', '矿场苦役'],
+    lifespanRange: [42, 60],
+  },
+  {
+    id: 'beggar', label: '乞丐', probability: 0.08, startCash: 0, startDeposit: 0,
     parentHomeComfort: 0, parentsPayMedical: false, startReputation: 0, childLabor: true, diseaseMultiplier: 1.5,
     surnames: ['伊体什', '察察沃', '达悉', '米尔'],
     parentJobs: [['街头乞讨', '街头乞讨'], ['码头零工', '拾荒'], ['流浪卖艺', '洗衣帮工']],
@@ -40,7 +50,7 @@ export const SOCIAL_CLASSES: SocialClass[] = [
     lifespanRange: [45, 65],
   },
   {
-    id: 'commoner', label: '平民', probability: 0.35, startCash: 300, startDeposit: 0,
+    id: 'commoner', label: '平民', probability: 0.3, startCash: 300, startDeposit: 0,
     parentHomeComfort: 2, parentsPayMedical: true, startReputation: 5, childLabor: true, diseaseMultiplier: 1.2,
     surnames: ['阿布灭', '诺座埃实', '奥克斯', '伊希纳', '朱厄奇作'],
     parentJobs: [['纺织厂工人', '纺织厂女工'], ['佃农', '农妇'], ['搬运工', '洗衣妇'], ['矿工', '帮佣']],
@@ -48,7 +58,7 @@ export const SOCIAL_CLASSES: SocialClass[] = [
     lifespanRange: [55, 72],
   },
   {
-    id: 'modest', label: '小康', probability: 0.25, startCash: 3000, startDeposit: 10000,
+    id: 'modest', label: '小康', probability: 0.24, startCash: 3000, startDeposit: 10000,
     parentHomeComfort: 4, parentsPayMedical: true, startReputation: 10, childLabor: false, diseaseMultiplier: 1,
     surnames: ['阿加德斯', '伊济耶特', '克额图', '艾金'],
     parentJobs: [['杂货铺店主', '裁缝'], ['木匠师傅', '小学教员'], ['邮局书记员', '织布作坊主']],
@@ -111,10 +121,22 @@ export const PROMOTIONS: Promotion[] = [
 
 export const nextPromotion = (classId: string): Promotion | undefined => PROMOTIONS.find((p) => p.from === classId);
 
-/** 满足门槛时返回晋升信息，否则 undefined */
-export const checkPromotion = (classId: string, netWorth: number, reputation: number): Promotion | undefined => {
+/** 满足门槛时返回晋升信息，否则 undefined；进入阿苏时期后不再允许受封贵族爵位 */
+export const checkPromotion = (
+  classId: string,
+  netWorth: number,
+  reputation: number,
+  year?: number,
+  month = 1,
+): Promotion | undefined => {
   const p = nextPromotion(classId);
-  return p && netWorth >= p.minNetWorth && reputation >= p.minReputation ? p : undefined;
+  if (!p) {
+    return undefined;
+  }
+  if (p.to === 'noble' && year !== undefined && isSovietEra(year, month)) {
+    return undefined;
+  }
+  return netWorth >= p.minNetWorth && reputation >= p.minReputation ? p : undefined;
 };
 
 // ---------- 主角寿命（第 51 题，默认值） ----------
@@ -137,7 +159,7 @@ export const rollPlayerLifespan = (classId: string, traits: string[] = [], rng: 
 export const DEMOTION_MONTHS = 12;
 export const DEMOTION_RATIO = 0.5;
 
-const CLASS_ORDER: ClassId[] = ['beggar', 'commoner', 'modest', 'middle', 'merchant', 'noble', 'royal'];
+const CLASS_ORDER: ClassId[] = ['slave', 'beggar', 'commoner', 'modest', 'middle', 'merchant', 'noble', 'royal'];
 export const classRank = (id: string) => CLASS_ORDER.indexOf(id as ClassId);
 
 export interface DemotionCheck {
@@ -148,15 +170,52 @@ export interface DemotionCheck {
 }
 
 export const checkDemotion = (classId: string, netWorth: number, streak: number, baseClassId: string | undefined): DemotionCheck => {
-  if (classId === 'noble' || classId === 'royal' || !baseClassId || classRank(classId) <= classRank(baseClassId)) return { streak: 0 };
+  if (classId === 'slave' || classId === 'noble' || classId === 'royal' || !baseClassId || classRank(classId) <= classRank(baseClassId)) {
+    return { streak: 0 };
+  }
   const p = PROMOTIONS.find((x) => x.to === classId);
-  if (!p || netWorth >= p.minNetWorth * DEMOTION_RATIO) return { streak: 0 };
+  if (!p || netWorth >= p.minNetWorth * DEMOTION_RATIO) {
+    return { streak: 0 };
+  }
   const next = streak + 1;
   return next >= DEMOTION_MONTHS ? { streak: 0, demote: { from: p.to, to: p.from } } : { streak: next };
 };
 
 export const classById = (id: string | undefined): SocialClass =>
   SOCIAL_CLASSES.find((c) => c.id === id) ?? SOCIAL_CLASSES.find((c) => c.id === 'noble')!;
+
+/** 返回当前语言下的家族阶层名（兼容传入阶层 id 或中文名） */
+export const classLabel = (idOrLabel: string | undefined): string => {
+  const cls = SOCIAL_CLASSES.find((c) => c.id === idOrLabel || c.label === idOrLabel) ?? classById(idOrLabel);
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`game:classes.${cls.id}`, { defaultValue: cls.label });
+};
+
+/** 返回当前语言下的阶层晋升说明 */
+export const promotionReason = (from: ClassId, fallback = ''): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`game:promotions.${from}`, { defaultValue: fallback });
+};
+
+/** 返回当前语言下的童工标题与描述 */
+export const childJobText = (job: ChildJob): { title: string; desc: string } => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return {
+    title: translate(`game:childJobs.${job.id}.title`, { defaultValue: job.title }),
+    desc: translate(`game:childJobs.${job.id}.desc`, { defaultValue: job.desc }),
+  };
+};
+
+/** 返回当前语言下的无业身份名 */
+export const idleOccupationLabel = (classId: string, age: number): string => {
+  if (classId === 'slave') {
+    return age < BEGGAR_CHILD_UNTIL ? i18n.t('game:idleOccupation.slaveChild') : i18n.t('game:idleOccupation.enslaved');
+  }
+  if (classId === 'beggar') {
+    return age < BEGGAR_CHILD_UNTIL ? i18n.t('game:idleOccupation.beggarChild') : i18n.t('game:idleOccupation.unemployed');
+  }
+  return age < 18 ? i18n.t('game:idleOccupation.student') : i18n.t('game:idleOccupation.unemployed');
+};
 
 export const rollClass = (rng: () => number = Math.random): SocialClass => {
   let r = rng();
@@ -254,9 +313,14 @@ export const CHILD_LABOR_MAX_AGE = 15;
 export const BEGGAR_CHILD_UNTIL = 16;
 export const BEGGAR_CHILD_TITLE = '流浪孩童';
 
-/** 当家人没有正式工作时的职业显示（第 71 题：乞丐家庭的孩子与兄弟姐妹一样显示「流浪孩童」） */
+/** 当家人没有正式工作时的职业显示 */
 export const idleOccupation = (classId: string, age: number): string => {
-  if (classId === 'beggar') return age < BEGGAR_CHILD_UNTIL ? BEGGAR_CHILD_TITLE : '待业';
+  if (classId === 'slave') {
+    return age < BEGGAR_CHILD_UNTIL ? '奴童' : '奴仆';
+  }
+  if (classId === 'beggar') {
+    return age < BEGGAR_CHILD_UNTIL ? BEGGAR_CHILD_TITLE : '待业';
+  }
   return age < 18 ? '学堂学生' : '待业';
 };
 export const CHILD_JOB_KEY = 'amigo_child_job_id';
@@ -270,18 +334,19 @@ export interface ChildJob {
 }
 
 export const CHILD_JOBS: ChildJob[] = [
-  { id: 'cj1', title: '擦鞋童', salary: 300, healthCost: 1, desc: '在北城车站前替旅客擦皮鞋。' },
-  { id: 'cj2', title: '报童', salary: 400, healthCost: 1, desc: '清晨沿街叫卖《帝国远东日报》。' },
-  { id: 'cj3', title: '作坊学徒', salary: 500, healthCost: 1, desc: '在铁匠或木匠作坊打下手，学一门手艺。' },
-  { id: 'cj4', title: '纺织厂童工', salary: 700, healthCost: 2, desc: '在纺纱机间穿梭接线头，一站就是十几个小时。' },
-  { id: 'cj5', title: '矿场拣煤童', salary: 900, healthCost: 3, desc: '在煤堆里分拣煤块，满身煤灰，咳嗽不止。' },
+  { id: 'cj1', title: '擦鞋童', salary: 250, healthCost: 1, desc: '在北城车站前替旅客擦皮鞋。' },
+  { id: 'cj2', title: '报童', salary: 320, healthCost: 1, desc: '清晨沿街叫卖《帝国远东日报》。' },
+  { id: 'cj3', title: '作坊学徒', salary: 400, healthCost: 1, desc: '在铁匠或木匠作坊打下手，学一门手艺。' },
+  { id: 'cj4', title: '纺织厂童工', salary: 520, healthCost: 2, desc: '在纺纱机间穿梭接线头，一站就是十几个小时。' },
+  { id: 'cj5', title: '矿场拣煤童', salary: 650, healthCost: 3, desc: '在煤堆里分拣煤块，满身煤灰，咳嗽不止。' },
 ];
 
 export const readChildJob = (): ChildJob | null => {
   try {
     const id = localStorage.getItem(CHILD_JOB_KEY);
     return CHILD_JOBS.find((j) => j.id === id) ?? null;
-  } catch {
+  } catch (err) {
+    console.warn('[童工] 读取童工存档失败', err);
     return null;
   }
 };

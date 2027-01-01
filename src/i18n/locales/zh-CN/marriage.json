@@ -9,7 +9,8 @@
     "adoptNoMoney": "现金不足！领养手续费 {{fee}} {{symbol}}",
     "adopted": "🏠 领养了 {{name}}（{{age}} 岁）",
     "loverEnded": "已与 {{name}} 断绝往来",
-    "loverStarted": "🌹 你与 {{name}} 开始了秘密往来"
+    "loverStarted": "🌹 你与 {{name}} 开始了秘密往来",
+    "enslaved": "身负奴籍期间不可登记成婚，请先脱离奴籍"
   },
   "notRegistered": "你尚未办理出生登记，无法在民政署登记婚姻。",
   "goRegister": "前往出生登记",

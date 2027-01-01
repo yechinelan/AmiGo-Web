@@ -1,0 +1,165 @@
+{
+  "title": "教育學府",
+  "majorParen": "（{{major}}）",
+  "notRegistered": "請先完成出生登記後再報讀學府。",
+  "levels": {
+    "none": "無學歷",
+    "primary": "識字",
+    "secondary": "中學",
+    "higher": "高等"
+  },
+  "majors": {
+    "finance": "金融學",
+    "law": "法學",
+    "medicine": "醫學",
+    "engineering": "工程學",
+    "language": "語言學"
+  },
+  "majorPerks": {
+    "finance": "畢業直接解鎖證券交易所開戶資格；交易所經紀人月薪 +15%",
+    "law": "律政士職位免檢學識且月薪 +15%",
+    "medicine": "帝國醫院全部診療八折；醫務助手月薪 +15%",
+    "engineering": "水電技師與遠洋領航員免檢學識且月薪 +15%",
+    "language": "俄文通譯與同文館教員免檢學識且月薪 +15%"
+  },
+  "tabs": {
+    "primary": "學堂",
+    "secondary": "中學",
+    "higher": "高等學府"
+  },
+  "status": {
+    "cardTitle": "個人學歷與學識",
+    "level": "當前學歷",
+    "knowledge": "學識",
+    "almaMater": "畢業院校",
+    "noneAlmaMater": "暫無",
+    "completedMajors": "已修專業",
+    "enrolledTitle": "正在就讀：{{school}}{{major}}",
+    "progress": "已修 {{done}} / {{total}} 個月",
+    "unpaidWarn": "已連續欠繳學費 {{count}} / {{limit}} 個月",
+    "dropBtn": "主動休學",
+    "auditorTitle": "童工旁聽生進度：{{done}} / {{total}} 次",
+    "auditorDesc": "做童工期間每月有 20% 機率在學堂窗外旁聽，累計 6 次獲得「識字」學歷與基礎學識。"
+  },
+  "schoolCard": {
+    "tier": "第 {{tier}} 梯隊",
+    "abroad": "需帝國護照",
+    "local": "本國就讀",
+    "tuitionMonthly": "月學費 {{amount}}",
+    "parentPaid": "父母承擔學費",
+    "societyDiscount": "學會會員九折",
+    "duration": "學制 {{years}} 年（{{months}} 個月）",
+    "healthBonus": "畢業健康 +{{bonus}}",
+    "chooseMajor": "選擇主修專業：",
+    "enrollBtn": "報名入學",
+    "enrolledBadge": "就讀中",
+    "notFounded": "{{year}} 年起開辦",
+    "openVisa": "辦理護照"
+  },
+  "reasons": {
+    "unregistered": "尚未完成出生登記",
+    "enslaved": "奴籍不可報讀學府",
+    "beggar_no_primary": "乞丐出身無法直接就讀學堂（做童工可觸發旁聽識字）",
+    "in_prison": "獄中服刑期間不可入學",
+    "in_military": "前線服役期間不可入學",
+    "already_enrolled": "當前已在就讀其他院校",
+    "not_founded": "該院校尚未創辦",
+    "age_range": "年齡不符該階段招生要求",
+    "need_prereq": "需先取得前置階段學歷或達標學識",
+    "need_reputation": "重點名校要求聲望達到 {{needed}}",
+    "need_passport": "留學海外需先在簽證與旅行申領帝國護照",
+    "need_major": "請先選擇要修讀的專業",
+    "already_graduated_stage": "已取得該階段或該專業學歷",
+    "has_job": "攻讀高等學府須先辭去當前正式工作",
+    "has_child_job": "就讀學堂或中學須先辭去童工",
+    "insufficient_cash": "現金不足首月學費（需 {{amount}}）"
+  },
+  "toast": {
+    "enrolled": "已正式入讀「{{school}}」{{major}}",
+    "dropped": "已辦理休學手續，保留既有學識與學歷"
+  },
+  "notes": {
+    "auditorGraduated": "📚 旁聽成才！習得識字，學識達到 20",
+    "auditorProgress": "📖 窗外旁聽略有心得（{{done}}/{{total}}）",
+    "droppedUnpaid": "⚠️ 連續欠繳{{school}}學費，被迫休學",
+    "tuitionUnpaid": "⚠️ 無力支付學費 {{amount}} {{symbol}}（累計欠繳 {{count}}/{{limit}} 月）",
+    "graduated": "🎓 順利畢業於{{school}}{{major}}",
+    "tuitionPaid": "學費 -{{amount}}"
+  },
+  "summary": {
+    "enrolled": "在讀：{{school}}{{major}}（{{done}}/{{total}} 月 · 學識 {{knowledge}}）",
+    "graduated": "{{level}}{{school}}（學識 {{knowledge}}）"
+  },
+  "schools": {
+    "amino_temple_school": {
+      "name": "阿米諾寺經學堂",
+      "location": "本國 · 啟明教經學網絡",
+      "desc": "啟明教依託阿米諾寺興辦的啟蒙學堂，教授阿米諾斯語識字與日常算術。"
+    },
+    "orthodox_parish_school": {
+      "name": "東正教教區小學",
+      "location": "本國 · 俄式教區",
+      "desc": "俄國教會在卡羅尼亞開辦的教區小學，兼授基礎俄語讀寫與算術。"
+    },
+    "ibuin_christian_school": {
+      "name": "伊布因基督教學校",
+      "location": "本國 · 伊布因",
+      "desc": "1901 年由達維代在伊布因創立的新式學校，講授近代文理與外語。"
+    },
+    "tashkent_gymnasium": {
+      "name": "塔什干男子中學",
+      "location": "俄屬突厥斯坦 · 塔什干",
+      "desc": "中亞就近的俄式文理中學，為報考沙俄帝國大學打下扎實基礎。"
+    },
+    "kazan_first_gymnasium": {
+      "name": "喀山第一中學",
+      "location": "俄羅斯 · 喀山",
+      "desc": "創辦於 1758 年的老牌文理中學，名師雲集，聲望卓著。"
+    },
+    "orenburg_cadet_school": {
+      "name": "奧倫堡武備學校",
+      "location": "俄羅斯 · 奧倫堡",
+      "desc": "沙俄邊防武備學堂，嚴苛操練體魄與算學，畢業時健康額外 +5。"
+    },
+    "ibuin_baptist_univ": {
+      "name": "伊布因浸會大學",
+      "location": "本國 · 伊布因",
+      "desc": "本國高等學府，設語言學與法學講席，學費平實且無需出境。"
+    },
+    "kazan_imperial_univ": {
+      "name": "喀山帝國大學",
+      "location": "俄羅斯 · 喀山",
+      "desc": "伏爾加河畔名校，以東方語言學、法學與臨床醫學享譽中亞。"
+    },
+    "spb_mining_inst": {
+      "name": "聖彼得堡礦業學院",
+      "location": "俄羅斯 · 聖彼得堡",
+      "desc": "帝國工業工程重鎮，精研採礦、機械與蒸汽動力工程。"
+    },
+    "moscow_commercial_inst": {
+      "name": "莫斯科商業學院",
+      "location": "俄羅斯 · 莫斯科",
+      "desc": "專注近代金融會計、銀行信用與證券交易實務的新式商學院。"
+    },
+    "moscow_imperial_univ": {
+      "name": "莫斯科帝國大學",
+      "location": "俄羅斯 · 莫斯科",
+      "desc": "俄國頂尖綜合學府，醫學、法政與財政金融科系人才輩出。"
+    },
+    "spb_imperial_univ": {
+      "name": "聖彼得堡帝國大學",
+      "location": "俄羅斯 · 聖彼得堡",
+      "desc": "帝國首都名校，外交語言、帝國法理與金融政策研究首屈一指。"
+    },
+    "eth_zurich": {
+      "name": "蘇黎世聯邦理工學院",
+      "location": "瑞士 · 蘇黎世",
+      "desc": "歐洲大陸工程殿堂，水電機械與精密製造學術聲望冠絕一時。"
+    },
+    "lse_london": {
+      "name": "倫敦政治經濟學院",
+      "location": "英國 · 倫敦",
+      "desc": "泰晤士河畔金融與法政名校，深諳國際貿易與資本市場運作。"
+    }
+  }
+}

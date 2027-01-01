@@ -1,4 +1,233 @@
 // 帝国证券交易所：股票数据、行情推进与开户资格（纯函数，便于测试）
+import i18n from '../i18n';
+import { relationLabel } from './kinship';
+import { kinOccupationLabel } from './familyDisplay';
+import { currentRateEvent } from './bank';
+import { cpiMultiplier } from './cpi';
+import { hasFinanceDegree, type EducationState } from './education';
+
+const SECTOR_KEY_MAP: Record<string, string> = {
+  '重工': 'heavy',
+  '医药': 'pharma',
+  '工坊': 'workshop',
+  '物流': 'logistics',
+  '矿业': 'mining',
+  '科技': 'tech',
+  '消费': 'consumer',
+  '金融': 'finance',
+};
+
+export const sectorLabel = (sector: string): string => {
+  const key = SECTOR_KEY_MAP[sector];
+  if (!key) {
+    return sector;
+  }
+  return i18n.t(`stock:sectors.${key}` as never, { defaultValue: sector }) as string;
+};
+
+export const stockText = (stock: Pick<StockItem, 'id' | 'name' | 'desc' | 'sector'>): { name: string; desc: string; sector: string } => ({
+  name: i18n.t(`stock:stocks.${stock.id}.name` as never, { defaultValue: stock.name }) as string,
+  desc: i18n.t(`stock:stocks.${stock.id}.desc` as never, { defaultValue: stock.desc }) as string,
+  sector: sectorLabel(stock.sector),
+});
+
+const SUPPORTED_LOCALES = ['zh-CN', 'zh-TW', 'en'] as const;
+
+/** 按标的 ID 或任一语言下的股票名称反查股票 ID */
+export const findStockIdByName = (idOrName: string): string | undefined => {
+  const direct = INITIAL_STOCKS.find((s) => s.id === idOrName || s.name === idOrName);
+  if (direct) {
+    return direct.id;
+  }
+  for (const lng of SUPPORTED_LOCALES) {
+    const stocksBundle = i18n.getResource(lng, 'stock', 'stocks') as Record<string, { name?: string }> | undefined;
+    if (!stocksBundle) {
+      continue;
+    }
+    for (const [id, item] of Object.entries(stocksBundle)) {
+      if (item?.name === idOrName) {
+        return id;
+      }
+    }
+  }
+  return undefined;
+};
+
+export const stockNameByIdOrRaw = (idOrName: string): string => {
+  const stockId = findStockIdByName(idOrName);
+  const matched = stockId ? INITIAL_STOCKS.find((s) => s.id === stockId) : undefined;
+  if (!matched) {
+    return idOrName;
+  }
+  return stockText(matched).name;
+};
+
+/** 从任一语言下的交易日时间文本解析交易日序号 */
+export const parseTradingDay = (rawTime: string): number | undefined => {
+  const match =
+    rawTime.match(/(?:交易日|Trading Day|Day)\s*#?(\d+)/i) || rawTime.match(/第\s*(\d+)\s*(?:[个個])?交易日/);
+  if (!match) {
+    return undefined;
+  }
+  const day = parseInt(match[1], 10);
+  return Number.isFinite(day) && day > 0 ? day : undefined;
+};
+
+const localizeTradingDay = (rawTime: string, tradingDay?: number): string => {
+  const day = typeof tradingDay === 'number' && tradingDay > 0 ? tradingDay : parseTradingDay(rawTime);
+  if (day !== undefined) {
+    return i18n.t('stock:tradingDay', { day });
+  }
+  return rawTime;
+};
+
+const findNewsTemplateIndex = (title: string): number => {
+  const direct = NEWS_TEMPLATES.findIndex((tpl) => tpl.text === title);
+  if (direct >= 0) {
+    return direct;
+  }
+  for (const lng of SUPPORTED_LOCALES) {
+    const templates = i18n.getResource(lng, 'stock', 'newsTemplates') as Record<string, string> | undefined;
+    if (!templates) {
+      continue;
+    }
+    for (let i = 0; i < NEWS_TEMPLATES.length; i++) {
+      if (templates[`t${i}`] === title) {
+        return i;
+      }
+    }
+  }
+  return -1;
+};
+
+/** 将旧存档股票快讯迁移为结构化翻译元数据 */
+export const migrateStockNewsItem = (news: StockNewsItem): StockNewsItem => {
+  const tradingDay = news.tradingDay ?? parseTradingDay(news.time);
+  if (news.kind === 'initial' || news.id === 'n1') {
+    if (news.kind === 'initial' && news.tradingDay === (tradingDay ?? 1)) {
+      return news;
+    }
+    return { ...news, kind: 'initial', tradingDay: tradingDay ?? 1 };
+  }
+
+  let templateIndex = news.templateIndex;
+  if (templateIndex === undefined) {
+    const found = findNewsTemplateIndex(news.title);
+    if (found >= 0) {
+      templateIndex = found;
+    }
+  }
+
+  let volatility = news.volatility;
+  let parsedDay = tradingDay;
+  if (volatility === undefined || parsedDay === undefined) {
+    const descMatch =
+      news.desc.match(/(?:交易日|Day)\s*#(\d+)[^0-9]*([\d.]+)%/i) ||
+      news.desc.match(/([\d.]+)%/);
+    if (descMatch) {
+      if (descMatch.length >= 3) {
+        if (parsedDay === undefined) {
+          parsedDay = parseInt(descMatch[1], 10);
+        }
+        if (volatility === undefined) {
+          volatility = descMatch[2];
+        }
+      } else if (volatility === undefined) {
+        volatility = descMatch[1];
+      }
+    }
+  }
+
+  const kind = templateIndex !== undefined ? 'template' : news.kind;
+  const stockId = news.stockId ?? (templateIndex !== undefined ? NEWS_TEMPLATES[templateIndex]?.stockId || undefined : undefined);
+
+  if (
+    kind === news.kind &&
+    templateIndex === news.templateIndex &&
+    parsedDay === news.tradingDay &&
+    volatility === news.volatility &&
+    stockId === news.stockId
+  ) {
+    return news;
+  }
+
+  return {
+    ...news,
+    ...(kind ? { kind } : {}),
+    ...(templateIndex !== undefined ? { templateIndex } : {}),
+    ...(parsedDay !== undefined ? { tradingDay: parsedDay } : {}),
+    ...(volatility !== undefined ? { volatility } : {}),
+    ...(stockId ? { stockId } : {}),
+  };
+};
+
+/** 批量迁移旧存档股票快讯列表 */
+export const migrateStockNews = (list: StockNewsItem[]): { news: StockNewsItem[]; changed: boolean } => {
+  let changed = false;
+  const news = list.map((item) => {
+    const next = migrateStockNewsItem(item);
+    if (next !== item) {
+      changed = true;
+    }
+    return next;
+  });
+  return { news: changed ? news : list, changed };
+};
+
+/** 将旧存档股票成交流水迁移为结构化标的 ID 与交易日序号 */
+export const migrateTradeLog = (log: StockTradeLog): StockTradeLog => {
+  const stockId = log.stockId ?? findStockIdByName(log.stockName);
+  const tradingDay = log.tradingDay ?? parseTradingDay(log.time);
+  if (stockId === log.stockId && tradingDay === log.tradingDay) {
+    return log;
+  }
+  return {
+    ...log,
+    ...(stockId ? { stockId } : {}),
+    ...(tradingDay !== undefined ? { tradingDay } : {}),
+  };
+};
+
+/** 批量迁移股票成交流水列表 */
+export const migrateTradeLogs = (logs: StockTradeLog[]): { logs: StockTradeLog[]; changed: boolean } => {
+  let changed = false;
+  const next = logs.map((item) => {
+    const migrated = migrateTradeLog(item);
+    if (migrated !== item) {
+      changed = true;
+    }
+    return migrated;
+  });
+  return { logs: changed ? next : logs, changed };
+};
+
+export const stockNewsText = (news: StockNewsItem): { title: string; desc: string; time: string } => {
+  const normalized = migrateStockNewsItem(news);
+  if (normalized.kind === 'initial' || normalized.id === 'n1') {
+    return {
+      title: i18n.t('stock:initialNews.title'),
+      desc: i18n.t('stock:initialNews.desc'),
+      time: localizeTradingDay(normalized.time, normalized.tradingDay),
+    };
+  }
+  const title =
+    normalized.templateIndex !== undefined
+      ? (i18n.t(`stock:newsTemplates.t${normalized.templateIndex}` as never, { defaultValue: normalized.title }) as string)
+      : normalized.title;
+  const desc =
+    normalized.tradingDay !== undefined && normalized.volatility !== undefined
+      ? i18n.t('stock:newsDesc', { day: normalized.tradingDay, vol: normalized.volatility })
+      : normalized.desc;
+  return { title, desc, time: localizeTradingDay(normalized.time, normalized.tradingDay) };
+};
+
+export const tradeLogText = (log: StockTradeLog): { stockName: string; time: string } => {
+  const normalized = migrateTradeLog(log);
+  return {
+    stockName: stockNameByIdOrRaw(normalized.stockId ?? normalized.stockName),
+    time: localizeTradingDay(normalized.time, normalized.tradingDay),
+  };
+};
 
 export interface StockItem {
   id: string;
@@ -28,6 +257,10 @@ export interface StockTradeLog {
   price: number;
   total: number;
   time: string;
+  /** 结构化标的 ID，随语言切换实时解析名称 */
+  stockId?: string;
+  /** 结构化交易日序号 */
+  tradingDay?: number;
 }
 
 export interface StockNewsItem {
@@ -37,6 +270,11 @@ export interface StockNewsItem {
   type: 'up' | 'down' | 'neutral';
   time: string;
   stockId?: string;
+  /** 结构化快讯类型：开盘快讯或模板快讯 */
+  kind?: 'initial' | 'template';
+  templateIndex?: number;
+  tradingDay?: number;
+  volatility?: string;
 }
 
 export const INITIAL_STOCKS: StockItem[] = [
@@ -210,6 +448,8 @@ export const INITIAL_NEWS: StockNewsItem[] = [
     desc: '十大核心工业、科技与金融龙头齐聚，各路资本交投火热。',
     type: 'up',
     time: '交易日 #1',
+    kind: 'initial',
+    tradingDay: 1,
   },
 ];
 
@@ -219,14 +459,33 @@ export interface MarketState {
   tradingDay: number;
 }
 
-/** 推进一个交易日（逻辑与原交易所「推演」按钮一致） */
-export const advanceOneDay = (state: MarketState, rng: () => number = Math.random): MarketState => {
+/** 平稳时期每日微小正向漂移（年化约 6.2%，对标 19 世纪圣彼得堡证券回报） */
+export const STOCK_DAILY_DRIFT = 0.00025;
+/** 历史动乱时期的日均熊市回撤漂移（危机年份累计回撤约 15%–30%） */
+export const STOCK_CRISIS_DAILY_DRIFT = -0.0011;
+/** 相对通胀锚定价的温和均值回归系数 */
+export const STOCK_MEAN_REVERSION = 0.003;
+
+/** 推进一个交易日：温和漂移 + 均值回归 + 动乱年份熊市回撤 */
+export const advanceOneDay = (state: MarketState, rng: () => number = Math.random, year = 1870): MarketState => {
   const nextDay = state.tradingDay + 1;
-  const template = NEWS_TEMPLATES[Math.floor(rng() * NEWS_TEMPLATES.length)];
+  const templateIndex = Math.floor(rng() * NEWS_TEMPLATES.length);
+  const template = NEWS_TEMPLATES[templateIndex];
+  const inCrisis = currentRateEvent(year) !== null;
+  const cpi = cpiMultiplier(year);
 
   const stocks = state.stocks.map((s) => {
-    let changeRatio = (rng() - 0.48) * 0.12; // 单日 -6% ~ +6% 随机波动
-    if (template.stockId === s.id) changeRatio = template.impact - 1 + (rng() - 0.5) * 0.04;
+    const baseStock = INITIAL_STOCKS.find((init) => init.id === s.id);
+    const anchor = (baseStock?.price ?? s.price) * cpi;
+    const drift = inCrisis ? STOCK_CRISIS_DAILY_DRIFT : STOCK_DAILY_DRIFT;
+    const spread = inCrisis ? 0.075 : 0.055;
+    const reversion = anchor > 0 ? Math.max(-0.02, Math.min(0.02, ((anchor - s.price) / anchor) * STOCK_MEAN_REVERSION)) : 0;
+    let changeRatio = drift + reversion + (rng() - 0.5) * spread;
+    if (template.stockId === s.id) {
+      const impactDelta = (template.impact - 1) * 0.5;
+      changeRatio = drift + impactDelta + (rng() - 0.5) * 0.03;
+    }
+    changeRatio = Math.max(-0.1, Math.min(0.1, changeRatio));
     const price = Math.max(1, parseFloat((s.price * (1 + changeRatio)).toFixed(2)));
     return {
       ...s,
@@ -238,21 +497,28 @@ export const advanceOneDay = (state: MarketState, rng: () => number = Math.rando
     };
   });
 
+  const volatility = (rng() * 3 + 1).toFixed(1);
   const newsItem: StockNewsItem = {
     id: `news_${nextDay}`,
     title: template.text,
-    desc: `交易日 #${nextDay} 快报：盘面波动率 ${(rng() * 3 + 1).toFixed(1)}%，大盘量能充沛，多空博弈激烈。`,
+    desc: `交易日 #${nextDay} 快报：盘面波动率 ${volatility}%，大盘量能充沛，多空博弈激烈。`,
     type: template.type,
     time: `交易日 #${nextDay}`,
     stockId: template.stockId || undefined,
+    kind: 'template',
+    templateIndex,
+    tradingDay: nextDay,
+    volatility,
   };
 
   return { stocks, news: [newsItem, ...state.news].slice(0, MAX_NEWS), tradingDay: nextDay };
 };
 
-export const advanceMarket = (state: MarketState, days: number, rng: () => number = Math.random): MarketState => {
+export const advanceMarket = (state: MarketState, days: number, rng: () => number = Math.random, year = 1870): MarketState => {
   let next = state;
-  for (let i = 0; i < days; i++) next = advanceOneDay(next, rng);
+  for (let i = 0; i < days; i++) {
+    next = advanceOneDay(next, rng, year);
+  }
   return next;
 };
 
@@ -260,23 +526,54 @@ const readJson = <T,>(key: string, fallback: T): T => {
   try {
     const saved = localStorage.getItem(key);
     return saved ? (JSON.parse(saved) as T) : fallback;
-  } catch {
+  } catch (err) {
+    console.warn(`[证券] 读取 ${key} 失败`, err);
     return fallback;
   }
 };
 
-export const loadMarket = (): MarketState => ({
-  stocks: readJson(STOCK_KEYS.stocks, INITIAL_STOCKS),
-  news: readJson(STOCK_KEYS.news, INITIAL_NEWS),
-  tradingDay: readJson(STOCK_KEYS.tradingDay, 1),
-});
+export const loadMarket = (): MarketState => {
+  const rawNews = readJson(STOCK_KEYS.news, INITIAL_NEWS);
+  const migratedNews = Array.isArray(rawNews) ? migrateStockNews(rawNews) : { news: INITIAL_NEWS, changed: false };
+  if (migratedNews.changed) {
+    try {
+      localStorage.setItem(STOCK_KEYS.news, JSON.stringify(migratedNews.news));
+    } catch (err) {
+      console.warn('[证券] 写回迁移后的快讯失败', err);
+    }
+  }
+  return {
+    stocks: readJson(STOCK_KEYS.stocks, INITIAL_STOCKS),
+    news: migratedNews.news,
+    tradingDay: readJson(STOCK_KEYS.tradingDay, 1),
+  };
+};
+
+/** 读取股票成交流水，并自动迁移旧存档纯文本记录 */
+export const loadTradeLogs = (): StockTradeLog[] => {
+  const raw = readJson<StockTradeLog[]>(STOCK_KEYS.tradeLogs, []);
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const migrated = migrateTradeLogs(raw);
+  if (migrated.changed) {
+    try {
+      localStorage.setItem(STOCK_KEYS.tradeLogs, JSON.stringify(migrated.logs));
+    } catch (err) {
+      console.warn('[证券] 写回迁移后的成交流水失败', err);
+    }
+  }
+  return migrated.logs;
+};
 
 export const saveMarket = (state: MarketState) => {
   try {
     localStorage.setItem(STOCK_KEYS.stocks, JSON.stringify(state.stocks));
     localStorage.setItem(STOCK_KEYS.news, JSON.stringify(state.news));
     localStorage.setItem(STOCK_KEYS.tradingDay, String(state.tradingDay));
-  } catch {}
+  } catch (err) {
+    console.warn('[证券] 保存行情存档失败', err);
+  }
 };
 
 // ---------- 证券开户资格 ----------
@@ -297,13 +594,22 @@ export interface FinanceBackgroundInput {
   playerName: string;
   /** 家族成员（含配偶、子嗣）的姓名与职业 */
   familyMembers: Array<{ name: string; relation: string; occupation: string }>;
+  /** 当家人的教育与专业背景（高等金融学毕业可直接开户） */
+  education?: EducationState;
 }
 
-/** 返回满足条件的说明（例如「你曾任交易所代理经纪人」），不满足返回 null */
+/** 返回满足条件的说明（例如「你曾任交易所代理经纪人」或高等金融学毕业），不满足返回 null */
 export const findFinanceBackground = (input: FinanceBackgroundInput, jobTitleOf: (id: string) => string | undefined): string | null => {
+  if (hasFinanceDegree(input.education)) {
+    return i18n.t('stock:financeBg.degree', { name: input.playerName });
+  }
   const financeJob = input.jobIds.find((id) => FINANCE_JOB_IDS.includes(id));
-  if (financeJob) return `${input.playerName}（你）曾任「${jobTitleOf(financeJob) ?? financeJob}」`;
+  if (financeJob) {
+    return i18n.t('stock:financeBg.self', { name: input.playerName, job: jobTitleOf(financeJob) ?? financeJob });
+  }
   const member = input.familyMembers.find((m) => isFinanceOccupation(m.occupation));
-  if (member) return `${member.relation} ${member.name} 从事「${member.occupation}」`;
+  if (member) {
+    return i18n.t('stock:financeBg.member', { relation: relationLabel(member.relation), name: member.name, occupation: kinOccupationLabel(member.occupation) });
+  }
   return null;
 };

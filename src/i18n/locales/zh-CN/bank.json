@@ -9,14 +9,18 @@
     "depositShort": "该银行账户储蓄余额不足！",
     "withdrawn": "成功支取 {{amount}} {{symbol}} 现金！",
     "overLimit": "超出本行最高信贷额度 ({{limit}} {{symbol}})！",
+    "loanInvalid": "请输入有效的贷款金额",
+    "noIncomeForLoan": "当前无稳定在职薪资或租金收入，暂无法申请银行信贷！",
+    "overIncomeLimit": "全行累计贷款不得超过年收入的 {{multiple}} 倍（总额度 {{cap}} {{symbol}}，当前剩余 {{remaining}} {{symbol}}）！",
     "loaned": "成功贷款 {{amount}} {{symbol}}，资金已入账！",
     "repayInvalid": "请输入有效的还款金额",
     "repayNoCash": "现金不足，无法还款！",
     "noLoan": "本行当前没有待还贷款！",
-    "repaid": "成功归还贷款 {{amount}} {{symbol}}！"
+    "repaid": "成功归还贷款 {{amount}} {{symbol}}！",
+    "liquidated": "1920 年帝国覆亡后该俄资银行已停业清算，无法办理存取或借贷业务"
   },
   "title": "银行",
-  "totalAssets": "全域银行资产 (储蓄总额 + 现金)",
+  "totalAssets": "全域银行资产 (储蓄 + 现金 + 黄金)",
   "openedCount": "已开立 {{opened}} / {{total}} 家银行",
   "overview": "📊 个人资产全景",
   "cash": "身上现金",
@@ -28,6 +32,10 @@
   "loanRate": "贷款 {{rate}}",
   "cardNo": "卡号: {{card}}",
   "enter": "进入银行",
+  "viewHistory": "查看流水",
+  "liquidatedBadge": "已停业清算",
+  "liquidatedClosed": "已停业",
+  "liquidatedDesc": "1920 年 2 月帝国覆亡后，俄资关联银行已停业清算，存款清零并停止一切新业务。",
   "openFree": "免费开立账户",
   "openFee": "开立账户 ({{fee}}k {{symbol}})",
   "depositBalance": "存款余额: ",
@@ -52,12 +60,140 @@
   "borrowed": "本行已借贷款：",
   "currentRate": "当前贷款年利率：",
   "interestRule": "利息每月结算：现金不足先扣本行存款，再不足计入本金",
-  "remainingLimit": "本行剩余可用额度：",
+  "remainingLimit": "当前可借额度：",
+  "incomeCapLabel": "总信贷上限（年收入 {{income}} {{symbol}} × {{multiple}}）：",
   "quickLoan": "快捷申请信贷：",
   "loanAmount": "贷款 {{n}}万 {{symbol}}",
+  "customLoanLabel": "自定义借款金额：",
+  "customLoanPlaceholder": "输入借款金额",
+  "maxLoanBtn": "可借满额",
+  "applyLoan": "申请贷款",
   "repayLabel": "归还本行贷款：",
   "repayPlaceholder": "输入还款金额",
   "repay": "归还欠款",
   "historyTitle": "{{bank}} 交易流水记录",
-  "historyCount": "共 {{count}} 条"
+  "historyCount": "共 {{count}} 条",
+  "banks": {
+    "aminoac": {
+      "name": "Bank Of Aminoac（阿米诺斯银行）",
+      "shortName": "Bank Of Aminoac",
+      "type": "商业巨头",
+      "rate": "3.2% 活期年化",
+      "badge": "免开户费",
+      "desc": "阿米诺斯帝国商业与民用核心银行，资金结算迅捷，提供灵活资金周转。"
+    },
+    "aminoac_savings": {
+      "name": "阿米诺斯储蓄银行",
+      "shortName": "阿米诺斯储蓄银行",
+      "type": "官方储蓄",
+      "rate": "4.0% 定期年化",
+      "badge": "保本保息",
+      "desc": "由阿米诺斯皇家财政部直辖担保，专精定期沉淀储蓄与稳健长效回报。"
+    },
+    "russia_invest": {
+      "name": "俄罗斯投资银行",
+      "shortName": "俄罗斯投资银行",
+      "type": "资本投资",
+      "rate": "4.0%~6.0% 浮动",
+      "badge": "高额信贷",
+      "desc": "跨国重工业与能源风险投资银团，提供高额信用借贷。"
+    },
+    "joint_bank": {
+      "name": "Совместный банк России и Аминоас诺汇银行",
+      "shortName": "俄罗斯与阿米诺斯联合银行",
+      "type": "跨国银团",
+      "rate": "6.0% 尊享年化",
+      "badge": "VIP尊享",
+      "desc": "俄阿两国超级财团联合创立，VIP黑卡通道，享有高额稳健利息与千万信贷。"
+    }
+  },
+  "rateEvents": {
+    "1878": {
+      "title": "格纳提斯运动",
+      "desc": "俄国驻厅和总督遇刺，十万余人参与的运动遭镇压，银根收紧。"
+    },
+    "1880": {
+      "title": "神鹰军大起义",
+      "desc": "神鹰军发动大起义，俄国出兵干涉，战事推高借贷成本。"
+    },
+    "1905": {
+      "title": "1905 年起义",
+      "desc": "受俄国革命影响再度爆发起义，金融市场动荡。"
+    },
+    "1914": {
+      "title": "第一次世界大战",
+      "desc": "卡罗尼亚仆从军随俄军出征奥斯曼东线，战时财政吃紧。"
+    },
+    "1917": {
+      "title": "俄国崩溃与帝国末日",
+      "desc": "俄国革命崩溃，失去宗主国支撑的帝国财政濒临破产。"
+    }
+  },
+  "tx": {
+    "justNow": "刚才",
+    "open": "开户",
+    "system": "系统",
+    "init": "存入 Bank Of Aminoac 储蓄金",
+    "opened": "在 [{{bank}}] 开立银行账户",
+    "deposit": "存入 [{{bank}}]",
+    "withdraw": "从 [{{bank}}] 支取现金",
+    "loan": "申请 [{{bank}}] 信贷放款",
+    "repay": "归还 [{{bank}}] 信贷欠款",
+    "interest": "存款利息结算",
+    "loanInterest": "贷款利息扣款",
+    "loanInterestCap": "贷款利息（{{amount}} {{symbol}} 无力支付，计入本金）",
+    "refund": "理财基金停办，申购本金退回存款",
+    "liquidated": "俄资银行停业清算"
+  },
+  "gold": {
+    "title": "黄金储藏柜台",
+    "summaryLabel": "黄金储藏",
+    "bannerTitle": "帝国黄金储藏柜台",
+    "bannerDesc": "购藏实物足金对冲通胀，跨时代换币免受单户纸币上限截断，代际传承完整保留。",
+    "enterVault": "进入金库",
+    "bannerQuote": "买入 {{buy}} / 回收 {{sell}} {{symbol}}/g",
+    "bannerHolding": "已藏 {{grams}}g · 估值 {{value}} {{symbol}}",
+    "vaultHeader": "家族实物黄金储藏",
+    "gramUnit": "克足金",
+    "marketValueLabel": "按当期银行回收价估值：{{value}} {{symbol}}",
+    "backHall": "返回大厅",
+    "avgCost": "持仓均价",
+    "unrealizedPnl": "账面盈亏",
+    "quoteTitle": "当期黄金挂牌行情",
+    "crisisPremiumBadge": "避险溢价 +{{pct}}%",
+    "spotPrice": "现货基准",
+    "buyPrice": "买入价 (+{{pct}}%)",
+    "sellPrice": "回收价 (-{{pct}}%)",
+    "hedgeRule": "避险规则：实物黄金不计利息，买卖存在双向铸造与回收点差；1920.02 与 1992.06 换币时按原克重完整保留，不受单户纸币换币上限约束。",
+    "policy": {
+      "nep_limited": "当前处于新经济政策窗口，国营金库限时开放实物黄金买卖兑现。",
+      "sell_only_state": "当前时期禁止私人向银行购入黄金；已藏黄金可继续深藏跨代保值，或按回收价售予国家金库变现。"
+    },
+    "quickBuyTitle": "标准规格快捷购藏：",
+    "presets": {
+      "coin_10g": "帝国金币 (10g)",
+      "bar_100g": "标准金条 (100g)",
+      "ingot_1kg": "皇家大金砖 (1kg)"
+    },
+    "customGramsLabel": "自定义交易克重（克）：",
+    "maxCanBuy": "现金最多可买 {{grams}}g",
+    "gramsPlaceholder": "输入整数克重",
+    "fillMaxBuy": "最大可买",
+    "fillAllOwned": "全部克重",
+    "buyBtn": "购入足金",
+    "sellBtn": "变现足金",
+    "sellAllBtn": "一键全部变现（{{grams}}g → {{amount}} {{symbol}}）",
+    "historyTitle": "黄金买卖流水",
+    "historyEmpty": "暂无黄金交易记录",
+    "txBuy": "购入足金 {{grams}}g（{{unitPrice}} {{symbol}}/g）",
+    "txSell": "变现足金 {{grams}}g（{{unitPrice}} {{symbol}}/g）",
+    "toast": {
+      "buySuspended": "当前时代柜台暂停私人购金，仅支持将存量黄金变现",
+      "cashShort": "身上现金不足以购入该克重黄金！",
+      "goldShort": "家族金库黄金克重不足！",
+      "invalidGrams": "请输入有效的正整数克重",
+      "bought": "成功购藏 {{grams}}g 实物黄金，支出 {{amount}} {{symbol}}！",
+      "sold": "成功变现 {{grams}}g 实物黄金，回笼 {{amount}} {{symbol}}！"
+    }
+  }
 }

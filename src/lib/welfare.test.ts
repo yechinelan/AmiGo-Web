@@ -1,15 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { RELIEFS, RELIEF_HEALTH_LIMIT, RELIEF_WEALTH_LIMIT, BEGGAR_KING_QUARTERS, applyRelief, earnsBeggarKing, nextReliefRecord, reliefBlocked, ReliefContext, ReliefRecord } from './welfare';
+import {
+  RELIEFS,
+  RELIEF_HEALTH_LIMIT,
+  BEGGAR_KING_QUARTERS,
+  applyRelief,
+  earnsBeggarKing,
+  nextReliefRecord,
+  reliefBlocked,
+  reliefWealthLimitAt,
+  ReliefContext,
+  ReliefRecord,
+} from './welfare';
 
-const ctx = (over: Partial<ReliefContext> = {}): ReliefContext => ({
-  isRegistered: true,
-  wealth: RELIEF_WEALTH_LIMIT - 1,
-  health: 80,
-  year: 1875,
-  month: 5,
-  record: null,
-  ...over,
-});
+const ctx = (over: Partial<ReliefContext> = {}): ReliefContext => {
+  const year = over.year ?? 1875;
+  const month = over.month ?? 5;
+  return {
+    isRegistered: true,
+    wealth: reliefWealthLimitAt(year, month) - 1,
+    health: 80,
+    year,
+    month,
+    record: null,
+    ...over,
+  };
+};
 
 describe('教会救济资格', () => {
   it('现金加存款不足或健康过低时都可以领，不限阶层', () => {
@@ -18,7 +33,7 @@ describe('教会救济资格', () => {
   });
 
   it('家境与健康都正常时不能领', () => {
-    expect(reliefBlocked(ctx({ wealth: RELIEF_WEALTH_LIMIT, health: RELIEF_HEALTH_LIMIT }))).not.toBeNull();
+    expect(reliefBlocked(ctx({ wealth: reliefWealthLimitAt(1875, 5), health: RELIEF_HEALTH_LIMIT }))).not.toBeNull();
   });
 
   it('每个季度只能领一次，下个季度可以再领', () => {

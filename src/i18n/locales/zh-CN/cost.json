@@ -1,0 +1,26 @@
+{
+  "title": "物价与生活账单",
+  "cpiTitle": "{{year}} 年帝国物价指数",
+  "wageLag": "名义工资通胀系数",
+  "realPurchasingPower": "当前实际购买力",
+  "noSubsidyNote": "卡罗尼亚帝国时期无物价补贴制度，战乱年份物价跳涨且名义工资滞后，生活成本与口粮随指数上浮。",
+  "livingTitle": "当月阶层生活与家庭抚养费",
+  "coveredByParents": "未成年（父母承担）",
+  "baseClass": "本人阶层体面开销",
+  "spouseCost": "配偶共同生活费",
+  "childrenCost": "未成年子女抚养（{{count}} 人）",
+  "serviceDiscount": "家奴/仆从家政抵扣（-{{pct}}%）",
+  "farmGrainDiscount": "自有农场口粮抵扣（-{{pct}}%）",
+  "retainersTitle": "府邸奴仆、私兵与死士月度供养",
+  "retainersMonthly": "每月合计 {{amount}}",
+  "manageRetainers": "管理府邸",
+  "retainersSummary": "家奴 {{domestic}} · 自由仆从 {{servants}} · 庄园奴工 {{estate}} · 私兵 {{troops}} · 死士 {{guards}}",
+  "shocks": {
+    "gnatis": "格纳提斯运动引发罢工与戒严，市面物价上浮 +6%。",
+    "eagle": "神鹰军大起义与俄军干涉推高粮价，物价上浮 +12%。",
+    "rev1905": "1905 再革命动荡导致商路受阻，物价上浮 +10%。",
+    "ww1": "一战征兵与战时动员令物资紧缺，物价暴涨 +25%。",
+    "collapse": "沙俄崩溃与地方割据引发恶性通胀，物价飙升 +50%。",
+    "soviet": "阿苏建立初期体制转型与物资统筹，物价维持 +40% 高位。"
+  }
+}

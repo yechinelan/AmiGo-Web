@@ -1,0 +1,32 @@
+{
+  "title": "帝國稅單",
+  "notRegistered": "請先完成出生登記以查看稅務檔案",
+  "arrearsTitle": "目前欠稅：{{amount}}",
+  "arrearsDesc": "已連續拖欠 {{months}} 個月；欠稅次年加收 20% 滯納金並扣聲望，長期資不抵債將依法抵債為奴。",
+  "payArrears": "補繳欠稅",
+  "previewTitle": "下年度預計稅單（每年 1 月計徵）",
+  "surtaxBadge": "戰時附加稅 +{{pct}}%",
+  "ytdIncome": "本年累計應稅收入",
+  "estimatedTotal": "預計應繳稅額",
+  "pollTax": "人頭稅（按階層與物價）",
+  "exemptNoble": "貴族/皇族特權免徵",
+  "incomeTax": "階梯所得稅（0%/5%/10%/18%）",
+  "propertyTax": "多套房產稅（主居所免徵）",
+  "surtax": "苛捐與戰時附加稅",
+  "penalty": "舊欠稅滯納金（20%）",
+  "rules": "每年 1 月按上年累計收入與名下多套房產自動徵稅；優先扣除現金，不足部分自動從活躍銀行存款劃扣。",
+  "historyTitle": "歷年稅單記錄",
+  "noHistory": "尚未產生年度稅單",
+  "billYear": "{{year}} 年度稅單",
+  "pollShort": "人頭稅 {{amount}}",
+  "incomeShort": "所得稅 {{amount}}",
+  "propShort": "房產稅 {{amount}}",
+  "surtaxShort": "附加稅 {{amount}}",
+  "paidSummary": "實繳：現金 {{cash}} · 存款 {{deposit}}",
+  "unpaidShort": "新增欠稅 {{amount}}",
+  "toast": {
+    "noCash": "現金不足，無法補繳欠稅",
+    "cleared": "已補繳欠稅 {{amount}}，欠稅已結清",
+    "partial": "已補繳 {{amount}}，尚欠 {{remaining}}"
+  }
+}

@@ -1,6 +1,7 @@
-import { Lock, ShieldCheck, Copy, Check, Edit2, X, Info, Mail, Camera } from 'lucide-react';
-import { reputationLevel } from '../../lib/reputation';
+import { Lock, ShieldCheck, Copy, Check, Edit2, X, Info, Mail, Camera, UserCheck } from 'lucide-react';
+import { reputationLevelLabel } from '../../lib/reputation';
 import { TOTAL_CLOTHING_COUNT } from '../ShopModal';
+import { jobText } from '../JobModal';
 import type { ProfileModalProps } from '../ProfileModal';
 import type { NameChange } from './useNameChange';
 import type { JobPosition } from './InfoTab';
@@ -38,7 +39,7 @@ export const ProfileHeader = ({
   ownedClothingCount,
 }: ProfileHeaderProps) => {
   const { t } = useTranslation('profile');
-  const { isEditingName, setIsEditingName, nameInput, setNameInput, handleSaveName, remainingQuota, politicalViolationCount, nameFreezeUntil, setFreezeModalInfo } = nameChange;
+  const { isEditingName, setIsEditingName, nameInput, setNameInput, handleSaveName, handleSyncBilibiliProfile, remainingQuota, politicalViolationCount, nameFreezeUntil, setFreezeModalInfo } = nameChange;
   return (
     <div className="bg-[#2d2f3d] border-2 border-black rounded-2xl p-4 shadow-[0_4px_0_#000] relative">
       <div className="flex items-center gap-4">
@@ -151,7 +152,7 @@ export const ProfileHeader = ({
               {isRegistered ? t('header.citizen', { age }) : t('header.unregistered')}
             </span>
             <span className="bg-purple-900/80 text-purple-200 text-[10px] font-black px-2 py-0.5 rounded border border-purple-500">
-              {currentJob ? currentJob.title : t('header.unemployed')}
+              {currentJob ? jobText(currentJob).title : t('header.unemployed')}
             </span>
           </div>
 
@@ -192,6 +193,15 @@ export const ProfileHeader = ({
                 {copiedUid ? <Check size={10} className="text-emerald-400" /> : <Copy size={10} />}
                 <span>{copiedUid ? t('header.copied') : t('header.copyUid')}</span>
               </button>
+              {authUser?.isBilibili && (
+                <button
+                  onClick={handleSyncBilibiliProfile}
+                  className="bg-[#fb7299] hover:bg-[#e05d83] text-white flex items-center gap-1 px-2 py-0.5 rounded border border-black cursor-pointer text-[10px] font-sans font-black active:scale-95 transition-all shadow-[0_1px_0_#000]"
+                >
+                  <UserCheck size={10} />
+                  <span>{t('rank.syncBilibili')}</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -201,7 +211,7 @@ export const ProfileHeader = ({
       <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-gray-700/80 text-center">
         <div className="bg-[#21232e] p-2 rounded-xl border border-black">
           <div className="text-[10px] text-gray-400 font-bold">{t('header.reputation')}</div>
-          <div className="text-yellow-400 font-black text-xs mt-0.5">{reputationLevel(reputation)} ({reputation})</div>
+          <div className="text-yellow-400 font-black text-xs mt-0.5">{reputationLevelLabel(reputation)} ({reputation})</div>
         </div>
         <div className="bg-[#21232e] p-2 rounded-xl border border-black">
           <div className="text-[10px] text-gray-400 font-bold">{t('header.simScore')}</div>

@@ -9,11 +9,16 @@
 // - 服刑与前科都是个人的：传承后继承人不受影响；重置人生清空。
 
 import { loadStored, saveStored } from './storage';
+import { adjustForCpi } from './cpi';
+import i18n from '../i18n';
 
 export const JAIL_REPUTATION = -5;
 export const PRISON_HEALTH_LOSS = 5;
 export const PRISON_AFFINITY_LOSS = 1;
-export const BRIBE_PER_MONTH = 2_000;
+export const BRIBE_PER_MONTH = 1_500;
+
+/** 按当月帝国物价指数折算单月减刑打点费 */
+export const bribePerMonthAt = (year = 1870, month = 1): number => adjustForCpi(BRIBE_PER_MONTH, year, month);
 export const CRIMINAL_RECORD_YEARS = 10;
 /** 去赌场、斗鸡遇上巡捕查抄的概率 */
 export const RAID_CHANCE = 0.03;
@@ -74,10 +79,15 @@ export const sentenceTo = (crime: string, months: number, year: number, month: n
   month,
 });
 
-/** 出狱时留下的前科（从出狱当月起算 10 年） */
-export const recordOnRelease = (crime: string, year: number, month: number): CriminalRecord => ({
+/** 出狱或逃亡脱籍时留下的前科（默认从当月起算 10 年，可自定义年限） */
+export const recordOnRelease = (
+  crime: string,
+  year: number,
+  month: number,
+  years = CRIMINAL_RECORD_YEARS,
+): CriminalRecord => ({
   crime,
-  until: monthIndex(year, month) + CRIMINAL_RECORD_YEARS * 12,
+  until: monthIndex(year, month) + years * 12,
 });
 
 /** 每月服刑：剩余刑期减一；刑满时返回 released */
@@ -87,10 +97,23 @@ export const serveMonth = (p: PrisonState): { prison: PrisonState | null; releas
 };
 
 /** 打点：用 coins 最多能减几个月（不超过剩余刑期） */
-export const bribeMonths = (p: PrisonState, coins: number) => Math.min(p.monthsLeft, Math.floor(Math.max(0, coins) / BRIBE_PER_MONTH));
+export const bribeMonths = (p: PrisonState, coins: number, year = 1870, month = 1) =>
+  Math.min(p.monthsLeft, Math.floor(Math.max(0, coins) / bribePerMonthAt(year, month)));
 
 /** 狱中禁止的行为提示 */
 export const PRISON_BLOCK_TEXT = '正在狱中服刑，出狱后才能办理';
+
+/** 返回当前语言下的狱中拦截提示 */
+export const prisonBlockText = (): string => i18n.t('prison:blocked');
+
+/** 返回当前语言下的罪名文案 */
+export const crimeLabel = (crime: string): string => {
+  const translate = i18n.t.bind(i18n) as unknown as (key: string, opts?: Record<string, unknown>) => string;
+  return translate(`prison:crimes.${crime}`, { defaultValue: crime });
+};
+
+/** 返回当前语言下的前科限制岗位类别名 */
+export const barredJobCategoryLabel = (): string => i18n.t('prison:barredCategory');
 
 /** 前科：是否被这个岗位拒绝 */
 export const barredByRecord = (job: { category: string }, record: boolean) => record && job.category === BARRED_JOB_CATEGORY;

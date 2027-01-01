@@ -31,5 +31,15 @@ import calendar from './calendar.json';
 import marriage from './marriage.json';
 import birth from './birth.json';
 import hospital from './hospital.json';
+import feed from './feed.json';
+import movement from './movement.json';
+import horseracing from './horseracing.json';
+import tax from './tax.json';
+import cost from './cost.json';
+import retainers from './retainers.json';
+import education from './education.json';
+import company from './company.json';
+import farm from './farm.json';
+import org from './org.json';
 
-export const zhCN = { common, auth, nav, log, funct, role, simple, sim, family, app, game, profile, season, auction, shop, bank, wealth, stock, housing, license, immigration, job, visa, succession, welfare, court, prison, leisure, gender, calendar, marriage, birth, hospital };
+export const zhCN = { common, auth, nav, log, funct, role, simple, sim, family, app, game, profile, season, auction, shop, bank, wealth, stock, housing, license, immigration, job, visa, succession, welfare, court, prison, leisure, gender, calendar, marriage, birth, hospital, feed, movement, horseracing, tax, cost, retainers, education, company, farm, org };

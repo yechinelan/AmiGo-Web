@@ -22,6 +22,7 @@ import {
   Megaphone,
   Map as MapIcon,
   Gamepad2,
+  Sprout,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -58,7 +59,8 @@ const FUNC_BENTO = [
   // Block 6: 社区与文娱 (Cols 1-4, Rows 11-12)
   { id: 'movement', icon: Megaphone, color: '#a84c38', span: 'col-span-2' },
   { id: 'map_srv', icon: MapIcon, color: '#487a48', span: 'col-span-2' },
-  { id: 'entertainment', icon: Gamepad2, color: '#7a4285', span: 'col-span-4' },
+  { id: 'farm', icon: Sprout, color: '#4d7c3f', span: 'col-span-2' },
+  { id: 'entertainment', icon: Gamepad2, color: '#7a4285', span: 'col-span-2' },
 ] as const;
 
 const renderBentoContent = (item: any) => {
@@ -68,10 +70,10 @@ const renderBentoContent = (item: any) => {
         <div className="absolute -right-4 -bottom-4 opacity-20 rotate-12 scale-[3] pointer-events-none">
           <item.icon size={64} className="text-white" strokeWidth={2} />
         </div>
-        <div className="flex flex-col items-center justify-center relative z-10 h-full p-4">
-          <item.icon size={48} className="text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.8)] mb-2" stroke="black" strokeWidth={2} />
-          <h2 className="text-white text-xl font-black tracking-widest mb-1 text-center" style={{ textShadow: '-1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 3px 0 #000' }}>{item.label}</h2>
-          <div className="bg-black/60 text-white text-[9px] px-2 py-0.5 rounded border border-black font-extrabold shadow-[0_2px_0_#000] text-center">{item.sub}</div>
+        <div className="flex flex-col items-center justify-center relative z-10 h-full p-3">
+          <item.icon size={44} className="text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.8)] mb-1.5 shrink-0" stroke="black" strokeWidth={2} />
+          <h2 className="text-white text-base sm:text-xl font-black tracking-wide leading-tight mb-1 text-center" style={{ textShadow: '-1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 3px 0 #000' }}>{item.label}</h2>
+          <div className="bg-black/60 text-white text-[9px] px-2 py-0.5 rounded border border-black font-extrabold shadow-[0_2px_0_#000] text-center max-w-full truncate">{item.sub}</div>
         </div>
       </>
     );
@@ -82,11 +84,11 @@ const renderBentoContent = (item: any) => {
         <div className="absolute -right-2 -bottom-2 opacity-20 rotate-12 scale-[2.5] pointer-events-none">
           <item.icon size={48} className="text-white" strokeWidth={2} />
         </div>
-        <div className="flex items-center justify-start relative z-10 h-full px-3.5 gap-3">
-          <item.icon size={30} className="text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.8)] flex-shrink-0" stroke="black" strokeWidth={2.5} />
-          <div className="flex flex-col min-w-0">
-            <h2 className="text-white text-sm font-black tracking-widest mb-0.5 truncate" style={{ textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 0 #000' }}>{item.label}</h2>
-            <div className="bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded border border-black font-extrabold shadow-[0_1px_0_#000] w-max truncate">{item.sub}</div>
+        <div className="flex items-center justify-start relative z-10 h-full px-3 gap-2.5">
+          <item.icon size={28} className="text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.8)] flex-shrink-0" stroke="black" strokeWidth={2.5} />
+          <div className="flex flex-col min-w-0 flex-1">
+            <h2 className="text-white text-[13px] sm:text-sm font-black tracking-wide leading-tight mb-0.5 truncate" style={{ textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 0 #000' }}>{item.label}</h2>
+            <div className="bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded border border-black font-extrabold shadow-[0_1px_0_#000] w-fit max-w-full truncate">{item.sub}</div>
           </div>
         </div>
       </>
@@ -100,22 +102,22 @@ const renderBentoContent = (item: any) => {
         </div>
         <div className="flex flex-col items-center justify-center relative z-10 h-full p-2">
           <item.icon size={32} className="text-white drop-shadow-[0_2px_0_rgba(0,0,0,0.8)] mb-1.5" stroke="black" strokeWidth={2.5} />
-          <h2 className="text-white text-[13px] font-black tracking-widest mb-1 text-center leading-tight" style={{ textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 0 #000' }}>{item.label}</h2>
+          <h2 className="text-white text-xs font-black tracking-wide mb-1 text-center leading-tight" style={{ textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 0 #000' }}>{item.label}</h2>
           <div className="bg-black/60 text-white text-[8px] px-1 py-0.5 rounded border border-black font-extrabold shadow-[0_1px_0_#000] text-center truncate w-full">{item.sub}</div>
         </div>
       </>
     );
   }
-  
+
   // col-span-1
   return (
     <>
       <div className="absolute -right-1 -bottom-1 opacity-20 rotate-12 scale-[2] pointer-events-none">
         <item.icon size={32} className="text-white" strokeWidth={2} />
       </div>
-      <div className="flex flex-col items-center justify-center relative z-10 h-full p-1">
-        <item.icon size={22} className="text-white drop-shadow-[0_1.5px_0_rgba(0,0,0,0.8)] mb-1" stroke="black" strokeWidth={2.5} />
-        <h2 className="text-white text-[11px] font-black tracking-widest text-center leading-tight" style={{ textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1.5px 0 #000' }}>{item.label}</h2>
+      <div className="flex flex-col items-center justify-center relative z-10 h-full px-1 py-1.5">
+        <item.icon size={20} className="text-white drop-shadow-[0_1.5px_0_rgba(0,0,0,0.8)] mb-1 shrink-0" stroke="black" strokeWidth={2.5} />
+        <h2 className="text-white text-[10px] sm:text-[11px] font-black text-center leading-tight max-w-full break-words" style={{ textShadow: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1.5px 0 #000' }}>{item.label}</h2>
       </div>
     </>
   );
@@ -126,6 +128,16 @@ export interface FunctTabProps {
   onOpenStock?: () => void;
   onOpenHospital?: () => void;
   onOpenJob?: () => void;
+  onOpenTax?: () => void;
+  onOpenCost?: () => void;
+  /** 企业事务（作坊、商行与纺织工厂，第 67.3 题） */
+  onOpenCompany?: () => void;
+  /** 帝国农场经营（三档农庄、四季轮作、粮仓与畜牧） */
+  onOpenFarm?: () => void;
+  /** 教育学府（学堂、中学与高等学府，第 37–43 题） */
+  onOpenEducation?: () => void;
+  /** 社团政党（商会、学会、秘密结社与布尔什维克支部，第 67.8 题） */
+  onOpenOrg?: () => void;
   /** 社会福利（帝国时期为教会救济，第 67.5 题） */
   onOpenWelfare?: () => void;
   /** 驾照管理（马车 / 汽车执照，第 67.4 题） */
@@ -136,6 +148,8 @@ export interface FunctTabProps {
   onOpenPrison?: () => void;
   /** 法院诉讼（第 67.6 题） */
   onOpenCourt?: () => void;
+  /** 公民运动与历史大事件时间线 */
+  onOpenMovement?: () => void;
   onOpenBirth?: () => void;
   onOpenGender?: () => void;
   onOpenHousing?: () => void;
@@ -149,11 +163,18 @@ export const FunctTab: React.FC<FunctTabProps> = ({
   onOpenStock,
   onOpenHospital,
   onOpenJob,
+  onOpenTax,
+  onOpenCost,
+  onOpenCompany,
+  onOpenFarm,
+  onOpenEducation,
+  onOpenOrg,
   onOpenWelfare,
   onOpenLicense,
   onOpenLeisure,
   onOpenPrison,
   onOpenCourt,
+  onOpenMovement,
   onOpenBirth,
   onOpenGender,
   onOpenHousing,
@@ -175,12 +196,19 @@ export const FunctTab: React.FC<FunctTabProps> = ({
     gender: onOpenGender,
     housing: onOpenHousing,
     job: onOpenJob,
+    tax: onOpenTax,
+    cost: onOpenCost,
+    company: onOpenCompany,
+    farm: onOpenFarm,
+    education: onOpenEducation,
+    org: onOpenOrg,
     hospital: onOpenHospital,
     welfare: onOpenWelfare,
     license: onOpenLicense,
     entertainment: onOpenLeisure,
     prison: onOpenPrison,
     court: onOpenCourt,
+    movement: onOpenMovement,
   };
 
   const showToast = (msg: string) => {

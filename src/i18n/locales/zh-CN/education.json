@@ -1,0 +1,165 @@
+{
+  "title": "教育学府",
+  "majorParen": "（{{major}}）",
+  "notRegistered": "请先完成出生登记后再报读学府。",
+  "levels": {
+    "none": "无学历",
+    "primary": "识字",
+    "secondary": "中学",
+    "higher": "高等"
+  },
+  "majors": {
+    "finance": "金融学",
+    "law": "法学",
+    "medicine": "医学",
+    "engineering": "工程学",
+    "language": "语言学"
+  },
+  "majorPerks": {
+    "finance": "毕业直接解锁证券交易所开户资格；交易所经纪人月薪 +15%",
+    "law": "律政士岗位免检学识且月薪 +15%",
+    "medicine": "帝国医院全部诊疗八折；医务助手月薪 +15%",
+    "engineering": "水电技师与远洋领航员免检学识且月薪 +15%",
+    "language": "俄文通译与同文馆教员免检学识且月薪 +15%"
+  },
+  "tabs": {
+    "primary": "学堂",
+    "secondary": "中学",
+    "higher": "高等学府"
+  },
+  "status": {
+    "cardTitle": "个人学历与学识",
+    "level": "当前学历",
+    "knowledge": "学识",
+    "almaMater": "毕业院校",
+    "noneAlmaMater": "暂无",
+    "completedMajors": "已修专业",
+    "enrolledTitle": "正在就读：{{school}}{{major}}",
+    "progress": "已修 {{done}} / {{total}} 个月",
+    "unpaidWarn": "已连续欠缴学费 {{count}} / {{limit}} 个月",
+    "dropBtn": "主动休学",
+    "auditorTitle": "童工旁听生进度：{{done}} / {{total}} 次",
+    "auditorDesc": "做童工期间每月有 20% 概率在学堂窗外旁听，累计 6 次获得「识字」学历与基础学识。"
+  },
+  "schoolCard": {
+    "tier": "第 {{tier}} 梯队",
+    "abroad": "需帝国护照",
+    "local": "本国就读",
+    "tuitionMonthly": "月学费 {{amount}}",
+    "parentPaid": "父母承担学费",
+    "societyDiscount": "学会会员九折",
+    "duration": "学制 {{years}} 年（{{months}} 个月）",
+    "healthBonus": "毕业健康 +{{bonus}}",
+    "chooseMajor": "选择主修专业：",
+    "enrollBtn": "报名入学",
+    "enrolledBadge": "就读中",
+    "notFounded": "{{year}} 年起开办",
+    "openVisa": "办理护照"
+  },
+  "reasons": {
+    "unregistered": "尚未完成出生登记",
+    "enslaved": "奴籍不可报读学府",
+    "beggar_no_primary": "乞丐出身无法直接就读学堂（做童工可触发旁听识字）",
+    "in_prison": "狱中服刑期间不可入学",
+    "in_military": "前线服役期间不可入学",
+    "already_enrolled": "当前已在就读其他院校",
+    "not_founded": "该院校尚未创办",
+    "age_range": "年龄不符该阶段招生要求",
+    "need_prereq": "需先取得前置阶段学历或达标学识",
+    "need_reputation": "重点名校要求声望达到 {{needed}}",
+    "need_passport": "留学海外需先在签证与旅行申领帝国护照",
+    "need_major": "请先选择要修读的专业",
+    "already_graduated_stage": "已取得该阶段或该专业学历",
+    "has_job": "攻读高等学府须先辞去当前正式工作",
+    "has_child_job": "就读学堂或中学须先辞去童工",
+    "insufficient_cash": "现金不足首月学费（需 {{amount}}）"
+  },
+  "toast": {
+    "enrolled": "已正式入读「{{school}}」{{major}}",
+    "dropped": "已办理休学手续，保留既有学识与学历"
+  },
+  "notes": {
+    "auditorGraduated": "📚 旁听成才！习得识字，学识达到 20",
+    "auditorProgress": "📖 窗外旁听略有心得（{{done}}/{{total}}）",
+    "droppedUnpaid": "⚠️ 连续欠缴{{school}}学费，被迫休学",
+    "tuitionUnpaid": "⚠️ 无力支付学费 {{amount}} {{symbol}}（累计欠缴 {{count}}/{{limit}} 月）",
+    "graduated": "🎓 顺利毕业于{{school}}{{major}}",
+    "tuitionPaid": "学费 -{{amount}}"
+  },
+  "summary": {
+    "enrolled": "在读：{{school}}{{major}}（{{done}}/{{total}} 月 · 学识 {{knowledge}}）",
+    "graduated": "{{level}}{{school}}（学识 {{knowledge}}）"
+  },
+  "schools": {
+    "amino_temple_school": {
+      "name": "阿米诺寺经学堂",
+      "location": "本国 · 启明教经学网络",
+      "desc": "启明教依托阿米诺寺兴办的启蒙学堂，教授阿米诺斯语识字与日常算术。"
+    },
+    "orthodox_parish_school": {
+      "name": "东正教教区小学",
+      "location": "本国 · 俄式教区",
+      "desc": "俄国教会在卡罗尼亚开办的教区小学，兼授基础俄语读写与算术。"
+    },
+    "ibuin_christian_school": {
+      "name": "伊布因基督教学校",
+      "location": "本国 · 伊布因",
+      "desc": "1901 年由达维代在伊布因创立的新式学校，讲授近代文理与外语。"
+    },
+    "tashkent_gymnasium": {
+      "name": "塔什干男子中学",
+      "location": "俄属突厥斯坦 · 塔什干",
+      "desc": "中亚就近的俄式文理中学，为报考沙俄帝国大学打下扎实基础。"
+    },
+    "kazan_first_gymnasium": {
+      "name": "喀山第一中学",
+      "location": "俄罗斯 · 喀山",
+      "desc": "创办于 1758 年的老牌文理中学，名师云集，声望卓著。"
+    },
+    "orenburg_cadet_school": {
+      "name": "奥伦堡武备学校",
+      "location": "俄罗斯 · 奥伦堡",
+      "desc": "沙俄边防武备学堂，严苛操练体魄与算学，毕业时健康额外 +5。"
+    },
+    "ibuin_baptist_univ": {
+      "name": "伊布因浸会大学",
+      "location": "本国 · 伊布因",
+      "desc": "本国高等学府，设语言学与法学讲席，学费平实且无需出境。"
+    },
+    "kazan_imperial_univ": {
+      "name": "喀山帝国大学",
+      "location": "俄罗斯 · 喀山",
+      "desc": "伏尔加河畔名校，以东方语言学、法学与临床医学享誉中亚。"
+    },
+    "spb_mining_inst": {
+      "name": "圣彼得堡矿业学院",
+      "location": "俄罗斯 · 圣彼得堡",
+      "desc": "帝国工业工程重镇，精研采矿、机械与蒸汽动力工程。"
+    },
+    "moscow_commercial_inst": {
+      "name": "莫斯科商业学院",
+      "location": "俄罗斯 · 莫斯科",
+      "desc": "专注近代金融会计、银行信用与证券交易实务的新式商学院。"
+    },
+    "moscow_imperial_univ": {
+      "name": "莫斯科帝国大学",
+      "location": "俄罗斯 · 莫斯科",
+      "desc": "俄国顶尖综合学府，医学、法政与财政金融科系人才辈出。"
+    },
+    "spb_imperial_univ": {
+      "name": "圣彼得堡帝国大学",
+      "location": "俄罗斯 · 圣彼得堡",
+      "desc": "帝国首都名校，外交语言、帝国法理与金融政策研究首屈一指。"
+    },
+    "eth_zurich": {
+      "name": "苏黎世联邦理工学院",
+      "location": "瑞士 · 苏黎世",
+      "desc": "欧洲大陆工程殿堂，水电机械与精密制造学术声望冠绝一时。"
+    },
+    "lse_london": {
+      "name": "伦敦政治经济学院",
+      "location": "英国 · 伦敦",
+      "desc": "泰晤士河畔金融与法政名校，深谙国际贸易与资本市场运作。"
+    }
+  }
+}

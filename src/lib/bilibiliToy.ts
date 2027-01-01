@@ -1,22 +1,9 @@
-// Bilibili Toy SDK Integration & Local Mock Fallback Manager
+// Bilibili Toy SDK 集成（仅用于 B 站环境登录与获取用户资料）
 
 export interface ToyUserProfile {
   avatar: string;
   nickname: string;
   toyOpenId?: string;
-}
-
-export interface RankItem {
-  rank: number;
-  score: number;
-  nickname: string;
-  avatar: string;
-}
-
-export interface MyRankResp {
-  ranked: boolean;
-  rank: number;
-  score: number;
 }
 
 export interface AppUser {
@@ -47,9 +34,6 @@ declare global {
       setCloudStorage?: (items: Record<string, string>) => Promise<void>;
       getCloudStorage?: (keys?: string[]) => Promise<Record<string, string>>;
       removeCloudStorage?: (keys: string[]) => Promise<void>;
-      submitScore?: (req: { board?: number; score: number }) => Promise<{ score: number }>;
-      getRankList?: (req?: { board?: number; period?: 'all' | 'month' | 'week' | 'day'; limit?: number }) => Promise<RankItem[]>;
-      getMyRank?: (req?: { board?: number; period?: 'all' | 'month' | 'week' | 'day' }) => Promise<MyRankResp>;
       requestCamera?: (options?: { facingMode?: 'user' | 'environment' }) => Promise<MediaStream>;
       requestMicrophone?: () => Promise<MediaStream>;
       stopMedia?: (stream: MediaStream) => Promise<void>;
@@ -80,55 +64,4 @@ export const getBilibiliUserProfile = async (): Promise<{ profile: ToyUserProfil
   }
 
   throw new Error('当前不在哔哩哔哩环境，请使用其他方式登录（或在B站App内打开）');
-};
-
-/**
- * Get Leaderboard list with SDK or Mock Fallback
- */
-export const getBilibiliRankList = async (board = 1, period: 'all' | 'month' | 'week' | 'day' = 'all', limit = 20): Promise<RankItem[]> => {
-  if (isRealToySdkAvailable() && typeof window.toy?.getRankList === 'function') {
-    try {
-      const list = await window.toy.getRankList({ board, period, limit });
-      if (Array.isArray(list) && list.length > 0) {
-        return list;
-      }
-    } catch (err) {
-      console.warn('[ToySDK] getRankList failed:', err);
-    }
-  }
-  return [];
-};
-
-/**
- * Get My Rank with SDK or Mock Fallback
- */
-export const getBilibiliMyRank = async (board = 1, period: 'all' | 'month' | 'week' | 'day' = 'all', currentScore = 1047650): Promise<MyRankResp> => {
-  if (isRealToySdkAvailable() && typeof window.toy?.getMyRank === 'function') {
-    try {
-      const myRank = await window.toy.getMyRank({ board, period });
-      if (myRank) return myRank;
-    } catch (err) {
-      console.warn('[ToySDK] getMyRank failed:', err);
-    }
-  }
-  return {
-    ranked: false,
-    rank: 0,
-    score: currentScore,
-  };
-};
-
-/**
- * Submit score with SDK or Mock Fallback
- */
-export const submitBilibiliScore = async (board = 1, score: number): Promise<{ score: number; isMock: boolean }> => {
-  if (isRealToySdkAvailable() && typeof window.toy?.submitScore === 'function') {
-    try {
-      const res = await window.toy.submitScore({ board, score });
-      return { score: res?.score ?? score, isMock: false };
-    } catch (err) {
-      console.warn('[ToySDK] submitScore failed:', err);
-    }
-  }
-  return { score, isMock: true };
 };

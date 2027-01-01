@@ -1,0 +1,89 @@
+{
+  "title": "Societies & Parties",
+  "notRegistered": "Complete birth registration before joining societies or political parties.",
+  "current": {
+    "title": "Current Affiliation",
+    "none": "Not affiliated with any society or party (only 1 affiliation allowed at a time)",
+    "since": "Joined {{year}}.{{month}}",
+    "dues": "Dues {{amount}}/mo",
+    "freeDues": "No dues (voluntary donations accepted)",
+    "donated": "Total donated {{amount}}",
+    "leaveBtn": "Leave",
+    "donateTitle": "Voluntary Donation (first monthly donation grants Reputation):",
+    "donateBtn": "Donate {{amount}} (+{{rep}} Rep)",
+    "donatedThisMonth": "Monthly donation reputation already claimed"
+  },
+  "directoryTitle": "Imperial Societies & Political Parties",
+  "card": {
+    "dues": "Dues {{amount}}/mo",
+    "free": "Free",
+    "minYear": "Founded {{year}}",
+    "minAge": "Age {{age}}+",
+    "arrestRisk": "1%/mo gendarme arrest risk (Empire era)",
+    "empireOnly": "Dissolved in 1920.02",
+    "legalSoviet": "Legalized in 1920.02",
+    "invitedBadge": "Secret Society Invitation Held",
+    "joinBtn": "Join",
+    "joinedBadge": "Member",
+    "renounceJoinBtn": "Renounce Title & Join",
+    "renounceHint": "Become commoner & commit {{troops}} troops (+{{rep}} Rep)"
+  },
+  "reasons": {
+    "unregistered": "Birth registration required",
+    "already_member": "Leave your current organization before joining another",
+    "in_prison": "Cannot join while imprisoned",
+    "too_early": "This organization has not been founded yet",
+    "too_young": "Below minimum age requirement",
+    "dissolved": "Dissolved after the fall of the Empire in 1920.02",
+    "enslaved": "Enslaved individuals cannot join this organization",
+    "need_merchant": "Restricted to Merchant, Noble, and Royal classes",
+    "need_secondary": "Requires Secondary diploma or Knowledge >= 35",
+    "need_reputation_or_invite": "Requires 1878 invitation or Reputation >= 15",
+    "nobility_barred": "Nobles and Royals cannot join the Bolshevik branch"
+  },
+  "toast": {
+    "joined": "Joined {{name}}",
+    "renouncedJoined": "Renounced title to commoner, committed {{troops}} troops, and joined {{name}} (+{{rep}} Rep)",
+    "left": "Left {{name}}",
+    "donatedRep": "Donated {{amount}} to {{name}} (+{{rep}} Rep)",
+    "donatedPlain": "Donated {{amount}} to {{name}} (monthly Rep already claimed)",
+    "donateNoCash": "Insufficient cash ({{amount}} needed)"
+  },
+  "notes": {
+    "dissolved1920": "🏛️ Empire fell; {{name}} dissolved",
+    "bolshevikMerit": "🚩 Revolutionary Merit: Bolshevik member Reputation +{{rep}}",
+    "expelled": "⚠️ Expelled from {{name}} for unpaid dues",
+    "duesUnpaid": "⚠️ Unpaid monthly dues for {{name}}",
+    "chamberRep": "🏛️ Imperial Chamber annual prestige: Reputation +2",
+    "societyKnowledge": "🔬 North City Science Society annual lecture: Knowledge +2",
+    "arrestGuardSaved": "⚔️ Gendarmes raided the hideout; a sworn guard sacrificed themselves so you escaped",
+    "arrested": "⛓️ Arrested by gendarmes for {{name}} activity; jailed {{months}} months"
+  },
+  "orgs": {
+    "chamber": {
+      "name": "Imperial Chamber of Commerce",
+      "desc": "Guild of North City and Tinghe Port magnates controlling maritime trade and market intelligence.",
+      "perks": "+2 Reputation each Jan; +5% enterprise profits; displays monthly stock exchange insider tip."
+    },
+    "society": {
+      "name": "North City Science Society",
+      "desc": "Academic circle of scholars, physicians, and engineers hosting translation salons and lectures.",
+      "perks": "+2 Knowledge each Jan; 10% discount on university tuition."
+    },
+    "eagle_society": {
+      "name": "Aminian Eagle Society",
+      "desc": "Clandestine anti-Russian society active in the eastern provinces; 1878 invitation waives reputation check.",
+      "perks": "+20% success on anti-Russian historical gambits; unlocks sworn guards for middle class; 1%/mo arrest risk."
+    },
+    "enlightenment_league": {
+      "name": "Enlightenment League",
+      "desc": "Underground patriotic league rooted in Amino Temple and western seminaries.",
+      "perks": "+20% success on anti-Russian historical gambits; unlocks sworn guards for middle class; 1%/mo arrest risk."
+    },
+    "bolshevik": {
+      "name": "Bolshevik Aminian Branch",
+      "desc": "Underground revolutionary branch formed in 1917 by workers and activists advocating a People's Soviet.",
+      "perks": "+10 extra Reputation when backing Soviets in 1917; +8 Reputation merit and legal immunity in 1920.02."
+    }
+  }
+}
